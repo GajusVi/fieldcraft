@@ -204,7 +204,7 @@ async function aiJSON(system, user, schema, opts = {}) {
 }
 // aiChat(system, messages): free-text reply for multi-turn use (e.g. a mock interviewer). messages = [{role, content}]
 async function aiChat(system, messages, opts = {}) {
-  return aiText(await aiCall({ max_tokens: opts.max_tokens || 2000, output_config: { effort: opts.effort || 'low' }, system, messages }));
+  return aiText(await aiCall({ ...(opts.model ? { model: opts.model } : {}), max_tokens: opts.max_tokens || 2000, output_config: { effort: opts.effort || 'low' }, system, messages }));
 }
 async function aiGrade(task, answer, rubric, model) {
   const schema = { type: 'object', properties: { criteria: { type: 'array', items: { type: 'object', properties: { met: { type: 'boolean' }, note: { type: 'string' } }, required: ['met', 'note'], additionalProperties: false } }, feedback: { type: 'string' } }, required: ['criteria', 'feedback'], additionalProperties: false };
@@ -378,7 +378,7 @@ function feedbackHtml(it, fb) {
   const head = qc ? `${qc.verdict} · ${Math.round(s * 100)}%` : fb.self ? 'Self-check' : s >= .999 ? 'Correct' : s > 0 ? `Partial · ${Math.round(s * 100)}%` : 'Not quite';
   const last = RUN.pos + 1 >= (RUN.kind === 'arena' ? 5 : RUN.ids.length);
   return `<div class="feedback verdict ${cls} answer-in" role="status"><div class="v-top"><span class="v-ico">${icon(cls === 'part' ? 'half' : cls ? 'x' : 'check', 16)}</span><strong>${head}</strong>${qc ? '<span class="tag">quick check</span>' : ''}${rr.rated ? `<span class="delta big ${d >= 0 ? 'up' : 'down'}" data-count="${d}" data-from="0" data-sign data-live aria-label="Rating ${d >= 0 ? 'up' : 'down'} ${Math.abs(d)}">${d >= 0 ? '+' : ''}${d}</span>` : ''}</div>${rate}
-  ${qc ? `<div class="qc-meter ${cls}"><i style="width:${Math.round(s * 100)}%"></i></div>${qcChips(qc)}` : ''}${fb.detail ? `<p class="v-detail">${fb.detail}</p>` : ''}${fb.ai?.feedback ? `<p>${esc(fb.ai.feedback)}</p>` : ''}<div class="v-why">${md(it.why)}</div>${ref}</div>
+  ${qc ? `<div class="qc-meter ${cls}"><i style="width:${Math.round(s * 100)}%"></i></div>${qcChips(qc)}` : ''}${fb.detail ? `<p class="v-detail">${fb.detail}</p>` : ''}${fb.ai?.feedback ? `<p>${esc(fb.ai.feedback)}</p>` : ''}<div class="v-why">${md(it.why)}</div>${ref}${typeof xpBlock === 'function' ? xpBlock('item:' + it.id, xpItemCtx(it, fb, it.type === 'mcq' ? (fb.pick != null ? it.opts[fb.pick] : '') : RUN.draft[RUN.pos])) : ''}</div>
   <div class="qdock"><button class="primary wide go" onclick="qNext()"><span>${last ? 'See results' : 'Next item'}</span><span class="arrow">${icon('arrow', 20)}</span></button></div>`;
 }
 function qMcq(i) { const it = ITEM[RUN.ids[RUN.pos]]; if (RUN.fb) return; settle(it, i === it.a ? 1 : 0, { pick: i }); }

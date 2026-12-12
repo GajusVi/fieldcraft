@@ -35,6 +35,7 @@ The offline check matches key terms, not meaning.
 ## Optional AI grading
 Add your own Anthropic API key in Profile (from the Claude Console; a claude.ai subscription doesn't include API access).
 - **What it adds:** Claude checks recall answers by meaning. It also grades written answers, explain-it write-ups and decomposition reps, and those grades move your rating. The key also unlocks the AI mock interviewer and drafting help.
+- **Explain it properly:** recall cards, quiz answers and field-op briefings have a button that asks Claude for a from-scratch explanation, written for a PE analyst who's new to the topic. It has a worked example, why it matters on the job, the common mistake and a self-test, plus follow-up questions. Explanations are saved on this device (never in exports), so re-reading is free. On Haiku each costs well under a tenth of a cent; "Ask Opus instead" costs about 3¢.
 - **Model:** Claude Haiku 5.5 by default. A card check costs roughly a hundredth of a cent. Switch to Opus 5.5 in Profile for stricter grading of written work; card checks stay on Haiku.
 - **Privacy:** the key is stored only on this device, never in exported progress.
 - **Billing:** requests go straight from your browser to the Anthropic API and are billed to your account.

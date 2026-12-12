@@ -183,7 +183,7 @@ function review() {
 }
 function cardResult(c) {
   const v = cardVerdict(), q = rQC;
-  if (!rTyped) return `<p class="unrated" style="margin:0 0 10px">No answer typed, so nothing to score. Type it next time: you get a verdict, and it sticks better.</p><div class="feedback answer-in"><pre class="answer">${esc(c.a)}</pre></div>`;
+  if (!rTyped) return `<p class="unrated" style="margin:0 0 10px">No answer typed, so nothing to score. Type it next time: you get a verdict, and it sticks better.</p><div class="feedback answer-in"><pre class="answer">${esc(c.a)}</pre></div>${cardXp(c)}`;
   const fcls = v.cls === 'ok' ? '' : v.cls, aiNote = rAI && rAI.verdict ? `<p class="qc-ai">${rAI.missing ? `<b>Missing:</b> ${esc(rAI.missing)}. ` : ''}${esc(rAI.note)}</p>` : '';
   const src = rAI && rAI.busy ? '<p class="qbusy" style="margin:10px 0 0">Claude is checking the meaning…</p>'
     : v.ai ? '' : rAI && rAI.err ? `<p class="unrated">Claude check failed (${esc(rAI.err)}). Showing the quick check.</p>`
@@ -191,8 +191,9 @@ function cardResult(c) {
   return `<div class="feedback verdict ${fcls} answer-in" role="status"><div class="v-top"><span class="v-ico">${icon(v.cls === 'ok' ? 'check' : v.cls === 'part' ? 'half' : 'x', 16)}</span><strong>${esc(v.label)}</strong>${v.ai ? '<span class="tag">Claude</span>' : `<span class="qc-pct"><span data-count="${v.pct}">${v.pct}</span>%</span>`}</div>
   ${v.ai ? '' : `<div class="qc-meter ${fcls}"><i style="width:${v.pct}%"></i></div>`}${aiNote}${src}${q && !v.ai ? qcChips(q) : ''}</div>
   <div class="yours"><small class="eyebrow">Your answer</small><p>${esc(rTyped)}</p></div>
-  <div class="feedback answer-in ref"><small class="eyebrow">Answer${q && q.got.length ? ' · key terms you hit are marked' : ''}</small><pre class="answer">${q ? q.hl : esc(c.a)}</pre></div>`;
+  <div class="feedback answer-in ref"><small class="eyebrow">Answer${q && q.got.length ? ' · key terms you hit are marked' : ''}</small><pre class="answer">${q ? q.hl : esc(c.a)}</pre></div>${cardXp(c)}`;
 }
+const cardXp = c => typeof xpBlock === 'function' ? xpBlock('card:' + c.id, xpCardCtx(c, rTyped, cardVerdict()?.label)) : '';
 function card() {
   if (rpos >= rq.length) {
     const acc = rDone ? Math.round((1 - rAgain / rDone) * 100) : 0, more = dueCards().length + Math.min(newLeft(), newCards().length), t = rTally, typed = t.ok + t.part + t.bad, sc = typed ? Math.round((t.ok + t.part * 0.5) / typed * 100) : null;
