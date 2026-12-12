@@ -6,7 +6,7 @@ _Generated from `curriculum.js` and `items/`, the same data the app uses. Edit t
 
 ## How progress is measured
 
-- **Auto-graded checkpoint exams.** Each module ends with an exam drawn from a bank of rated items (210 items in total). Python runs against hidden tests in the browser, SQL is compared with a reference query, and other answers are checked exactly. You need 80% to pass (75% on mixed review modules). A failed attempt locks retakes for 8 hours.
+- **Auto-graded checkpoint exams.** Each module ends with an exam drawn from a bank of rated items (240 items in total). Python runs against hidden tests in the browser, SQL is compared with a reference query, and other answers are checked exactly. You need 80% to pass (75% on mixed review modules). A failed attempt locks retakes for 8 hours.
 - **Glicko-2 skill ratings.** Every graded answer updates a rating with an uncertainty band for one of eight skills (Python, SQL, data analysis, algorithms, engineering, ML, applied AI, deployment strategy). These blend into Deployment Strategist and FDE readiness scores, measured against a junior bar of 1500.
 - **Arena.** Adaptive rated practice that picks items just above your level, weighted toward weak skills. An item only counts toward your rating once every 30 days.
 - **Verified projects.** A project ships only when its public GitHub repo passes an automated check: commits, README, test count, CI and Docker where relevant, and no committed secrets.
@@ -98,6 +98,8 @@ _8 recall cards in the app._
 
 **Kata:** Start NeetCode 'Arrays & Hashing' with 4 easy problems (e.g. Contains Duplicate, Valid Anagram, Two Sum). 25-minute timebox. If you're stuck, read only the idea, close it and re-implement from memory the next day.
 
+**Decomposition rep:** An ambulance service's average response time rose 15% this year. Decompose it out loud for 20 minutes, then write it up: who decides what, which decisions drive response time, what data exists (calls, dispatch logs, GPS, shift rosters), and the first thing you'd check.
+
 **Explain it:** Explain why looking up a key in a dict is fast but searching a list is slow. Do it without the words 'hash table' first, then with them.
 
 **Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
@@ -132,6 +134,8 @@ _9 recall cards in the app._
 
 **Kata:** NeetCode Arrays & Hashing: 4 more (e.g. Group Anagrams, Top K Frequent Elements, Product of Array Except Self). Also re-solve one problem from last week cold. Re-solving old problems is spaced practice.
 
+**Decomposition rep:** A regional hospital takes 6 hours on average to discharge a patient, and beds stay blocked. 20 minutes: map the steps from 'doctor signs off' to 'bed cleaned', who owns each step, where the time goes, the data you'd need, and a one-week pilot.
+
 **Explain it:** Why do tests make you faster, not slower? Use an example from your problem sets.
 
 **Project 1 opens:** Clean Ledger
@@ -165,6 +169,8 @@ _8 recall cards in the app._
 - Optional: send one solution to an Exercism Python mentor for free human code review (exercism.org/tracks/python).
 
 **Kata:** NeetCode Two Pointers: 3 problems (Valid Palindrome, Two Sum II, 3Sum) plus 1 cold re-solve.
+
+**Decomposition rep:** A city transport operator gets 4,000 free-text complaints a month and nobody reads them. 20 minutes: who should act on them, which categories matter, how you'd turn the text into a weekly decision (a script? a dashboard?), and how you'd know it worked.
 
 **Explain it:** When should you use a class instead of a dict plus functions? Argue both sides.
 
@@ -201,6 +207,8 @@ _8 recall cards in the app._
 
 **Kata:** LeetCode SQL 50: the first 10 problems (Select, Basic Joins). Plus 2 cold NeetCode re-solves.
 
+**Decomposition rep:** A grocery chain throws away 8% of its fresh produce. 20 minutes: the decision that causes the waste (ordering), who makes it, the tables you'd ask for and their grain (sales by store, SKU and day; deliveries; write-offs), and the first query you'd run.
+
 **Explain it:** Explain the order SQL logically evaluates a query, and use it to explain why you can't use a SELECT alias in WHERE.
 
 **Project 2 opens:** Portfolio KPI Warehouse
@@ -233,7 +241,9 @@ _8 recall cards in the app._
 - CS50 SQL Problem Sets 3–5.
 - Write one query that double counts through a join on purpose, then fix it two ways.
 
-**Kata:** LeetCode SQL 50: the next 12 problems (Aggregation, Sorting & Grouping, Subqueries).
+**Kata:** LeetCode SQL 50: the next 12 problems (Aggregation, Sorting & Grouping, Subqueries). Then a learn-cold drill: 10 minutes with the PRQL docs, then rewrite 3 of today's queries in PRQL. (Palantir's learning round teaches an unfamiliar query language and watches how fast you pick it up.)
+
+**Decomposition rep:** A national vaccine programme has full fridges in some clinics and shortages in others. 20 minutes: users, decisions, data (stock, deliveries, appointments, population), the metric that defines 'the right place', and the report the logistics team would open every morning.
 
 **Explain it:** Explain how a LEFT JOIN can silently inflate a SUM, and two ways to prevent it.
 
@@ -276,6 +286,8 @@ _pandas, statistics, APIs, the LLM API and strategy. Apply by month 6_
 
 **Kata:** NeetCode Sliding Window: 3 problems, plus 2 cold re-solves.
 
+**Decomposition rep:** An airline's maintenance team says unplanned aircraft groundings cost too much. 20 minutes: what counts as a grounding, which decisions prevent one, the data (sensor readings, work orders, parts stock) and its quality problems, and what you'd build first.
+
 **Explain it:** What is tidy data, and why do merges break when the grain is wrong?
 
 **Project 3 opens:** Decision Memo
@@ -311,6 +323,8 @@ _8 recall cards in the app._
 
 **Kata:** NeetCode Stack: 3 problems, plus 5 LeetCode SQL 50 problems.
 
+**Decomposition rep:** A border crossing introduced a new lane system and waits 'feel' shorter. 20 minutes: how you'd define the metric, the data you need, what else changed at the same time, how you'd tell a real effect from noise, and what you'd tell the minister.
+
 **Explain it:** Explain base-rate neglect using fraud detection: a 99%-accurate test with a 0.1% fraud rate.
 
 **Project 3 due:** Decision Memo (the module can't pass until it ships)
@@ -345,7 +359,9 @@ _8 recall cards in the app._
 
 - Call two public APIs, handling pagination, rate limits (429), retries with backoff and error responses.
 
-**Kata:** NeetCode Trees: 2 problems. Heap: 2 problems. Plus 5 LeetCode SQL 50 problems.
+**Kata:** NeetCode Trees: 2 problems. Heap: 2 problems. Plus 5 LeetCode SQL 50 problems. Then a learn-an-API drill, AI off: pick a public API you've never used (for example Open-Meteo), read its docs for 10 minutes, then write a paginated fetch-and-summarise script in 30 minutes.
+
+**Decomposition rep:** A utility's field technicians re-enter job notes into three systems. 20 minutes: map the systems and their owners, where an integration saves the most time, what could go wrong (offline sites, mismatched IDs), and how you'd roll it out to 200 technicians.
 
 **Explain it:** What happens, step by step, when your Python script calls an HTTPS API? Cover DNS, the TCP/TLS connection, the request, the status code and the JSON body.
 
@@ -382,6 +398,8 @@ _8 recall cards in the app._
 
 **Kata:** 5 LeetCode SQL 50 problems plus 2 cold Python re-solves.
 
+**Decomposition rep:** An insurer's claims team wants 'AI' to speed up claims handling. 20 minutes: the claim journey, which step an LLM could help with first, how you'd measure accuracy and time saved, what must stay human, and the risks (privacy, wrong payouts).
+
 **Explain it:** Explain tokens, the context window, temperature and why LLMs hallucinate, to a portfolio-company CEO.
 
 **Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
@@ -413,7 +431,7 @@ _8 recall cards in the app._
 - Interview a real operator (e.g. a portfolio-company manager) about a workflow pain, following Mom Test rules. This starts your capstone.
 - Learn an unfamiliar query language in 15 minutes (e.g. DuckDB's SQL extensions or PRQL), then solve 3 problems in it. DS technical rounds reportedly test exactly this.
 
-**Kata:** Timed SQL: 5 medium problems in 60 minutes.
+**Kata:** Timed SQL: 5 medium problems in 60 minutes. Then a learn-cold drill: 10 minutes with the KQL (Kusto) tutorial, then 3 tasks.
 
 **Decomposition rep:** A PE firm wants to know which portfolio companies will miss covenant thresholds next quarter. Decompose it: users, decisions, data, MVP, metrics, risks, rollout.
 
@@ -487,6 +505,8 @@ _Algorithms, craft, shipping, data engineering_
 
 **Kata:** NeetCode Binary Search: 3 problems plus 2 cold re-solves. Start timing yourself: 30 minutes per medium.
 
+**Decomposition rep:** A parcel depot sorts 50,000 parcels a night and keeps missing trucks. 20 minutes: find the bottleneck, which decisions are about ordering and matching, the data, what you'd prototype first (a rule or an optimiser), and how you'd prove it helped.
+
 **Explain it:** Explain why a hash map turns an O(n²) 'two sum' into O(n), and what you give up in return.
 
 **Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
@@ -517,6 +537,8 @@ _8 recall cards in the app._
 - Solve 'top-k' three ways: sort, heapq and a quickselect sketch. Compare their complexities.
 
 **Kata:** NeetCode Linked List: 3 problems. Trees: 3 problems. Plus 1 cold re-solve.
+
+**Decomposition rep:** A defence logistics unit must keep spare parts stocked across 30 bases. 20 minutes: users and decisions, what 'stocked' means, the data including data two steps away (usage forecasts, supplier lead times), the MVP, and what happens when the data is wrong.
 
 **Explain it:** Explain recursion using the 'trust the recursive call' leap of faith, then trace factorial(4) by hand.
 
@@ -582,7 +604,9 @@ _8 recall cards in the app._
 
 - Fix one real bug using a debugger breakpoint instead of print statements, and write it up as a short post-mortem.
 
-**Kata:** NeetCode Backtracking: 2 problems, plus 3 cold re-solves from weeks 2–11 (interleaved).
+**Kata:** NeetCode Backtracking: 2 problems, plus 3 cold re-solves from weeks 2–11 (interleaved). Then a debugging drill, AI off: in an unfamiliar open-source Python repo, break a test yourself (or take a 'good first issue' bug) and find the cause within 45 minutes. FDE loops include debugging 200–1,000 lines of code you've never seen.
+
+**Decomposition rep:** A hospital's in-house rota tool crashes every Monday and nurses swap shifts on WhatsApp instead. 20 minutes: what's really failing (the tech or the adoption?), who you'd interview, what you'd fix in week one versus month three, and how you'd measure trust.
 
 **Explain it:** Teach the scientific method of debugging: reproduce, hypothesise, test one variable, fix, then add a regression test.
 
@@ -617,6 +641,8 @@ _8 recall cards in the app._
 
 **Kata:** NeetCode Tries: 1 problem. Intervals: 2 problems. Plus 2 cold re-solves.
 
+**Decomposition rep:** A city's emergency call line wants to move its call-routing software to the cloud. 20 minutes: stakeholders, what must never go down, a staged migration plan, how you'd test it, and the rollback plan.
+
 **Explain it:** Explain image vs container vs volume to a CFO in three sentences, and why containers prevent 'works on my machine'.
 
 **Project 5 due:** Ship It (the module can't pass until it ships)
@@ -648,11 +674,13 @@ _8 recall cards in the app._
 - Design a star schema (facts and dimensions) for portfolio KPIs and state the fact grain.
 - Write an idempotent ETL job (extract, validate, load) with incremental loads and a data-quality report.
 
-**Kata:** 3 cold re-solves, plus NeetCode Greedy: 2 problems.
+**Kata:** 3 cold re-solves, plus NeetCode Greedy: 2 problems. Then a learn-cold drill: 10 minutes in the docs of a pandas or dplyr function you've never used, then 3 tasks.
+
+**Decomposition rep:** A rail operator's train-delay data lives in five systems that disagree. 20 minutes: which decisions need one trusted number, the source of truth for each field, the pipeline and its grain, data-quality checks, and who owns the fixes.
 
 **Explain it:** Explain OLTP vs OLAP, and why analytics warehouses store data by column.
 
-**Checkpoint exam** (0 rated items in the bank, 80%). Can-do objectives:
+**Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
 
 - Design fact and dimension tables for a business process and state the grain.
 - Make an ETL job idempotent (safe to re-run) and explain how.
@@ -688,6 +716,8 @@ _Models, LLM apps, evals, security, system design_
 
 **Kata:** 3 cold re-solves (interleaved topics), plus NeetCode 2-D Dynamic Programming: 1 problem.
 
+**Decomposition rep:** A food-delivery company wants to predict which restaurants will leave the platform. 20 minutes: the action the prediction drives, the label definition, features and leakage risks, a baseline without ML, and the metric account managers care about.
+
 **Explain it:** Explain overfitting vs underfitting with a diagram you draw. How do training and validation curves reveal each?
 
 **Project 6 opens:** Decision Model
@@ -721,6 +751,8 @@ _8 recall cards in the app._
 - Choose a decision threshold from a cost matrix and capacity constraint, and show the expected cost curve.
 
 **Kata:** 3 cold re-solves, plus 2 SQL window-function problems to keep SQL warm.
+
+**Decomposition rep:** A payments company's fraud model flags 2% of transactions, but the ops team can review only 0.5%. 20 minutes: the cost of each error type, how you'd set the threshold, how you'd evaluate it, and how you'd explain the trade-off to the head of operations.
 
 **Explain it:** Explain data leakage with two finance examples: look-ahead bias, and features derived from the target.
 
@@ -756,6 +788,8 @@ _8 recall cards in the app._
 
 **Kata:** 2 cold re-solves plus 1 new medium.
 
+**Decomposition rep:** A manufacturer's engineers spend hours searching 10,000 PDF manuals. 20 minutes: the users and their questions, what a retrieval assistant must get right, how you'd build an eval set, the failure modes (outdated manuals, made-up torque values), and a pilot plan.
+
 **Explain it:** RAG vs fine-tuning: when is each the right call? Consider freshness, citations, cost and changing behaviour.
 
 **Project 7 opens:** Grounded Copilot
@@ -790,7 +824,9 @@ _11 recall cards in the app._
 - Measure retrieval recall@k, answer correctness and refusal behaviour, and run the evals on every prompt change.
 - Draw your architecture diagram and mark every trust boundary.
 
-**Kata:** Mock interview plus 2 cold re-solves.
+**Kata:** Mock interview plus 2 cold re-solves. Then a 45-minute debugging drill in an unfamiliar codebase, AI off.
+
+**Decomposition rep:** A government agency wants an AI agent to draft replies to citizens' benefit questions. 20 minutes: the workflow, what the agent may and may not do, guardrails, the eval set and pass bar before launch, and who approves the outputs.
 
 **Explain it:** Explain prompt injection to a security officer, along with three layered defences.
 
@@ -864,6 +900,8 @@ _A real deployment, then the interview loop_
 
 **Kata:** Mock coding interview #4 plus 3 cold re-solves.
 
+**Decomposition rep:** Pick the customer for your capstone. 20 minutes: their goal, the users, the decision your build improves, the metric tree, the data and its gaps, the MVP you're shipping and the rollout risks. This becomes the opening of your demo.
+
 **Explain it:** Write a one-paragraph problem statement for your capstone, naming the actor, the decision, the metric and the deadline.
 
 **Project 8 opens:** Capstone: Real Deployment
@@ -896,6 +934,8 @@ _6 recall cards in the app._
 
 **Kata:** Two timed medium problems a day, mixing patterns (interleaved).
 
+**Decomposition rep:** Mock decomposition round: a hospital network says its emergency departments are overcrowded. 30 minutes, timed and recorded: clarify the goal, users, metric tree, data inventory (including data two or three steps away), priorities, MVP workflow, rollout and risks. Write the summary afterwards.
+
 **Explain it:** Record a 5-minute demo, watch it back, and write down three things you'd change.
 
 **Project 8 due:** Capstone: Real Deployment (the module can't pass until it ships)
@@ -923,6 +963,8 @@ _5 recall cards in the app._
 - Apply to roles every week and follow up. Ask each person who reviewed your work for a referral or an introduction.
 
 **Kata:** A daily timed mixed set (interleaved patterns).
+
+**Decomposition rep:** Final mock decomposition round: a national wildfire service wants to position crews and equipment before fire season. 30 minutes, timed and recorded, using the full structure. Write the summary and the one thing you'd do differently.
 
 **Explain it:** Write a letter to yourself in week 1: what worked, what you'd change, and what you still need to learn on the job.
 

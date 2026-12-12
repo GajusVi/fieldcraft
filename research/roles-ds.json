@@ -1,0 +1,783 @@
+[
+ {
+  "id": "palantir-ds",
+  "title": "Deployment Strategist (incl. New Grad / entry level; internally 'Echo')",
+  "company": "Palantir Technologies",
+  "track": "ds",
+  "level": "New grad / entry level (London and UK Government postings tagged entry level); some country postings ask for 4+ years",
+  "where": [
+   "London (hybrid)",
+   "London - UK Government",
+   "Amsterdam (Dutch fluency)",
+   "Madrid / Spain (Spanish fluency)",
+   "Paris (internship seen)",
+   "Wiesbaden, Germany (US Gov support)",
+   "New York / DC / Denver (US)"
+  ],
+  "pay": "London: not published by Palantir. Levels.fyi shows one London L2 entry at ~GBP 88K total (GBP 76.2K base + 11.9K stock; undated, possibly mislabelled) [levels.fyi]; aggregators estimate GBP 40-80K base (unverified). US postings: New Grad USD 110-120K base, general DS USD 110-170K base (Lever, 2026).",
+  "summary": "Business-facing half of Palantir's forward-deployed teams: DSs embed with customer analysts and executives, find the highest-value problem, shape data and workflows in Foundry/AIP with Forward Deployed Engineers, then drive adoption and feed field lessons back into product. Hiring is anchored on the decomposition (DCOMP) round, which candidates call the 'absolute filter'.",
+  "does": [
+   "Go onsite with customer analysts to identify critical questions and biggest pain points",
+   "Identify relevant datasets and work with FDEs to build them into pipelines and an ontology",
+   "Build bespoke workflows, dashboards and AIP (LLM) applications for new user groups",
+   "Lead user training and drive adoption; present results from analyst to C-suite level",
+   "Build and deliver demos to new and existing customers",
+   "Carry field learnings back to Software Engineering and Product Design teams",
+   "Travel heavily: 25-75% (London/US postings), varies by team"
+  ],
+  "musts": [
+   "Extraordinary ability to take on open-ended problems in unstructured environments",
+   "Not satisfied with surface-level answers; analytical, curious, empathetic to users",
+   "Excellent written and verbal communication with technical and non-technical audiences",
+   "Low ego; willing to learn, teach, lead and follow",
+   "Willingness to travel 25-75%",
+   "Programming / scripting / statistics (Python, R, Matlab, SQL) is a PLUS, not required",
+   "Government variants: security clearance or ability to obtain (UK Gov: preferred); country variants need local-language fluency; New Grad postings require graduating in the stated window (e.g. 2026/2027)"
+  ],
+  "signals": [
+   "Passing DCOMP: framing a vague operational prompt, stating assumptions, splitting it into metrics, data and logic, and making trade-offs explicit while staying steady when the interviewer pushes back",
+   "Data fluency: knowing what data exists (often 2-3 steps removed from the problem), how it was generated, and how it supports a decision",
+   "Fast learning in the technical round: picking up an invented SQL-like language and reasoning about joins and aggregation live",
+   "Specific past-project stories with what you changed afterwards; the hiring manager probes whatever earlier rounds flagged",
+   "Credible 'why Palantir' and motivation fit (the opening screen filters hard on this)",
+   "Alternative route (US Gov only so far): 'Build to Apply', a 5-minute recorded demo of a workflow you built on Foundry + AIP Developer Tier"
+  ],
+  "loop": [
+   {
+    "stage": "Recruiter / motivation screen (or ~20-min chat with a current DS)",
+    "what": "Background, why Palantir, why deployment strategy, culture/motivation fit; reported as a harder filter than at most companies",
+    "prep": "60-second story linking PE work to deployment; 3 reasons for Palantir grounded in its products and customers; questions about the team's customers"
+   },
+   {
+    "stage": "Technical screen (format varies)",
+    "what": "Reported 2026 variants: SQL and joins comprehension test; online assessment with basic SQL, an API question and a LeetCode-style problem; live phone interview on SQL and data manipulation",
+    "prep": "SQL without AI help: joins, GROUP BY/HAVING, window functions, data grain; easy LeetCode-style array/string problems in Python"
+   },
+   {
+    "stage": "Learning / technical comprehension round (~45 min)",
+    "what": "Taught an invented SQL-like language or new documentation, then asked to solve problems in it live; tests learning speed and logic more than syntax",
+    "prep": "Drill 'learn cold, then solve': read unfamiliar query docs (pandas, PRQL, KQL, dplyr) for 10 minutes, then solve 3 tasks out loud"
+   },
+   {
+    "stage": "Decomposition (DCOMP, 45-90 min)",
+    "what": "Broad real-world prompt (reported examples: faster ambulance response, halving dispatch times, vaccine distribution with poor infrastructure); break it into sub-problems, data, metrics, an MVP and a rollout",
+    "prep": "2 recorded reps a week: clarify goal and user, define the metric tree, list available data, prioritise, propose an MVP workflow, name risks; get mock feedback from consultants or ex-DSs"
+   },
+   {
+    "stage": "Hiring manager round(s) (30-60 min)",
+    "what": "Behavioural plus a deep dive on gaps flagged by earlier interviewers; past projects and implementation decisions",
+    "prep": "6-8 STAR stories from PE and university, each with numbers, a conflict, a mistake and what you changed; ask the recruiter which area the team wants to revisit"
+   }
+  ],
+  "weights": {
+   "py": 0.08,
+   "sql": 0.2,
+   "data": 0.17,
+   "algo": 0.05,
+   "eng": 0.07,
+   "ml": 0.03,
+   "ai": 0.08,
+   "strat": 0.32
+  },
+  "fit": "Strong fit on strat: PE diligence is discovery under ambiguity, the value-creation plan is a deployment roadmap, and IC memos are executive communication. Excel 9/10 maps to data modelling intuition. The gaps are the two gates that are actually tested: SQL fluency without AI (the learning/technical round) and spoken, live decomposition of non-finance operational problems (hospitals, logistics, defence). Position as 'the investor who turns messy portfolio data into operating decisions', and bring one shipped data workflow as evidence. Note that UK Gov roles favour clearance-eligible candidates.",
+  "sources": [
+   {
+    "t": "Palantir Lever - Deployment Strategist, London (Echo, hybrid)",
+    "u": "https://jobs.lever.co/palantir/79c3f906-622b-4261-8fc6-8af0028caa27"
+   },
+   {
+    "t": "Palantir Lever - Deployment Strategist, UK Government",
+    "u": "https://jobs.lever.co/palantir/2f3a0a57-8f77-44d2-99c3-18aef115374f"
+   },
+   {
+    "t": "Built In London - UK Government DS (entry level, hybrid)",
+    "u": "https://builtinlondon.uk/job/deployment-strategist-uk-government/9562602"
+   },
+   {
+    "t": "Palantir Lever - DS, New Grad - Commercial",
+    "u": "https://jobs.lever.co/palantir/d5f11334-3a73-4094-b7e0-d05b54e475b8"
+   },
+   {
+    "t": "Palantir Lever - DS, Spain (language + clearance)",
+    "u": "https://jobs.lever.co/palantir/1f007e36-a620-4d15-bf0b-70dc3f3439d8"
+   },
+   {
+    "t": "Palantir Lever - DS, Build to Apply (US Gov)",
+    "u": "https://jobs.lever.co/palantir/3f662628-2877-42fb-8866-a2b709de17ca"
+   },
+   {
+    "t": "Exponent - Palantir DS interview guide",
+    "u": "https://www.tryexponent.com/guides/palantir-deployment-strategist-interview"
+   },
+   {
+    "t": "Prepfully - Palantir DS interview guide",
+    "u": "https://prepfully.com/interview-guides/palantir-deployment-strategist"
+   },
+   {
+    "t": "Glassdoor - Palantir interview review (Denver, May 2026)",
+    "u": "https://www.glassdoor.com/Interview/Palantir-Technologies-Interview-E236375-RVW103977905.htm"
+   },
+   {
+    "t": "Fonzi - Palantir decomposition interview examples",
+    "u": "https://fonzi.ai/blog/palantir-decomposition-interview"
+   },
+   {
+    "t": "Levels.fyi - Palantir (London L2 data point)",
+    "u": "https://www.levels.fyi/companies/palantir/salaries/solution-architect"
+   },
+   {
+    "t": "Paraform - FDE vs Deployment Strategist (Delta/Echo)",
+    "u": "https://www.paraform.com/blog/forward-deployed-engineer-vs-deployment-strategist"
+   }
+  ]
+ },
+ {
+  "id": "palantir-ds-vilnius",
+  "title": "Deployment Strategist - Vilnius",
+  "company": "Palantir Technologies",
+  "track": "ds",
+  "level": "Entry level per Built In (an aggregator tags it mid-level; posting date conflicting: Aug 2026 vs Jan 2022)",
+  "where": [
+   "Vilnius, Lithuania (on-site)",
+   "Travel across Europe 70-90%; open to relocation within Europe"
+  ],
+  "pay": "Not published by Palantir. Built In estimate EUR 2,400-5,600/month (third-party estimate, unverified).",
+  "summary": "Same Echo/DS role as other offices, attached to Palantir's Vilnius hub (announced 2023 with an MoD memorandum) and likely government/defence-facing work in the region. It is unusually travel-heavy and requires Lithuanian security clearance or eligibility, which makes it the most directly reachable Palantir posting for a Lithuania-based candidate.",
+  "does": [
+   "Deploy Palantir software against customer problems as part of a team of engineers, product designers and other DSs",
+   "Work with customer teams to analyse data, build workflows and run training",
+   "Spend most of the time on the road (70-90%) at customer sites across Europe"
+  ],
+  "musts": [
+   "Lithuanian Security Clearance or ability to obtain",
+   "Travel 70-90% and openness to relocation within Europe",
+   "Fluent English",
+   "Some programming or statistical-package experience (Python, R, Matlab, SQL) helpful",
+   "Same core DS traits: open-ended problem solving, communication, low ego"
+  ],
+  "signals": [
+   "Same loop and bar as other Palantir DS roles (DCOMP and SQL-like learning round)",
+   "Clearance eligibility and willingness to travel are hard filters; say yes to both early",
+   "Regional context (Baltic and NATO-adjacent public sector, defence logistics) helps the motivation story"
+  ],
+  "loop": [
+   {
+    "stage": "Recruiter / motivation screen",
+    "what": "Why Palantir, why Vilnius and the travel, clearance eligibility check",
+    "prep": "Confirm eligibility facts in advance; give a concrete reason for wanting defence or public-sector deployment work"
+   },
+   {
+    "stage": "Technical screen / learning round",
+    "what": "SQL-like reasoning, learning a new language or documentation live",
+    "prep": "SQL fluency without AI; 'learn cold, then solve' drills"
+   },
+   {
+    "stage": "Decomposition (DCOMP)",
+    "what": "Open-ended operational prompt, likely public sector, logistics or defence flavoured",
+    "prep": "Practice prompts on border logistics, emergency response, ammunition or fuel supply, and hospital capacity"
+   },
+   {
+    "stage": "Hiring manager",
+    "what": "Behavioural plus gap probing",
+    "prep": "STAR stories showing on-site delivery, travel tolerance and ambiguity"
+   }
+  ],
+  "weights": {
+   "py": 0.08,
+   "sql": 0.2,
+   "data": 0.17,
+   "algo": 0.05,
+   "eng": 0.07,
+   "ml": 0.03,
+   "ai": 0.07,
+   "strat": 0.33
+  },
+  "fit": "Best geographic fit, and the pay band (about EUR 2.4-5.6K/month estimated) overlaps the learner's EUR 3.6-5K target. The PE background covers stakeholder handling and structured analysis. The open questions are clearance eligibility, the 70-90% travel versus university and a full-time PE job, and the same SQL/DCOMP gates. Realistic once the degree timing allows; verify the posting is live first.",
+  "sources": [
+   {
+    "t": "Palantir Lever - Deployment Strategist (Vilnius)",
+    "u": "https://jobs.lever.co/palantir/4e99e055-96c7-497e-8099-3318e1ce0626"
+   },
+   {
+    "t": "Built In - Palantir DS Vilnius (entry level, salary estimate)",
+    "u": "https://builtin.com/job/deployment-strategist/9562594"
+   },
+   {
+    "t": "LRT - Palantir to set up regional hub in Vilnius (2023)",
+    "u": "https://www.lrt.lt/en/news-in-english/19/1970306/us-palantir-technologies-to-set-up-regional-hub-in-vilnius"
+   },
+   {
+    "t": "Euronews - EU defence chief on Palantir (Sep 2026)",
+    "u": "https://www.euronews.com/2026/09/24/palantir-is-a-great-company-eu-defence-chief-tells-euronews"
+   }
+  ]
+ },
+ {
+  "id": "mistral-ads",
+  "title": "Associate AI Deployment Strategist (and AI Deployment Strategist)",
+  "company": "Mistral AI",
+  "track": "ds",
+  "level": "Associate (early career; no years stated); mid, Senior and Lead variants exist",
+  "where": [
+   "Paris / London (Associate, on-site)",
+   "Munich",
+   "Amsterdam",
+   "Madrid",
+   "Stockholm",
+   "Luxembourg",
+   "Palo Alto / New York"
+  ],
+  "pay": "Not public ('competitive cash salary and equity'); Welcome to the Jungle lists salary 'not specified'.",
+  "summary": "Mistral's DS drives customer adoption of its models from pre-sales to production: co-creating AI roadmaps and business cases with senior executives, building prototypes and pilots, and feeding customer needs back to product and research. It is more hands-on with Python and LLM prototyping than Palantir's DS.",
+  "does": [
+   "Co-create AI adoption roadmaps and business cases with customer executives; quantify ROI",
+   "Build proofs of concept and run pilots (Python/JavaScript) on Mistral models",
+   "Move accounts from pre-sales to post-sales deployment",
+   "Act as liaison to Mistral product and research teams",
+   "Travel 30-60% for on-site client work"
+  ],
+  "musts": [
+   "Strong technical knowledge of AI/ML and data science",
+   "Hands-on experience prototyping PoCs in Python, JavaScript or similar (some variants: building and deploying AI apps in Python)",
+   "Structured problem solving; turning ambiguous challenges into actionable plans",
+   "Communication with stakeholders at all levels, technical and non-technical",
+   "Business acumen; 30-60% travel"
+  ],
+  "signals": [
+   "Passing the 45-min Business Acumen interview: structure a customer AI use case, size the value, build the business case",
+   "LLM technical depth for mid-level loops (60-min technical deep dive on LLMs: RAG, fine-tuning, evaluation, deployment options)",
+   "A panel with home preparation and a presentation back ('restitution'): a credible, client-ready recommendation",
+   "Evidence of shipped LLM prototypes"
+  ],
+  "loop": [
+   {
+    "stage": "Talent Acquisition screening call",
+    "what": "Motivation, background, logistics",
+    "prep": "Why Mistral (open-weight models, European sovereignty); concise career story"
+   },
+   {
+    "stage": "Hiring Manager interview (30 min)",
+    "what": "Fit, experience and customer stories",
+    "prep": "2 stories of driving a client or exec decision with analysis"
+   },
+   {
+    "stage": "Business Acumen interview (45 min)",
+    "what": "Case-style: AI use case in an enterprise, ROI, roadmap",
+    "prep": "Practise 'AI for function X at company Y' cases: baseline, value drivers, pilot design, success metrics, risks"
+   },
+   {
+    "stage": "Technical deep dive on LLMs (60 min; mid-level and Stockholm loop)",
+    "what": "LLM concepts and architecture choices",
+    "prep": "Be able to explain tokens, context, RAG vs fine-tuning, evals, latency/cost trade-offs, on-prem vs API"
+   },
+   {
+    "stage": "Panel with home prep, then value talk and references",
+    "what": "Prepare and present a customer solution; values conversation",
+    "prep": "Build a 10-slide deck with a working prototype demo"
+   }
+  ],
+  "weights": {
+   "py": 0.15,
+   "sql": 0.05,
+   "data": 0.08,
+   "algo": 0.02,
+   "eng": 0.1,
+   "ml": 0.1,
+   "ai": 0.22,
+   "strat": 0.28
+  },
+  "fit": "The business acumen round is home turf for a PE analyst (ROI, business cases, executive framing), and finance is a major customer vertical. The gap is technical: Mistral expects you to build PoCs yourself and talk LLM internals credibly. With 6 h/week, aim for a portfolio of 2-3 small LLM apps by month 9-12. The EU locations and early-career Associate level make this a strong backup target.",
+  "sources": [
+   {
+    "t": "Mistral Lever - Associate AI Deployment Strategist (Paris/London)",
+    "u": "https://jobs.lever.co/mistral/4d689780-4995-4fe5-9b7e-e8c28a180397"
+   },
+   {
+    "t": "Welcome to the Jungle - Associate AI DS London",
+    "u": "https://www.welcometothejungle.com/en/companies/mistral-ai/jobs/associate-ai-deployment-strategist_london"
+   },
+   {
+    "t": "Welcome to the Jungle - AI DS Stockholm (loop stages)",
+    "u": "https://www.welcometothejungle.com/en/companies/mistral-ai/jobs/ai-deployment-strategist_stockholm"
+   },
+   {
+    "t": "Mistral Lever - AI DS Munich",
+    "u": "https://jobs.lever.co/mistral/1937a5af-2c9b-4a75-bb91-b06ebe714dbd"
+   },
+   {
+    "t": "Mistral Lever - AI DS UK",
+    "u": "https://jobs.lever.co/mistral/e59555e3-899d-4e1e-875f-90b825bc1e28"
+   }
+  ]
+ },
+ {
+  "id": "sierra-agent-strategist",
+  "title": "Strategist, Agent Development (Agent Strategist)",
+  "company": "Sierra",
+  "track": "ds",
+  "level": "Not stated in years; MBA-grad variants exist; founder/operator background a bonus",
+  "where": [
+   "San Francisco",
+   "New York",
+   "London",
+   "Language variants (Dutch, Flemish, Swedish, Norwegian, Arabic, Spanish)"
+  ],
+  "pay": "London postings list GBP 150-245K (itjobswatch) and GBP 125-240K (hackajob); US postings about USD 200-290K. Likely OTE/total ranges, unverified.",
+  "summary": "Owns how Sierra's customer-service AI agents come to life for a customer, from pilot to production: designing agent behaviour and journeys, iterating on resolution metrics, and advising customer executives. Sierra calls it an 'applied AI' role in which the strategist builds and tunes the agent, not only advises.",
+  "does": [
+   "Design and build customer-specific AI agents (journeys, policies, integrations) with engineers",
+   "Iterate on live agent performance (Sierra cites ~30% resolution-rate gains)",
+   "Advise customer executives and run the deployment programme",
+   "Feed customer needs back to product and research",
+   "Vertical focus: retail, travel, TMT, healthcare, public sector"
+  ],
+  "musts": [
+   "Degree in CS, engineering or maths, or equivalent practical experience (MBA a plus for some variants)",
+   "Track record of running several complex, high-visibility projects",
+   "Comfort with technical concepts (APIs, system architecture); strong analytics",
+   "Clear communication with technical and non-technical audiences",
+   "Some variants: hands-on agent tooling (eval frameworks, RAG, prompt engineering)"
+  ],
+  "signals": [
+   "Take-home that becomes an on-site deck presentation",
+   "Live agent-building round: can you actually configure and debug an agent",
+   "PM partnership round: product judgement and prioritisation",
+   "Strong client stories ('most challenging client')"
+  ],
+  "loop": [
+   {
+    "stage": "Recruiter screen",
+    "what": "Background and motivation",
+    "prep": "Why agents, why Sierra; one client-impact story"
+   },
+   {
+    "stage": "Agent Strategist phone screen",
+    "what": "Role fit, customer scenarios",
+    "prep": "Walk through how you would deploy a support agent for a retailer, including metrics"
+   },
+   {
+    "stage": "Take-home project",
+    "what": "Case on an agent deployment or roadmap",
+    "prep": "Practise turning a use case into a scoped plan with metrics and stakeholder comms"
+   },
+   {
+    "stage": "On-site",
+    "what": "PM partnership interview, agent building, deck presentation, motivational fit",
+    "prep": "Build 2 small agents with tool calls and evals; rehearse a 15-min exec presentation"
+   },
+   {
+    "stage": "References and offer",
+    "what": "Reference checks",
+    "prep": "Line up PE/university referees who saw you handle clients"
+   }
+  ],
+  "weights": {
+   "py": 0.08,
+   "sql": 0.05,
+   "data": 0.08,
+   "algo": 0.02,
+   "eng": 0.1,
+   "ml": 0.05,
+   "ai": 0.27,
+   "strat": 0.35
+  },
+  "fit": "The presentation and executive-advisory parts suit a PE analyst. The agent-building round demands real hands-on LLM/agent skill, which is the learner's main gap. The pay and seniority signals suggest Sierra hires people with a few years of operating or consulting experience, so treat it as a stretch, 18-24-month target rather than a first role.",
+  "sources": [
+   {
+    "t": "Sierra - Strategist, Agent Development (Thrive portfolio board)",
+    "u": "https://jobs.thrivecap.com/companies/sierra-2-90e5d64d-40bb-415e-bbca-4108552c8ee9/jobs/52580191-strategist-agent-development"
+   },
+   {
+    "t": "itjobswatch - Sierra Strategist, Agent Development (London)",
+    "u": "https://www.itjobswatch.co.uk/jv/Sierra/Strategist-Agent-Development-London-Job-London-UK-51cf3e"
+   },
+   {
+    "t": "Sierra blog - Agent Strategist: your PhD in applied AI",
+    "u": "https://sierra.ai/jp/blog/agent-strategist-your-phd-in-applied-ai"
+   },
+   {
+    "t": "Glassdoor - Sierra interview reviews (sample)",
+    "u": "https://www.glassdoor.com/Interview/Sierra-Interview-E10032095-RVW103090925.htm"
+   }
+  ]
+ },
+ {
+  "id": "hebbia-ai-strategist",
+  "title": "AI Strategist, Private Equity / Forward Deployed Investor (AI Strategist)",
+  "company": "Hebbia",
+  "track": "ds",
+  "level": "1-5 years client-facing finance (PE variant: 2-5 years front office); internships can count for recent grads (FD Investor posting)",
+  "where": [
+   "London (on-site)",
+   "New York (5 days/week on-site)"
+  ],
+  "pay": "London aggregator ranges GBP 66-171K and GBP 88-163K; US USD 90-230K plus equity (third-party estimates).",
+  "summary": "Finance-AI deployment role: former bankers and investors embed Hebbia's document-analysis platform (Matrix) in PE funds, banks and asset managers. They map investment workflows, configure use cases, prove ROI and shape the product roadmap. Domain credibility matters more than code.",
+  "does": [
+   "Lead enterprise engagements with PE deal teams and operating partners",
+   "Map investment workflows (diligence, screening, portfolio monitoring) to Hebbia use cases",
+   "Configure and demo workflows; drive usage and expansion (ROI)",
+   "Feed customer needs into the product roadmap"
+  ],
+  "musts": [
+   "2-5 years front-office experience in IB or PE (PE variant); 1-5 years client-facing finance, law, corporate finance or consulting (FD Investor variant)",
+   "Ability to engage senior stakeholders",
+   "Bachelor's degree",
+   "Curiosity about and fluency with AI tools"
+  ],
+  "signals": [
+   "Live case: articulate Hebbia's value to a specific client and walk through setting up a workflow",
+   "Handle a sceptical buyer who has been burned by AI demos, without overpromising",
+   "Real deal-workflow fluency (CIMs, data rooms, IC memos, comps)"
+  ],
+  "loop": [
+   {
+    "stage": "HR / behavioural screen",
+    "what": "Background, motivation",
+    "prep": "PE story focused on workflows you would automate"
+   },
+   {
+    "stage": "Live case with AI strategy team member",
+    "what": "Pitch and design a Hebbia workflow for a client, e.g. a PE fund screening CIMs",
+    "prep": "Practise 15-min mock pitches: client pain, workflow, ROI, objections; know RAG limitations"
+   },
+   {
+    "stage": "Behavioural with vertical lead",
+    "what": "Fit, client handling",
+    "prep": "Stories about managing demanding senior stakeholders"
+   }
+  ],
+  "weights": {
+   "py": 0.03,
+   "sql": 0.04,
+   "data": 0.1,
+   "algo": 0.01,
+   "eng": 0.02,
+   "ml": 0.03,
+   "ai": 0.2,
+   "strat": 0.57
+  },
+  "fit": "Closest domain fit of every role here: PE experience is the core requirement, not a transferable skill. The main gap is years. Part-time plus about one year full-time PE by end-2027 sits at the low end of 1-5 / 2-5 years, and both offices are London/NYC on-site. Strengthen the case with hands-on AI workflow building for diligence tasks and a point of view on where LLMs fail in finance.",
+  "sources": [
+   {
+    "t": "Hebbia Greenhouse - AI Strategist, Private Equity",
+    "u": "https://job-boards.greenhouse.io/hebbia/jobs/4443105005"
+   },
+   {
+    "t": "a16z jobs - Hebbia Forward Deployed Investor (AI Strategist)",
+    "u": "https://jobs.a16z.com/jobs/hebbia/0c33fe83-efa3-40bf-8a37-5183197d1b81--forward-deployed-investor-ai-strategist"
+   },
+   {
+    "t": "JobLeads - Hebbia AI Strategist PE London (pay estimate)",
+    "u": "https://www.jobleads.com/gb/job/ai-strategist-private-equity--london--ef7055a3e8df0bfe454c8bb6344d190e0"
+   },
+   {
+    "t": "Glassdoor - Hebbia interview review",
+    "u": "https://www.glassdoor.co.uk/Interview/Hebbia-AI-Interview-E8541862-RVW103865807.htm"
+   },
+   {
+    "t": "techinterview.org - Hebbia interview guide",
+    "u": "https://www.techinterview.org/post/3233477248/hebbia-interview-guide/"
+   }
+  ]
+ },
+ {
+  "id": "rogo-forward-deployed",
+  "title": "Forward Deployed Investor / Banker (EMEA)",
+  "company": "Rogo",
+  "track": "ds",
+  "level": "2-3+ years front office (hiring event: 2+ years; postings: 3+ or 3-5+ years)",
+  "where": [
+   "London (EMEA)",
+   "New York"
+  ],
+  "pay": "London Forward Deployed Investor listed at EUR 175K total comp by one aggregator (unverified).",
+  "summary": "Rogo's Forward Deployed team is made up of former bankers and investors who embed its finance-specific AI platform at banks, PE firms and hedge funds. They run tailored demos and proof-of-value exercises and translate the product into real deal workflows. It is a pure domain-plus-AI role with little coding.",
+  "does": [
+   "Act as the financial expert in the room; run demos and proof-of-value exercises",
+   "Translate Rogo capabilities into diligence, modelling, valuation and IC-prep workflows",
+   "Advise financial institutions on AI adoption; drive usage"
+  ],
+  "musts": [
+   "3-5+ years front office at a top-tier IB, PE firm or hedge fund (Investor); 3+ years IB/PE/consulting/HF (Banker)",
+   "Deep fluency in diligence, financial modelling, valuation, IC preparation, deal execution",
+   "Project management, communication, financial-services expertise",
+   "Curiosity about LLMs and AI"
+  ],
+  "signals": [
+   "Pedigree and workflow depth (expect modelling and deal questions; no public interview data found)",
+   "Ability to demo AI credibly to former peers"
+  ],
+  "loop": [
+   {
+    "stage": "Not publicly documented",
+    "what": "No candidate reports found; expect recruiter screen, finance technicals, demo/case, team fit",
+    "prep": "Prepare LBO/valuation technicals and a mock demo of an AI-assisted diligence workflow"
+   }
+  ],
+  "weights": {
+   "py": 0.02,
+   "sql": 0.03,
+   "data": 0.1,
+   "algo": 0.01,
+   "eng": 0.02,
+   "ml": 0.02,
+   "ai": 0.2,
+   "strat": 0.6
+  },
+  "fit": "Domain match is direct, but the years and pedigree bar ('top-tier' and 3+ years) is above the learner's near-term profile. Treat it as a medium-term option after 2-3 years of full-time PE, or as a target for networking now.",
+  "sources": [
+   {
+    "t": "Standout - Rogo Forward Deployed Investor, EMEA",
+    "u": "https://standout.work/jobs/forward-deployed-investor-emea-at-rogo"
+   },
+   {
+    "t": "Standout - Rogo Forward Deployed Banker, EMEA",
+    "u": "https://standout.work/jobs/forward-deployed-banker-emea-at-rogo"
+   },
+   {
+    "t": "Built In London - Rogo Forward Deployed Investor EMEA",
+    "u": "https://builtinlondon.uk/job/forward-deployed-investor-emea/12018716"
+   },
+   {
+    "t": "Luma - Rogo hiring event: Forward Deployed Banker",
+    "u": "https://luma.com/8x6tp7bb"
+   }
+  ]
+ },
+ {
+  "id": "elevenlabs-ds",
+  "title": "Deployment Strategist (Europe / country variants)",
+  "company": "ElevenLabs",
+  "track": "ds",
+  "level": "3+ years working with customers in a technical capacity (Built In tags 'entry level', which conflicts)",
+  "where": [
+   "Remote Europe (Denmark, Germany, Ireland, Italy, Poland, Portugal, Sweden, UK)",
+   "Poland",
+   "Belgium",
+   "Netherlands",
+   "Office option: Dublin, London, Warsaw"
+  ],
+  "pay": "Not public.",
+  "summary": "Owns customer deployments of ElevenLabs' voice AI agents (ElevenAgents), from agent design and production readiness to executive proposals and commercial terms. It is a hybrid of solutions engineer, deal owner and deployment lead, and the role is remote-friendly across Europe.",
+  "does": [
+   "Guide customers on agent design, orchestration and production readiness",
+   "Present proposals to technical teams and executives",
+   "Own deals end to end, including outcome-based pricing, licence fees and implementation terms",
+   "Work with customer engineering and executive teams"
+  ],
+  "musts": [
+   "3+ years customer-facing technical experience; enterprise experience preferred",
+   "Basic Python and API integration",
+   "Commercial instinct for deal conversations",
+   "Familiarity with LLM and AI-agent frameworks"
+  ],
+  "signals": [
+   "Shipped voice/LLM agent demos; comfort with APIs",
+   "Commercial deal structuring",
+   "(FDE track, as a proxy: recruiter call, coding assessment, case study, founder interview; no separate behavioural round)"
+  ],
+  "loop": [
+   {
+    "stage": "Recruiter call (30 min)",
+    "what": "Background, projects, interest",
+    "prep": "Demo link ready; why voice agents"
+   },
+   {
+    "stage": "Assessment / case (inferred from FDE track)",
+    "what": "Likely a light technical task plus a customer case",
+    "prep": "Build a small voice/LLM agent calling an API; prepare a deployment plan with pricing"
+   },
+   {
+    "stage": "Founder / senior leader interview",
+    "what": "Ownership, speed, commercial judgement",
+    "prep": "Stories of owning outcomes end to end"
+   }
+  ],
+  "weights": {
+   "py": 0.12,
+   "sql": 0.04,
+   "data": 0.06,
+   "algo": 0.02,
+   "eng": 0.14,
+   "ml": 0.05,
+   "ai": 0.25,
+   "strat": 0.32
+  },
+  "fit": "Remote-EU and Poland options suit a Lithuania-based candidate, and deal and pricing structuring maps well to PE. The 3+ years customer-technical requirement and API/agent skills are gaps. This is a good target at 12-24 months if the learner ships agent projects.",
+  "sources": [
+   {
+    "t": "ElevenLabs - Deployment Strategist, Europe",
+    "u": "https://elevenlabs.io/careers/5d1390e2-a6e8-4f8b-b01f-ad7e286009d2/deployment-strategist-europe"
+   },
+   {
+    "t": "ElevenLabs - Deployment Strategist, Poland",
+    "u": "https://elevenlabs.io/careers/f0cccf77-a255-4620-9639-2f1cc5f9c0ab/deployment-strategist-poland"
+   },
+   {
+    "t": "ElevenLabs - Deployment Strategist, Belgium",
+    "u": "https://elevenlabs.io/careers/c2213341-be26-4572-890a-2510b6fa874b/deployment-strategist-belgium"
+   },
+   {
+    "t": "Exponent - ElevenLabs FDE interview guide (proxy loop)",
+    "u": "https://www.tryexponent.com/guides/elevenlabs-forward-deployed-engineer-interview"
+   }
+  ]
+ },
+ {
+  "id": "databricks-ds",
+  "title": "Deployment Strategist (FDE team; Sr. and Staff variants)",
+  "company": "Databricks",
+  "track": "ds",
+  "level": "Experienced: 2+ years as a Deployment Strategist or startup builder, or 5+ years in senior client-facing product/delivery",
+  "where": [
+   "London",
+   "Amsterdam",
+   "Munich",
+   "Paris (Staff)",
+   "US",
+   "India"
+  ],
+  "pay": "US USD 182,000-250,208 base (zone ranges); SF Sr. USD 219,765-302,220 (Databricks postings). EU not found.",
+  "summary": "A 'product manager for the field' on Databricks' new CEO-sponsored FDE team. Owns the non-technical lifecycle of an engagement: discovery, quantifying $10M+ business value, defining the pilot (MVP, success criteria), writing the PRD, running the agile backlog, and driving adoption.",
+  "does": [
+   "Discovery with customer executives; quantify business value (TCO/ROI)",
+   "Define pilots (MVP, success criteria, timeline) and write PRDs",
+   "Run the FDE build team's agile backlog",
+   "Drive launch to full adoption; find the next engagement",
+   "Travel / onsite up to 50%"
+  ],
+  "musts": [
+   "2+ years DS/startup builder or 5+ years senior client-facing product/delivery",
+   "Value-based scoping, agile project management, PRD writing",
+   "C-suite to engineer stakeholder management",
+   "Proficiency in at least one of Python, Java or SQL (some postings)"
+  ],
+  "signals": [
+   "Prior DS/FDE/PM experience is effectively required",
+   "Business-value quantification and product judgement"
+  ],
+  "loop": [
+   {
+    "stage": "Not publicly documented",
+    "what": "No DS-specific candidate reports found",
+    "prep": "Expect value-scoping case, PRD/product sense, stakeholder behavioural, light SQL/Python"
+   }
+  ],
+  "weights": {
+   "py": 0.08,
+   "sql": 0.12,
+   "data": 0.14,
+   "algo": 0.02,
+   "eng": 0.1,
+   "ml": 0.06,
+   "ai": 0.1,
+   "strat": 0.38
+  },
+  "fit": "PE value-creation work (sizing $ impact, defining success metrics) maps well, but Databricks wants proven DS or PM delivery experience. It is a second-job target after 2+ years in a Palantir-style role, not a first role. Its job description is still a useful template for what 'great' looks like.",
+  "sources": [
+   {
+    "t": "Databricks - Deployment Strategist (8463063002)",
+    "u": "https://www.databricks.com/company/careers/professional-services-operations/deployment-strategist-8463063002"
+   },
+   {
+    "t": "Databricks - Sr. DS FDE Financial Services",
+    "u": "https://www.databricks.com/company/careers/professional-services-operations/sr-deployment-strategist-fde---financial-services-8687869002"
+   },
+   {
+    "t": "Thrive portfolio board - Databricks Deployment Strategist",
+    "u": "https://jobs.thrivecap.com/companies/databricks/jobs/100942128-deployment-strategist"
+   }
+  ]
+ },
+ {
+  "id": "anthropic-applied-ai",
+  "title": "Applied AI business-facing roles (Technical Deployment Lead, Applied AI Architect, FDE); no 'Deployment Strategist' title found",
+  "company": "Anthropic",
+  "track": "ds",
+  "level": "Experienced (TDL: 5+ yrs customer-facing technical delivery; Applied AI Architect: 3-5+ yrs; FDE: 4+ yrs). An SF-based early-career associate pipeline (SA / pre-sales AI eng / FDE) is being built.",
+  "where": [
+   "London (TDL, Applied AI Architect)",
+   "Dublin (Applied AI Architect)",
+   "Paris (SA manager)",
+   "San Francisco / New York / Seattle"
+  ],
+  "pay": "TDL London GBP 165-230K (posting via Built In, Aug 2026); Solutions Architect Applied AI (Industries) London 150-170K; FDE US USD 200-320K.",
+  "summary": "Anthropic has no 'Deployment Strategist' title. The closest business-facing equivalents are the Technical Deployment Lead (owns enterprise engagements from SOW to production, 'not a coding role', owns value measurement/ROI) and Applied AI Architect (pre-sales technical). Entry-level volume is tiny (3 of 658 open roles per one tracker, Nov 2026), but a structured early-career Applied AI associate programme exists in SF.",
+  "does": [
+   "TDL: run delivery of custom Claude agent deployments for enterprises (often regulated industries); own value measurement and ROI",
+   "Applied AI Architect: pre-sales technical win; help customers build on the Claude platform",
+   "FDE: embed with strategic customers; ship MCP servers, agent skills; feed patterns back to product"
+  ],
+  "musts": [
+   "Years of customer-facing technical delivery (5+ TDL; 3+ Applied AI Architect)",
+   "Decision-making with incomplete information; initiative without a mandate",
+   "Deep Claude/LLM product fluency",
+   "Mission alignment (safety)"
+  ],
+  "signals": [
+   "Discovery-conversation skill is weighted heavily versus other FDE loops (third-party analysis)",
+   "'Why Anthropic' and familiarity with its research and safety approach",
+   "Internal-product-level fluency with Claude, the API, MCP and agent tooling (candidates report it being expected)"
+  ],
+  "loop": [
+   {
+    "stage": "Recruiter screen",
+    "what": "Motivation, why Anthropic",
+    "prep": "Read core Anthropic research and policy pieces; have a view"
+   },
+   {
+    "stage": "Hiring manager",
+    "what": "Experience depth, customer stories",
+    "prep": "Deployment stories with measured outcomes"
+   },
+   {
+    "stage": "Virtual onsite (non-standard, ~4-6 weeks total)",
+    "what": "Customer discovery role-play, technical/system design of a Claude deployment, values and collaboration",
+    "prep": "Build with the Claude API (tool use, MCP, evals); practise discovery calls"
+   },
+   {
+    "stage": "References / offer",
+    "what": "Process often 1-4 months company-wide",
+    "prep": "Patience; strong referees"
+   }
+  ],
+  "weights": {
+   "py": 0.12,
+   "sql": 0.04,
+   "data": 0.06,
+   "algo": 0.04,
+   "eng": 0.14,
+   "ml": 0.08,
+   "ai": 0.25,
+   "strat": 0.27
+  },
+  "fit": "Dream-employer target, not a 12-month target: Anthropic's EMEA business-facing roles want 3-5+ years of customer-facing technical delivery. The realistic path is 2-3 years as a DS/FDE (Palantir, Mistral, an AI startup) plus deep, visible Claude building, or the SF early-career associate track if relocating. PE plus finance-vertical knowledge is a plus for financial-services deployment teams (a London FS TDL manager role exists).",
+  "sources": [
+   {
+    "t": "Built In London - Anthropic Technical Deployment Lead",
+    "u": "https://builtinlondon.uk/job/technical-deployment-lead/10756938"
+   },
+   {
+    "t": "Anthropic careers - Forward Deployed Engineer",
+    "u": "https://www.anthropic.com/careers/jobs/4985877008"
+   },
+   {
+    "t": "Greenhouse - Anthropic Applied AI Architect, Commercial",
+    "u": "https://job-boards.greenhouse.io/anthropic/jobs/5192805008"
+   },
+   {
+    "t": "General Catalyst board - Regional Head of Early Career Associates, Applied AI",
+    "u": "https://jobs.generalcatalyst.com/companies/anthropic/jobs/69411859-regional-head-of-early-career-associates-applied-ai"
+   },
+   {
+    "t": "Bridged - Anthropic hiring tracker (entry-level count)",
+    "u": "https://www.getbridged.co/hiring-tracker/anthropic"
+   },
+   {
+    "t": "Exponent - Anthropic FDE interview guide",
+    "u": "https://www.tryexponent.com/guides/anthropic-forward-deployed-engineer-interview"
+   }
+  ]
+ }
+]

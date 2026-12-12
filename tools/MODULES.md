@@ -1,7 +1,7 @@
 # Feature modules: integration contract
 
 FIELDCRAFT is a no-build static PWA. Scripts load in this order (index.html):
-`curriculum.js` → inline core script → `items.js` → `path.js` → `rating.js` → `career.js` → `interview.js` → `fx.js`.
+`curriculum.js` → inline core script → `items.js` → `path.js` → `rating.js` → `data/roles.js` → `career.js` → `interview.js` → `drive.js` → `fx.js`.
 All are classic scripts sharing one global scope. `fx.js` runs last and calls `render()`.
 
 ## Rules for a module file (career.js, interview.js, …)
@@ -11,6 +11,13 @@ All are classic scripts sharing one global scope. `fx.js` runs last and calls `r
 - CSS: reuse existing classes first. Add new CSS once by injecting a `<style id="job-css">` (or `iv-css`) into `document.head`, with prefixed class names.
 - Inline handlers (`onclick="jobX(3)"`) are the house style. Escape all user text with `esc()`.
 - Mobile first: it's mainly used on a phone. Keep screens short, use `<details>` for depth, put one obvious primary action per screen.
+
+## Cross-module hooks (each optional: always guard with `typeof fn === 'function'`)
+- `ROLES` (data/roles.js): 17 researched junior roles `{id,title,company,track:'ds'|'fde',level,where[],pay,summary,does[],musts[],signals[],loop[{stage,what,prep}],weights{8 skills},fit,sources[{t,u}]}`.
+- career.js → `jobHQCard()` (HTML for HQ), `jobGateItems()` → `[{k,label,ok,detail,go}]` job-search assets for the readiness gate (`go` = view name for `nav()`).
+- interview.js → `ivSummary()` → `{title, sub, dcomp:{reps,r,rd}, stories:{n,ready}, mocks:{n,last}, cases:{done}, learn:{done}, gate:[{k,label,ok,detail,go}]}`.
+- drive.js → `drHQ()` (status block at the top of HQ), `drReady(target)` (overall apply-readiness), view `ready` ("Ready to apply?").
+- home() renders `drHQ()` first, then the next action, then `jobHQCard()`.
 
 ## Globals you can use
 - Core: `S`, `save()`, `esc(t)`, `render()`, `nav(t)`, `app` (main element), `tab`, `localDay()` ('YYYY-MM-DD'), `download(name, data, type)`.

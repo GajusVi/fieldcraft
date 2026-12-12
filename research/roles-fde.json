@@ -1,0 +1,353 @@
+[
+  {
+    "id": "palantir-fdse",
+    "title": "Forward Deployed Software Engineer, New Grad (Commercial); also experienced FDSE in Vilnius, Munich, Amsterdam, Copenhagen",
+    "company": "Palantir Technologies",
+    "track": "fde",
+    "level": "New grad / entry level (new-grad reqs set a graduation window, e.g. Dec 2026 or Spring 2027 for the current cycle)",
+    "where": ["London (Commercial, UK Government)", "Vilnius (FDSE and Deployment Strategist postings, 2026)", "Munich", "Amsterdam (tagged entry level)", "Copenhagen", "New York / DC / Chicago (US)"],
+    "pay": "US new-grad FDSE base $135k-145k/yr plus equity (Palantir US postings, 2026, via Built In / Startup.jobs mirrors). London and Vilnius pay not published. Proxies: levels.fyi London Deployment Strategist L2 about £88k total (base about £76k); a Blind anecdote of £111k + RSU for London FDSE is about 6 years old and unverified.",
+    "summary": "The original FDE role. You embed with one customer, find their hardest operational problem and build software on Foundry/AIP to fix it. New grads get real responsibility from day one ('you will not be handed a ticket queue'). The loop is distinctive: alongside coding it has decomposition, learning and re-engineering (debugging) rounds, and it heavily tests motivation ('why FDE?').",
+    "does": [
+      "Scope ambiguous customer problems with operators and executives on site (25-50% travel)",
+      "Build data pipelines, ontologies and operational apps on Foundry/AIP in Python, TypeScript or Java",
+      "Integrate messy customer data sources and keep them running in production",
+      "Turn one-off solutions into repeatable product patterns and feed back to product teams"
+    ],
+    "musts": [
+      "Proficiency in at least one language (Python, Java, C++, TypeScript/JavaScript)",
+      "Engineering/quantitative degree preferred (CS, maths, physics, data science), not strictly required",
+      "Willingness to travel 25-50% to customer sites",
+      "Government variants: clearance eligibility / citizenship (UK SC/DV, US Person); avoid these as a non-UK EU citizen",
+      "Strong written and spoken English"
+    ],
+    "signals": [
+      "Clear, specific 'why forward deployed / why Palantir' story. Generic motivation reportedly gets technically strong candidates rejected",
+      "Decomposition: clarify the user and outcome before the tech, keep scope tight, adapt when constraints change mid-interview, avoid scaling templates",
+      "Learning round: absorb an unfamiliar API or concept from thin docs and apply it, using the interviewer as a resource",
+      "Re-engineering: a systematic, narrated debugging process on 200-1000 lines of unfamiliar code",
+      "Clean, practical implementation (hash maps, loops, OOP structure, SQL, paginated REST APIs) rather than exotic algorithms",
+      "Concrete first-person ownership in behavioural answers ('I built', not 'we decided')"
+    ],
+    "loop": [
+      {"stage": "Recruiter call", "what": "Background, projects, why Palantir and why FDE. Reportedly filters harder than at most companies", "prep": "Two-minute story that links PE operating problems to embedded engineering, plus one shipped project you can demo"},
+      {"stage": "Technical screen", "what": "Either live CodePair/Karat coding or a HackerRank OA (about 3 tasks in about 90 min: a coding problem, a SQL query rated easy, and a REST API / pagination task rated medium)", "prep": "LeetCode easy-medium in Python without AI, SQL joins/group-by/window functions, write a paginated API aggregator with requests and error handling"},
+      {"stage": "Onsite: decomposition (60 min)", "what": "Break a vague real-world problem into parts and propose a solution (e.g. hospital resource tracking, a supply-chain tracker whose data source changes mid-interview). Little or no code", "prep": "Weekly recorded 20-30 min decomposition reps: users, outcome, data, entities, workflow, MVP, risks, metrics"},
+      {"stage": "Onsite: learning (60 min)", "what": "Learn an unfamiliar system, API or concept on the spot and extend it", "prep": "Practise reading new library docs cold and building a small feature in 45 minutes"},
+      {"stage": "Onsite: re-engineering / debugging", "what": "Understand, critique and fix bugs or performance problems in an unfamiliar codebase (reports range from 200-500 to about 1000 lines), narrating as you go", "prep": "Weekly debugging katas on open-source repos: reproduce, isolate, hypothesise, fix, add a test"},
+      {"stage": "Onsite: coding / system design (from the pool)", "what": "Onsite draws about 3 rounds from coding, system design, decomposition, learning and re-engineering. Each reportedly includes about 20 min of behavioural questions", "prep": "Medium-level data-structure problems, basic system design (APIs, databases, queues, caching) at new-grad depth"},
+      {"stage": "Hiring manager", "what": "Motivation, ownership and fit. Some candidates report being cut at this last stage", "prep": "STAR stories with numbers from PE work: conflict, ambiguity, a failure, influence without authority"}
+    ],
+    "weights": {"py": 0.20, "sql": 0.10, "data": 0.10, "algo": 0.15, "eng": 0.20, "ml": 0.02, "ai": 0.05, "strat": 0.18},
+    "fit": "Strong match on the non-coding half: decomposition and customer framing are structured problem solving, Excel modelling translates to data and ontology modelling, and PE exposure to portfolio operations (supply chain, pricing, finance ops) matches Palantir's commercial customers. The gap is the coding half: an AI-free HackerRank OA, debugging unfamiliar code and the learning round. Palantir reportedly bans AI use throughout the loop (unconfirmed by Palantir). The Vilnius office is the single most relevant location for this learner. If FDSE coding isn't ready, the Deployment Strategist ('Echo') role in the same office is the natural first entry.",
+    "sources": [
+      {"t": "Palantir FDSE New Grad - Commercial (Lever mirror)", "u": "https://jobs.lever.co/palantir/e500bcf3-19d8-4d3c-b340-4d76e4a55b40"},
+      {"t": "Palantir FDSE New Grad - Commercial, London (Built In London)", "u": "https://builtinlondon.uk/job/forward-deployed-software-engineer-new-grad-commercial/10477442"},
+      {"t": "Palantir FDSE Vilnius posting (Seedtable mirror)", "u": "https://seedtable.com/jobs/51393"},
+      {"t": "Palantir Deployment Strategist Vilnius (Lever)", "u": "https://jobs.lever.co/palantir/4e99e055-96c7-497e-8099-3318e1ce0626"},
+      {"t": "Exponent: Palantir FDE interview guide", "u": "https://www.tryexponent.com/guides/palantir-forward-deployed-engineer-interview"},
+      {"t": "Exponent: Palantir FDE jobs and pay summary (July 2026)", "u": "https://www.tryexponent.com/jobs/fde/palantir"},
+      {"t": "Educative: systematic debugging for Palantir re-engineering", "u": "https://www.educative.io/courses/palantir-forward-deployed-engineer-interview/a-systematic-debugging-method-for-unfamiliar-code"},
+      {"t": "Blind: Palantir re-engineering round", "u": "https://www.teamblind.com/post/palantir-re-engineering-round-dczjynds"},
+      {"t": "Glassdoor: Palantir interview, New York, Jan 2026", "u": "https://www.glassdoor.ca/Interview/Palantir-Technologies-Interview-E236375-RVW102846528.htm"},
+      {"t": "Blind: Palantir London new grad TC", "u": "https://www.teamblind.com/post/palantir-london-new-grad-tc-negotiable-hbmnbdcy"},
+      {"t": "Invest Lithuania: Palantir Vilnius hub (2023)", "u": "https://investlithuania.com/news/us-based-palantir-technologies-plans-to-establish-a-regional-hub-of-big-data-competencies-in-vilnius"}
+    ]
+  },
+  {
+    "id": "anthropic-fde",
+    "title": "Forward Deployed Engineer, Applied AI",
+    "company": "Anthropic",
+    "track": "fde",
+    "level": "Mid-senior (postings ask 4+ years in a technical customer-facing role or as a SWE with consulting experience; some ask 6-8+)",
+    "where": ["London", "Munich", "Paris", "San Francisco", "New York", "Seattle", "Boston", "Washington DC"],
+    "pay": "London £225k-255k/yr (Anthropic posting under the Sales org, so the range may be on-target earnings rather than pure base). Munich €205k-220k (posting closed, Apr 2026). US $200k-300k, later postings $280k-320k (Staff). Equity on top. Source: Anthropic Greenhouse postings and VC job-board mirrors, 2026.",
+    "summary": "Embeds with Anthropic's most strategic customers to get Claude into production workflows. You build MCP servers, sub-agents and agent skills, and turn field work into repeatable deployment patterns. This is the dream-employer target, but it is an experienced-hire role: plan for it as a 2-4 year goal, not a 12-month one.",
+    "does": [
+      "Work inside customer systems to build production applications on Claude",
+      "Deliver technical artifacts such as MCP servers, sub-agents and agent skills",
+      "Give white-glove deployment support and feed field learnings back to product and research",
+      "Spend about 25-50% of time at customer sites"
+    ],
+    "musts": [
+      "4+ years in a technical customer-facing role (FDE, consulting SWE, solutions); some postings 6-8+",
+      "Production coding (Python, TypeScript, Java appear as tags)",
+      "Hands-on LLM application experience (agents, tool use, evals)",
+      "Bachelor's degree or equivalent experience",
+      "Comfort with ambiguity and operating autonomously; former technical founders encouraged"
+    ],
+    "signals": [
+      "Shipped LLM systems with evaluation and guardrails, not just demos",
+      "Reasoning toward a reliable production workflow (failure modes, evals, security) over clever algorithms",
+      "Customer judgment: trading off what the customer wants against what is responsible to ship",
+      "Authentic writing. Anthropic's candidate guidance lets you use Claude to refine your own drafts and to prepare, but not to write applications for you",
+      "Mission and values alignment, with concrete examples"
+    ],
+    "loop": [
+      {"stage": "Recruiter / motivation screen", "what": "Background, why Anthropic, why FDE", "prep": "Specific reasons tied to safety and deployment, plus your strongest shipped Claude project"},
+      {"stage": "Technical use-case screen", "what": "Design a Claude-based workflow for a customer problem, reportedly sometimes with live Claude access and an MCP scenario", "prep": "Build 2-3 Claude agents with tools/MCP and evals, and be able to whiteboard their architecture"},
+      {"stage": "Progressive coding", "what": "One practical problem that grows over several levels as requirements change (CodeSignal-style reported)", "prep": "Timed multi-part builds in Python: in-memory store, rate limiter, log parser. Refactor as specs change"},
+      {"stage": "Solution / system design", "what": "Customer-grounded design, e.g. a support-ticket agent with escalation, batch API optimisation, a regulated-customer security set-up", "prep": "Practise LLM system design: retrieval, tool calling, evals, cost/latency, data privacy"},
+      {"stage": "Project deep dive", "what": "Walk through a past project's decisions and trade-offs", "prep": "One deep project write-up with metrics and failures"},
+      {"stage": "Values / behavioural", "what": "Times your values were tested; scenarios with no clean answer", "prep": "3-4 honest stories, including one where you pushed back"}
+    ],
+    "weights": {"py": 0.20, "sql": 0.05, "data": 0.05, "algo": 0.08, "eng": 0.22, "ml": 0.05, "ai": 0.25, "strat": 0.10},
+    "fit": "Anthropic is actively building in finance. It co-founded an AI services firm with Blackstone, H&F and Goldman Sachs (May 2026) that embeds Anthropic engineers in PE portfolio companies, and it hires FS-focused deployment roles and a PE partnerships manager. A PE operator who can also build Claude agents is unusually well positioned, but the 4+ year customer-facing engineering bar rules out a direct hire within 12 months. Route: the Associate program or another FDE/solutions job first, then apply.",
+    "sources": [
+      {"t": "Anthropic FDE London posting (Greenhouse)", "u": "https://job-boards.greenhouse.io/anthropic/jobs/5012991008"},
+      {"t": "Anthropic FDE, Applied AI (anthropic.com)", "u": "https://www.anthropic.com/careers/jobs/4985877008"},
+      {"t": "Anthropic FDE (Index Ventures mirror)", "u": "https://www.indexventures.com/startup-jobs/anthropic/forward-deployed-engineer-9/"},
+      {"t": "Anthropic candidate AI guidance", "u": "https://www.anthropic.com/candidate-ai-guidance"},
+      {"t": "Exponent: Anthropic FDE interview guide", "u": "https://www.tryexponent.com/guides/anthropic-forward-deployed-engineer-interview"},
+      {"t": "Educative: Anthropic FDE interview loop overview", "u": "https://www.educative.io/courses/anthropic-forward-deployed-engineer-interview/the-interview-loop-overview"},
+      {"t": "DesignGurus: Anthropic FDE interview round by round", "u": "https://www.designgurus.io/answers/detail/what-is-the-anthropic-forward-deployed-engineer-interview-like-round-by-round"},
+      {"t": "Goldman Sachs AM press release: Anthropic, Blackstone, H&F, Goldman AI services firm (May 2026)", "u": "https://am.gs.com/en-int/advisors/news/press-release/2026/anthropic-partners-with-blackstone-hf-and-goldman-sachs-ai-services"}
+    ]
+  },
+  {
+    "id": "anthropic-associate-applied-ai",
+    "title": "Associate, Applied AI (Rotational Program)",
+    "company": "Anthropic",
+    "track": "fde",
+    "level": "Early career (6-month rotation; the posting says level follows internal requirements and states no years)",
+    "where": ["London (posting dated about Sep-Oct 2026)", "San Francisco (an early-career associate function across Solutions Architecture, Pre-Sales AI Engineering and FDE is being built)"],
+    "pay": "Not published on the official posting. Aggregators show 'GBP 115k' and '€227,500 total comp'. Both unverified and inconsistent.",
+    "summary": "Anthropic's clearest early-career entry into Applied AI. A 6-month rotation across Applied AI segments where you are 'a technical builder first': agents, Skills, internal tooling, the Claude SDK/API, plus customer discovery and eval support. It leads to Solutions Architect, Product Engineering or other Applied AI roles, which can later lead to FDE.",
+    "does": [
+      "Build agents, Skills and internal assets on the Claude SDK and API",
+      "Support customer technical discovery and evaluations",
+      "Rotate across enterprise sales cycles, product development and technical architecture",
+      "Deliver capstone projects that become reusable assets (per the SF program-lead posting)"
+    ],
+    "musts": [
+      "Hands-on technical building ability with Claude/LLM APIs (implied by the role description)",
+      "Customer-facing communication",
+      "No explicit years or degree requirement in the snippets found"
+    ],
+    "signals": [
+      "A public portfolio of Claude-based agents/Skills with evals and READMEs",
+      "Evidence you can run discovery with business stakeholders (your PE work is directly relevant)",
+      "Original, self-written application materials (per Anthropic's AI guidance)"
+    ],
+    "loop": [
+      {"stage": "Application and screen", "what": "Not documented publicly. Expect a recruiter screen on motivation and background", "prep": "Write your own why-Anthropic answer, then refine it with Claude, which the guidance permits"},
+      {"stage": "Technical / build exercise (assumed)", "what": "Likely a Claude workflow design and practical coding, given the role is 'technical builder first'. Unverified", "prep": "Ship an agent with tools, MCP and an eval harness. Be able to extend it live"},
+      {"stage": "Customer scenario / behavioural (assumed)", "what": "Discovery role-play and values interview, by analogy with other Applied AI loops. Unverified", "prep": "Practise turning a vague business ask into a scoped proof of concept with success metrics"}
+    ],
+    "weights": {"py": 0.18, "sql": 0.05, "data": 0.07, "algo": 0.05, "eng": 0.15, "ml": 0.05, "ai": 0.30, "strat": 0.15},
+    "fit": "This is the most realistic Anthropic door for this learner within 12-18 months. It rewards exactly the mix of business discovery (PE) and hands-on Claude building (learnable in 12 months at 6 h/week if AI engineering gets priority). London-based. Watch for the next cohort and apply as soon as a posting appears. The program's timing and level are unverified.",
+    "sources": [
+      {"t": "Associate Applied AI, Rotational Program, London (Index Ventures mirror)", "u": "https://www.indexventures.com/startup-jobs/anthropic/associate-applied-ai-rotational-program-london/"},
+      {"t": "Associate Applied AI, London (Menlo VC mirror)", "u": "https://jobs.menlovc.com/companies/anthropic/jobs/93482955-associate-applied-ai-rotational-program-london"},
+      {"t": "Regional Head of Early Career Associates, Applied AI (General Catalyst mirror)", "u": "https://jobs.generalcatalyst.com/companies/anthropic/jobs/69411859-regional-head-of-early-career-associates-applied-ai"},
+      {"t": "Anthropic candidate AI guidance", "u": "https://www.anthropic.com/candidate-ai-guidance"}
+    ]
+  },
+  {
+    "id": "openai-fde",
+    "title": "Forward Deployed Engineer (FDE); adjacent: AI Deployment Engineer",
+    "company": "OpenAI",
+    "track": "fde",
+    "level": "Experienced (5+ years engineering or technical deployment incl. customer-facing; London Spanish-speaking variant 6+; FDSE 7+; AI Deployment Engineer 4-6+)",
+    "where": ["London", "Munich", "Paris", "San Francisco", "New York", "Seoul"],
+    "pay": "SF general FDE $162k-280k + equity; AI Infra FDE $185k-300k + equity (OpenAI careers pages, 2026). London/Munich/Paris ranges not published.",
+    "summary": "Leads complex deployments of frontier models inside customers, owning discovery, scoping, system design, build and production rollout. There are vertical variants (healthcare, legal, AI infra). The distinctive part of the loop is a customer-facing take-home with a recorded walkthrough that you defend live.",
+    "does": [
+      "Own discovery, technical scoping, system design, build and production rollout",
+      "Write production code in Python/JavaScript against OpenAI APIs",
+      "Turn customer work into reusable tools and playbooks",
+      "Hybrid 3 days/week in office; travel up to 50%"
+    ],
+    "musts": [
+      "5+ years engineering or technical deployment experience including customer-facing work",
+      "Production-grade Python, JavaScript or similar",
+      "Has deployed systems powered by LLMs; understands evals and guardrails",
+      "Some variants: domain expertise (HIPAA/PHI for healthcare), language fluency (Spanish)"
+    ],
+    "signals": [
+      "Take-home quality: clean code, tests and documentation beat feature count (reported rubric)",
+      "Customer framing in the take-home presentation",
+      "Startup founder or early-engineer experience (listed as a plus)",
+      "Calm iteration when requirements change mid-coding"
+    ],
+    "loop": [
+      {"stage": "Recruiter + hiring manager screen", "what": "Background, customer experience, motivation", "prep": "Deployment stories with measurable outcomes"},
+      {"stage": "Technical screen", "what": "Reported as practical coding. One candidate described an easy LeetCode-style AI-enabled screen with complexity follow-ups", "prep": "Python fluency plus Big-O basics"},
+      {"stage": "Take-home case study (about 1 week)", "what": "Build a working app for a deployment scenario, submit code and a recorded walkthrough", "prep": "Practise 1-week builds with tests, README and a 5-minute Loom-style walkthrough"},
+      {"stage": "Virtual onsite (4-6 interviews)", "what": "60-min practical coding with evolving requirements, system design, take-home defence, behavioural / customer scenarios", "prep": "Progressive coding drills and LLM system design"}
+    ],
+    "weights": {"py": 0.20, "sql": 0.05, "data": 0.05, "algo": 0.10, "eng": 0.25, "ml": 0.05, "ai": 0.20, "strat": 0.10},
+    "fit": "Like Anthropic, an experienced-hire target: the 5+ year bar makes it a 3+ year goal. The take-home format favours candidates who communicate well and package work clearly, which suits a PE presenter. No new-grad FDE track was found at OpenAI.",
+    "sources": [
+      {"t": "OpenAI FDE London", "u": "https://openai.com/careers/forward-deployed-engineer-london-london-uk/"},
+      {"t": "OpenAI FDE Munich", "u": "https://openai.com/careers/forward-deployed-engineer-munich-munich-germany/"},
+      {"t": "OpenAI FDE (SF)", "u": "https://openai.com/careers/forward-deployed-engineer-(fde)-sf-san-francisco/"},
+      {"t": "OpenAI AI Deployment Engineer, Large Enterprise, London", "u": "https://openai.com/careers/ai-deployment-engineer-large-enterprise-london-uk/"},
+      {"t": "Exponent: OpenAI FDE interview guide", "u": "https://www.tryexponent.com/guides/openai-forward-deployed-engineer-interview"},
+      {"t": "Exponent: OpenAI FDE candidate experience", "u": "https://www.tryexponent.com/experiences/openai-forward-deployed-engineer-interview-0b9c09"},
+      {"t": "Educative: OpenAI FDE case study and presentation", "u": "https://www.educative.io/courses/openai-forward-deployed-engineer-interview/the-case-study-and-presentation"}
+    ]
+  },
+  {
+    "id": "databricks-ai-fde",
+    "title": "AI Forward Deployed Engineer / Forward Deployed Engineer (Professional Services)",
+    "company": "Databricks",
+    "track": "fde",
+    "level": "Mid (Netherlands AI FDE: minimum 4 years; London EE&DNB: 'extensive' data/software engineering experience)",
+    "where": ["London", "Netherlands (residents only)", "Germany", "Berlin/Munich"],
+    "pay": "EMEA ranges not found in public snippets ('not public'). Market context: US FDE medians about $174k-188k (Bloomberry/Lightcast).",
+    "summary": "Databricks has the most open FDE requisitions of any company tracked (81 of 358 in the Dec 2026 FourWeekMBA snapshot). Its FDEs build production data and GenAI systems (Spark pipelines, RAG, agents) on the Databricks platform for customers. The role is more data-engineering-heavy than the AI-lab FDE roles.",
+    "does": [
+      "Own architecture and build end-to-end systems spanning data engineering, AI and apps on Databricks",
+      "Deploy GenAI (RAG, agents, fine-tuning) and production ML on AWS/Azure/GCP",
+      "Travel to customers about 20% (London) or every 4-8 weeks (NL)"
+    ],
+    "musts": [
+      "4+ years data engineering / software / ML experience",
+      "Spark, SQL, Python; CI/CD",
+      "GenAI experience (RAG, agents) for AI FDE variants",
+      "Graduate degree in a quantitative field or equivalent practical experience (Germany variant)"
+    ],
+    "signals": [
+      "Fluent SQL and data manipulation in notebooks",
+      "Production deployments on a cloud with real data volumes",
+      "Databricks certifications or platform experience (preferred in some postings)"
+    ],
+    "loop": [
+      {"stage": "Recruiter screen", "what": "Background and motivation", "prep": "Data-platform project story"},
+      {"stage": "Technical screen (45-60 min)", "what": "Breadth across SQL, data manipulation and high-level AI concepts", "prep": "SQL windows/CTEs, pandas, RAG basics"},
+      {"stage": "Practical coding (60 min)", "what": "Write a practical function in a notebook, easy-medium, using dicts/strings/lists", "prep": "Python data-wrangling katas"},
+      {"stage": "Decomposition / design", "what": "Translate a vague business goal into a system design", "prep": "Lakehouse / pipeline design reps"},
+      {"stage": "Behavioural / customer", "what": "Customer scenarios", "prep": "STAR stories"}
+    ],
+    "weights": {"py": 0.20, "sql": 0.15, "data": 0.15, "algo": 0.05, "eng": 0.15, "ml": 0.12, "ai": 0.13, "strat": 0.05},
+    "fit": "PE data work (portfolio KPIs, financial data marts) maps naturally onto lakehouse problems, and an Excel-native analyst can grow into SQL/Spark quickly. But the 4+ year bar means this is a stepping-stone target after a first data or analytics-engineering role, not a 12-month one.",
+    "sources": [
+      {"t": "Databricks AI FDE - Netherlands", "u": "https://www.databricks.com/company/careers/professional-services-operations/ai-forward-deployed-engineer---netherlands-8930378002?gh_jid=8930378002"},
+      {"t": "Databricks AI FDE - Germany", "u": "https://www.databricks.com/company/careers/professional-services-operations/-ai-forward-deployed-engineer---germany-8930374002"},
+      {"t": "Databricks FDE - Emerging Enterprise & DNB (London)", "u": "https://www.databricks.com/company/careers/professional-services-operations/forward-deployed-engineer---emerging-enterprise--dnb-8439047002"},
+      {"t": "Exponent: Databricks FDE interview guide", "u": "https://www.tryexponent.com/guides/databricks-forward-deployed-engineer-interview"},
+      {"t": "Exponent: Databricks FDE candidate experience", "u": "https://www.tryexponent.com/experiences/databricks-forward-deployed-engineer-interview-51f23a"},
+      {"t": "FourWeekMBA: 358 open FDE roles, 8 Dec 2026", "u": "https://fourweekmba.com/ai-358-forward-deployed-engineer-jobs-are-open-databricks-has-81/"}
+    ]
+  },
+  {
+    "id": "google-cloud-fde-ii",
+    "title": "Forward Deployed Engineer II (GenAI / Google Cloud Consulting)",
+    "company": "Google Cloud",
+    "track": "fde",
+    "level": "Early-mid (Dublin FDE II asks for 1 year of software development in e.g. Python; other variants 2-3 years; senior variants 8+)",
+    "where": ["Dublin", "Germany/Switzerland (French/German variants)", "US"],
+    "pay": "Dublin FDE €150k-153k + equity; Dublin GCC FDE €76k-78k (2026 postings via jobs.anitab.org reposts; verify on Google Careers).",
+    "summary": "Google Cloud's customer-embedded engineers architect and code the connections between Google's AI products and customers' live infrastructure: GenAI agents, MCP and tool calling, OAuth, and production launches. The FDE II level has the lowest stated experience bar among the big-company FDE roles found.",
+    "does": [
+      "Build generative AI agents and secure agentic workflows (MCP, tool calling, OAuth) for customers",
+      "Take AI solutions from concept to production on GCP",
+      "Work embedded with customer engineering teams"
+    ],
+    "musts": [
+      "1+ year of software development in Python or similar (Dublin FDE II)",
+      "ML/NLP/GenAI agent and DevOps exposure",
+      "Bachelor's in a STEM field or equivalent practical experience (some variants)",
+      "French or German for some EU variants"
+    ],
+    "signals": [
+      "Shipped GenAI agents with auth and tool calling",
+      "Google-style coding interview competence (data structures and algorithms; inferred from standard Google loops, not FDE-specific reports)",
+      "Cloud certification may help (unverified)"
+    ],
+    "loop": [
+      {"stage": "Recruiter screen", "what": "Fit and level", "prep": "GenAI project portfolio"},
+      {"stage": "Coding + deployment judgment", "what": "Per Exponent, the loop blends standard coding evaluation with deployment judgment. Round names and count vary", "prep": "LeetCode medium in Python plus customer-scenario practice"},
+      {"stage": "Solution design / behavioural", "what": "Architecting an AI solution on GCP; Googleyness/leadership", "prep": "Practise one GCP reference architecture end to end"}
+    ],
+    "weights": {"py": 0.20, "sql": 0.05, "data": 0.05, "algo": 0.15, "eng": 0.20, "ml": 0.10, "ai": 0.20, "strat": 0.05},
+    "fit": "The lowest stated experience bar of any big-tech FDE role found, and EU-based (Dublin). Even the lower GCC band clears the learner's pay target. Google coding interviews are more algorithmic than Palantir/startup FDE screens, so algo needs extra weight. Counting 1 year of professional software experience requires real coding in the current job or a first technical role.",
+    "sources": [
+      {"t": "Google Careers: Forward Deployed Engineer II", "u": "https://google.com/about/careers/applications/jobs/results/77331446980584134-forward-deployed-engineer-ii"},
+      {"t": "FDE II, GCC (French, German) repost", "u": "https://jobs.anitab.org/companies/google-24698/jobs/85241084-forward-deployed-engineer-ii-gcc-french-german"},
+      {"t": "FDE II, Generative AI, Google Cloud repost", "u": "https://jobs.anitab.org/companies/google-2-6e248a84-5b9b-4601-aff7-7c2e9e285b9c/jobs/99668944-forward-deployed-engineer-ii-generative-ai-google-cloud"},
+      {"t": "Exponent: Google FDE interview guide", "u": "https://www.tryexponent.com/guides/google-forward-deployed-engineer-interview"}
+    ]
+  },
+  {
+    "id": "northslope-fdse-ng",
+    "title": "Forward Deployed Software Engineer, New Grad",
+    "company": "Northslope Technologies (Palantir Foundry/AIP partner, founded by ex-Palantir staff in 2024)",
+    "track": "fde",
+    "level": "New grad (2025/2026 graduates preferred in earlier postings)",
+    "where": ["New York", "London", "Boston", "Los Angeles"],
+    "pay": "$135k-155k base + stock options (US listings on Built In / Simplify; one junior listing $90k-140k). London pay not published.",
+    "summary": "A Palantir partner that runs Palantir-style forward deployed work on Foundry and AIP for clients. It is one of the few places hiring FDE new grads with a London hub, and Foundry/AIP experience transfers directly to Palantir itself.",
+    "does": [
+      "Deliver client solutions in Python and/or TypeScript on Palantir Foundry/AIP",
+      "Operationalise data workflows (pipelines, ontology, apps)",
+      "Hybrid at NYC and London hubs; occasional travel (<10%)"
+    ],
+    "musts": [
+      "Engineering degree preferred (CS or related)",
+      "Python and/or TypeScript",
+      "Git, Docker, REST APIs listed among skills"
+    ],
+    "signals": [
+      "Foundry/AIP familiarity (free Palantir Learn courses; paid Associate certifications since Aug 2026)",
+      "Data-workflow projects with messy real data",
+      "Client communication"
+    ],
+    "loop": [
+      {"stage": "Not publicly documented", "what": "Expect a Palantir-like mix of coding plus customer/decomposition rounds (assumption based on founders' background; unverified)", "prep": "Same prep as Palantir FDSE, plus a Foundry Learn course project"}
+    ],
+    "weights": {"py": 0.20, "sql": 0.15, "data": 0.15, "algo": 0.10, "eng": 0.20, "ml": 0.02, "ai": 0.08, "strat": 0.10},
+    "fit": "A strong stepping stone. Partner firms are less selective than Palantir but give the same Foundry/ontology experience and client exposure. A finance-domain new grad with SQL and Python and a Foundry project is credible here. Needs new-grad status and UK work authorisation for London (sponsorship unverified).",
+    "sources": [
+      {"t": "Northslope FDSE New Grad (Built In)", "u": "https://builtin.com/job/forward-deployed-software-engineer-new-grad/8697606"},
+      {"t": "Northslope FDSE New Grad (Built In London)", "u": "https://builtinlondon.uk/job/forward-deployed-software-engineer-new-grad/8697606"},
+      {"t": "Northslope FDSE New Grad (Simplify)", "u": "https://simplify.jobs/p/89c2d6f9-9f51-4296-809a-7e8207949cd5/Forward-Deployed-Software-Engineer-New-Grad"},
+      {"t": "Palantir community: certification refresh incl. AI Engineer exam", "u": "https://community.palantir.com/t/palantir-certifications-are-getting-a-refresh-with-a-brand-new-ai-engineer-exam-launching-3-august/7022"}
+    ]
+  },
+  {
+    "id": "eu-ai-startup-fde",
+    "title": "Forward Deployed Engineer / Applied AI Engineer at European AI startups (composite of verified postings)",
+    "company": "Composite: Mistral AI (Applied AI FD ML Engineer), Cohere (FDE Agentic Platform UK/Europe), Beam AI, Juna.ai, Lleverage, Synthflow, n8n",
+    "track": "fde",
+    "level": "Junior to mid (Juna.ai: 'willingness to learn matters more than title'; Beam AI 2-3 yrs; Mistral 2+ yrs IC; Synthflow 3-6 yrs)",
+    "where": ["Berlin", "Munich", "Paris", "Amsterdam", "London", "Remote-EU (n8n, some Cohere roles)"],
+    "pay": "Posted ranges mostly €50k-80k/yr: Munich startups €50k-80k and €60k-80k + equity; Amsterdam (Lleverage) €50k-70k + equity; Berlin (Kuro) €72k-100k; Albatross €50k-60k (2026 postings via search snippets).",
+    "summary": "The fastest-growing and most accessible FDE segment in Europe. Small AI companies need engineers who can sit with a customer, wire their systems to an LLM product (RAG, agents, integrations, auth) and ship. Bars are lower and more portfolio-driven than at the labs, and pay typically meets the learner's €3.6-5k/month target.",
+    "does": [
+      "Build customer-specific agents, RAG pipelines and integrations on the company's platform",
+      "Run workshops/demos and translate requirements into implementations",
+      "Handle integration plumbing: APIs, data flows, SSO/OIDC/SAML",
+      "Travel 30-60% in some EMEA roles"
+    ],
+    "musts": [
+      "Shipped Python (and often TypeScript)",
+      "Experience building LLM apps (LangChain/LangGraph, RAG, vector DBs) in many postings",
+      "Fluent English; German or French a plus or required for some",
+      "Eligibility to work in the EU (EU citizen: no issue)"
+    ],
+    "signals": [
+      "A deployed project with real integrations, failure handling, evals and a short written case study",
+      "Customer-facing evidence (workshops, client delivery)",
+      "Speed: shipping a credible proof of concept in days"
+    ],
+    "loop": [
+      {"stage": "Intro / founder call", "what": "Motivation, background, customer skills", "prep": "One-page portfolio with 2-3 demos"},
+      {"stage": "Practical technical round or take-home", "what": "Typically building or extending a small LLM integration; varies by company", "prep": "Timed 3-4 h builds: API + LLM + eval + README"},
+      {"stage": "Customer case / presentation", "what": "Scope a customer problem, present a solution", "prep": "Decomposition reps and 10-minute demo practice"},
+      {"stage": "Culture / team", "what": "Fit with small team", "prep": "Questions about the customer base and deployment model"}
+    ],
+    "weights": {"py": 0.22, "sql": 0.08, "data": 0.07, "algo": 0.05, "eng": 0.20, "ml": 0.05, "ai": 0.23, "strat": 0.10},
+    "fit": "The most realistic first FDE job within about 12 months, and Remote-EU or Berlin/Amsterdam is reachable from Lithuania. Fintech and finance-workflow AI startups especially value a PE background: the learner can speak the customer's language and sell value. The gap is shipped LLM engineering. Three solid portfolio projects plus a live demo close most of it.",
+    "sources": [
+      {"t": "Mistral AI Applied AI FD ML Engineer, Paris (Index Ventures)", "u": "https://www.indexventures.com/startup-jobs/mistral/applied-ai-forward-deployed-machine-learning-engineer-paris/"},
+      {"t": "Exponent: Mistral FDE jobs summary", "u": "https://www.tryexponent.com/jobs/fde/mistral"},
+      {"t": "Cohere FDE Agentic Platform UK/Europe (Built In)", "u": "https://builtin.com/job/forward-deployed-engineer-agentic-platform-uk-europe/9328104"},
+      {"t": "Beam AI FDE Berlin (Workable)", "u": "https://apply.workable.com/joinbeam/jobs/view/EB42E81FB7.md"},
+      {"t": "Lleverage Forward Deployed AI Engineer, Amsterdam", "u": "https://jobs.peak.capital/companies/lleverage-2/jobs/80625887-forward-deployed-ai-engineer"},
+      {"t": "Kuro Technology founding FDE Berlin", "u": "https://www.arbeitnow.com/jobs/companies/kuro-technology/founding-forward-deployed-engineer-berlin-274081"},
+      {"t": "n8n FDE (Accel job board)", "u": "https://jobs.accel.com/companies/n8n-2-91d84904-994a-4de3-95e6-b6147df914fe/jobs/84801040-forward-deployed-engineer"}
+    ]
+  }
+]

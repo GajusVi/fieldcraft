@@ -226,7 +226,8 @@ const WEEKS = [
     "Write a list comprehension for the squares of even numbers 0–9.",
     "[x*x for x in range(10) if x % 2 == 0]"
    ]
-  ]
+  ],
+  "dcomp": "An ambulance service's average response time rose 15% this year. Decompose it out loud for 20 minutes, then write it up: who decides what, which decisions drive response time, what data exists (calls, dispatch logs, GPS, shift rosters), and the first thing you'd check."
  },
  {
   "t": "Functions, testing and files",
@@ -310,7 +311,8 @@ const WEEKS = [
     "Three edge cases for a 'sum of transactions' function?",
     "An empty file, negative amounts (refunds), and malformed or missing values. Duplicates are a fourth."
    ]
-  ]
+  ],
+  "dcomp": "A regional hospital takes 6 hours on average to discharge a patient, and beds stay blocked. 20 minutes: map the steps from 'doctor signs off' to 'bed cleaned', who owns each step, where the time goes, the data you'd need, and a one-week pilot."
  },
  {
   "t": "Objects, regex, CLIs and Project 1",
@@ -386,7 +388,8 @@ const WEEKS = [
     "What is an exit code?",
     "The integer a program returns to the shell: 0 means success, anything else means an error. sys.exit(1) signals failure to scripts and CI."
    ]
-  ]
+  ],
+  "dcomp": "A city transport operator gets 4,000 free-text complaints a month and nobody reads them. 20 minutes: who should act on them, which categories matter, how you'd turn the text into a weekly decision (a script? a dashboard?), and how you'd know it worked."
  },
  {
   "t": "SQL foundations",
@@ -470,7 +473,8 @@ const WEEKS = [
     "What do LIKE 'A%' and LIKE '_b%' match?",
     "Strings that start with A. Strings whose second character is b."
    ]
-  ]
+  ],
+  "dcomp": "A grocery chain throws away 8% of its fresh produce. 20 minutes: the decision that causes the waste (ordering), who makes it, the tables you'd ask for and their grain (sales by store, SKU and day; deliveries; write-offs), and the first query you'd run."
  },
  {
   "t": "Advanced SQL and Project 2",
@@ -507,7 +511,7 @@ const WEEKS = [
    "CS50 SQL Problem Sets 3–5.",
    "Write one query that double counts through a join on purpose, then fix it two ways."
   ],
-  "kata": "LeetCode SQL 50: the next 12 problems (Aggregation, Sorting & Grouping, Subqueries).",
+  "kata": "LeetCode SQL 50: the next 12 problems (Aggregation, Sorting & Grouping, Subqueries). Then a learn-cold drill: 10 minutes with the PRQL docs, then rewrite 3 of today's queries in PRQL. (Palantir's learning round teaches an unfamiliar query language and watches how fast you pick it up.)",
   "ops": [
    14,
    15,
@@ -559,7 +563,8 @@ const WEEKS = [
     "What is LAG() used for?",
     "Reading the previous row within a window, e.g. revenue - LAG(revenue) OVER (PARTITION BY co ORDER BY month)."
    ]
-  ]
+  ],
+  "dcomp": "A national vaccine programme has full fridges in some clinics and shortages in others. 20 minutes: users, decisions, data (stock, deliveries, appointments, population), the metric that defines 'the right place', and the report the logistics team would open every morning."
  },
  {
   "t": "pandas and data wrangling",
@@ -644,7 +649,8 @@ const WEEKS = [
     "Why does a merge on non-unique keys explode the row count?",
     "Each key match pairs every left row with every right row for that key, so the result grows multiplicatively."
    ]
-  ]
+  ],
+  "dcomp": "An airline's maintenance team says unplanned aircraft groundings cost too much. 20 minutes: what counts as a grounding, which decisions prevent one, the data (sensor readings, work orders, parts stock) and its quality problems, and what you'd build first."
  },
  {
   "t": "Statistics, visualisation and Project 3",
@@ -727,7 +733,8 @@ const WEEKS = [
     "Standard deviation vs standard error?",
     "SD is the spread of individual values. SE is the uncertainty of an estimate such as the mean, roughly SD / √n."
    ]
-  ]
+  ],
+  "dcomp": "A border crossing introduced a new lane system and waits 'feel' shorter. 20 minutes: how you'd define the metric, the data you need, what else changed at the same time, how you'd tell a real effect from noise, and what you'd tell the minister."
  },
  {
   "t": "HTTP, APIs and integration; Project 4 opens",
@@ -774,7 +781,7 @@ const WEEKS = [
   "practice": [
    "Call two public APIs, handling pagination, rate limits (429), retries with backoff and error responses."
   ],
-  "kata": "NeetCode Trees: 2 problems. Heap: 2 problems. Plus 5 LeetCode SQL 50 problems.",
+  "kata": "NeetCode Trees: 2 problems. Heap: 2 problems. Plus 5 LeetCode SQL 50 problems. Then a learn-an-API drill, AI off: pick a public API you've never used (for example Open-Meteo), read its docs for 10 minutes, then write a paginated fetch-and-summarise script in 30 minutes.",
   "ops": [
    24,
    25,
@@ -819,7 +826,8 @@ const WEEKS = [
     "What are the common pagination styles?",
     "Offset/limit, page numbers and cursors. Cursors stay stable when new rows are inserted: follow the next cursor until there is none."
    ]
-  ]
+  ],
+  "dcomp": "A utility's field technicians re-enter job notes into three systems. 20 minutes: map the systems and their owners, where an integration saves the most time, what could go wrong (offline sites, mismatched IDs), and how you'd roll it out to 200 technicians."
  },
  {
   "t": "The LLM API for analysts",
@@ -901,7 +909,8 @@ const WEEKS = [
     "How do you estimate an LLM batch cost?",
     "documents × (input tokens × input price + output tokens × output price) / 1,000,000, plus retries and overhead."
    ]
-  ]
+  ],
+  "dcomp": "An insurer's claims team wants 'AI' to speed up claims handling. 20 minutes: the claim journey, which step an LLM could help with first, how you'd measure accuracy and time saved, what must stay human, and the risks (privacy, wrong payouts)."
  },
  {
   "t": "Deployment strategy and decomposition",
@@ -939,7 +948,7 @@ const WEEKS = [
    "Interview a real operator (e.g. a portfolio-company manager) about a workflow pain, following Mom Test rules. This starts your capstone.",
    "Learn an unfamiliar query language in 15 minutes (e.g. DuckDB's SQL extensions or PRQL), then solve 3 problems in it. DS technical rounds reportedly test exactly this."
   ],
-  "kata": "Timed SQL: 5 medium problems in 60 minutes.",
+  "kata": "Timed SQL: 5 medium problems in 60 minutes. Then a learn-cold drill: 10 minutes with the KQL (Kusto) tutorial, then 3 tasks.",
   "ops": [
    33,
    46,
@@ -1132,7 +1141,8 @@ const WEEKS = [
     "Give an example of a space-time trade-off.",
     "A hash map of values already seen: O(n) extra memory cuts the time from O(n²) to O(n)."
    ]
-  ]
+  ],
+  "dcomp": "A parcel depot sorts 50,000 parcels a night and keeps missing trucks. 20 minutes: find the bottleneck, which decisions are about ordering and matching, the data, what you'd prototype first (a rule or an optimiser), and how you'd prove it helped."
  },
  {
   "t": "Algorithms II: recursion, linked lists, trees and heaps",
@@ -1205,7 +1215,8 @@ const WEEKS = [
     "What do fast and slow pointers detect?",
     "Cycles in a linked list (Floyd's algorithm), and the middle node."
    ]
-  ]
+  ],
+  "dcomp": "A defence logistics unit must keep spare parts stocked across 30 bases. 20 minutes: users and decisions, what 'stocked' means, the data including data two steps away (usage forecasts, supplier lead times), the MVP, and what happens when the data is wrong."
  },
  {
   "t": "Algorithms III: graphs and dynamic programming",
@@ -1323,7 +1334,7 @@ const WEEKS = [
   "practice": [
    "Fix one real bug using a debugger breakpoint instead of print statements, and write it up as a short post-mortem."
   ],
-  "kata": "NeetCode Backtracking: 2 problems, plus 3 cold re-solves from weeks 2–11 (interleaved).",
+  "kata": "NeetCode Backtracking: 2 problems, plus 3 cold re-solves from weeks 2–11 (interleaved). Then a debugging drill, AI off: in an unfamiliar open-source Python repo, break a test yourself (or take a 'good first issue' bug) and find the cause within 45 minutes. FDE loops include debugging 200–1,000 lines of code you've never seen.",
   "ops": [
    42,
    51
@@ -1367,7 +1378,8 @@ const WEEKS = [
     "What does twelve-factor app say about config?",
     "Keep config that varies between environments in environment variables, not in code."
    ]
-  ]
+  ],
+  "dcomp": "A hospital's in-house rota tool crashes every Monday and nurses swap shifts on WhatsApp instead. 20 minutes: what's really failing (the tech or the adoption?), who you'd interview, what you'd fix in week one versus month three, and how you'd measure trust."
  },
  {
   "t": "Containers, CI/CD and cloud, and Project 5",
@@ -1447,7 +1459,8 @@ const WEEKS = [
     "What are the four golden signals?",
     "Latency, traffic, errors and saturation (from the Google SRE book)."
    ]
-  ]
+  ],
+  "dcomp": "A city's emergency call line wants to move its call-routing software to the cloud. 20 minutes: stakeholders, what must never go down, a staged migration plan, how you'd test it, and the rollback plan."
  },
  {
   "t": "Data engineering and data modelling",
@@ -1480,7 +1493,7 @@ const WEEKS = [
    "Design a star schema (facts and dimensions) for portfolio KPIs and state the fact grain.",
    "Write an idempotent ETL job (extract, validate, load) with incremental loads and a data-quality report."
   ],
-  "kata": "3 cold re-solves, plus NeetCode Greedy: 2 problems.",
+  "kata": "3 cold re-solves, plus NeetCode Greedy: 2 problems. Then a learn-cold drill: 10 minutes in the docs of a pandas or dplyr function you've never used, then 3 tasks.",
   "ops": [
    23
   ],
@@ -1523,7 +1536,8 @@ const WEEKS = [
     "What is a data contract?",
     "An agreed schema and set of quality expectations between a data producer and a consumer, checked automatically."
    ]
-  ]
+  ],
+  "dcomp": "A rail operator's train-delay data lives in five systems that disagree. 20 minutes: which decisions need one trusted number, the source of truth for each field, the pipeline and its grain, data-quality checks, and who owns the fixes."
  },
  {
   "t": "Machine learning I: supervised learning",
@@ -1608,7 +1622,8 @@ const WEEKS = [
     "Classification vs regression?",
     "Predicting a category vs predicting a continuous number."
    ]
-  ]
+  ],
+  "dcomp": "A food-delivery company wants to predict which restaurants will leave the platform. 20 minutes: the action the prediction drives, the label definition, features and leakage risks, a baseline without ML, and the metric account managers care about."
  },
  {
   "t": "Machine learning II: evaluation for real decisions, and Project 6",
@@ -1690,7 +1705,8 @@ const WEEKS = [
     "What is rule #1 of Google's Rules of ML?",
     "Don't be afraid to launch a product without machine learning. Start with heuristics if they work."
    ]
-  ]
+  ],
+  "dcomp": "A payments company's fraud model flags 2% of transactions, but the ops team can review only 0.5%. 20 minutes: the cost of each error type, how you'd set the threshold, how you'd evaluate it, and how you'd explain the trade-off to the head of operations."
  },
  {
   "t": "LLM internals, retrieval (RAG) and tool use",
@@ -1787,7 +1803,8 @@ const WEEKS = [
     "What is the context window?",
     "The maximum number of tokens (input plus output) the model can attend to in one call."
    ]
-  ]
+  ],
+  "dcomp": "A manufacturer's engineers spend hours searching 10,000 PDF manuals. 20 minutes: the users and their questions, what a retrieval assistant must get right, how you'd build an eval set, the failure modes (outdated manuals, made-up torque values), and a pilot plan."
  },
  {
   "t": "Evals, guardrails, security and agents, and Project 7",
@@ -1835,7 +1852,7 @@ const WEEKS = [
    "Measure retrieval recall@k, answer correctness and refusal behaviour, and run the evals on every prompt change.",
    "Draw your architecture diagram and mark every trust boundary."
   ],
-  "kata": "Mock interview plus 2 cold re-solves.",
+  "kata": "Mock interview plus 2 cold re-solves. Then a 45-minute debugging drill in an unfamiliar codebase, AI off.",
   "ops": [
    37,
    38,
@@ -1897,7 +1914,8 @@ const WEEKS = [
     "What is a trust boundary?",
     "A point where data crosses between trust levels (user to server, server to a third-party API). Validate and log there."
    ]
-  ]
+  ],
+  "dcomp": "A government agency wants an AI agent to draft replies to citizens' benefit questions. 20 minutes: the workflow, what the agent may and may not do, guardrails, the eval set and pass bar before launch, and who approves the outputs."
  },
  {
   "t": "System design",
@@ -2045,7 +2063,8 @@ const WEEKS = [
     "Real feedback beats polish, and early integration exposes the hard problems while there's still time to fix them."
    ]
   ],
-  "mixed": true
+  "mixed": true,
+  "dcomp": "Pick the customer for your capstone. 20 minutes: their goal, the users, the decision your build improves, the metric tree, the data and its gaps, the MVP you're shipping and the rollout risks. This becomes the opening of your demo."
  },
  {
   "t": "Ship the capstone and run the interview loop",
@@ -2111,7 +2130,8 @@ const WEEKS = [
     "Context, the decision being asked for, evidence against the criteria, risks, cost, recommendation and rollback plan."
    ]
   ],
-  "mixed": true
+  "mixed": true,
+  "dcomp": "Mock decomposition round: a hospital network says its emergency departments are overcrowded. 30 minutes, timed and recorded: clarify the goal, users, metric tree, data inventory (including data two or three steps away), priorities, MVP workflow, rollout and risks. Write the summary afterwards."
  },
  {
   "t": "Interview sprint and final review",
@@ -2164,7 +2184,8 @@ const WEEKS = [
     "The team, mentorship, travel and on-site client time, the growth path, and all components of compensation."
    ]
   ],
-  "mixed": true
+  "mixed": true,
+  "dcomp": "Final mock decomposition round: a national wildfire service wants to position crews and equipment before fire season. 30 minutes, timed and recorded, using the full structure. Write the summary and the one thing you'd do differently."
  }
 ];
 const PROJECTS = [
