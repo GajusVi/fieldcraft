@@ -382,6 +382,7 @@ function jobsHub() {
   ${card("nav('jobTargets')", '★', 'Target employers', `${jobCos().length} employers · ${starred} starred · pay map`)}
   ${card("nav('jobRoles')", '◎', 'Role intel', roles.length ? `${roles.length} roles · best readiness ${best}/${jobBar()}` : 'DS vs FDE readiness and your gaps')}
   ${card("nav('jobNetwork')", '✉', 'Network', `${c.contacts.length} contact${c.contacts.length === 1 ? '' : 's'}${jobDueContacts(true).length ? ` · <span class="job-late">${jobDueContacts(true).length} follow-ups due</span>` : ''} · templates`, jobDueContacts().length ? 'job-over' : '')}
+  ${typeof evHubCard === 'function' ? evHubCard(card) : ''}
   ${card("nav('jobCV')", '▦', 'CV & LinkedIn', `${cvN}/5 sections · ${skillsN} proven skills · ${jobShippedN()} projects`)}
   ${typeof oaHubCard === 'function' ? oaHubCard(card) : ''}
   ${iv ? card("nav('interview')", '◆', iv.title || 'Interview prep', esc(iv.sub || 'Mock loops and your story bank')) : ''}

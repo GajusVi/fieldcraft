@@ -1,0 +1,179 @@
+{
+  "_doc": "Event sources for tools/event-watch.mjs. meetupGroups: urlnames whose public iCal feed is read (meetup.com/<urlname>/events/ical/). lumaCalendars: Luma calendar ids (the cal-... id in the calendar page's source). lumaCities: Luma city pages read through the discover feed; 'strict' keeps only FDE / AI-deployment events (for cities you would travel to). devEvents: dev.events pages whose schema.org data lists conferences. annual: anchor events that recur every year, shown with their usual month until a live listing with real dates appears.",
+  "meetupGroups": [
+    {
+      "slug": "aws-user-group-vilnius-lithuania",
+      "name": "AWS User Group Vilnius"
+    },
+    {
+      "slug": "pydata-vilnius",
+      "name": "PyData Vilnius"
+    },
+    {
+      "slug": "vilniuspy",
+      "name": "VilniusPy"
+    },
+    {
+      "slug": "data-talks-community",
+      "name": "Data Talks Community"
+    },
+    {
+      "slug": "pyladies-lithuania",
+      "name": "PyLadies Lithuania"
+    },
+    {
+      "slug": "danske-tech-lt",
+      "name": "Danske Tech Lithuania"
+    },
+    {
+      "slug": "coherent-tech-talks-group",
+      "name": "Coherent Tech Talks"
+    },
+    {
+      "slug": "ai-agent-workshops-with-n8n",
+      "name": "AI Agent Workshops with n8n"
+    },
+    {
+      "slug": "fde-amsterdam-forward-deployed-engineers",
+      "name": "FDE Amsterdam"
+    }
+  ],
+  "meetupFind": {
+    "location": "lt--Vilnius",
+    "queries": [
+      "",
+      "AI",
+      "data",
+      "python",
+      "startup",
+      "product",
+      "finance"
+    ]
+  },
+  "lumaCalendars": [
+    {
+      "id": "cal-rKZGvZjZWgFjKWW",
+      "name": "n8n Community Events",
+      "topic": "n8n"
+    }
+  ],
+  "lumaCities": [
+    {
+      "id": "discplace-AANPgOymN6bqFn8",
+      "name": "Riga",
+      "strict": false
+    },
+    {
+      "id": "discplace-PTcuEQVHuySJe8N",
+      "name": "Warsaw",
+      "strict": false
+    },
+    {
+      "id": "discplace-gCfX0s3E9Hgo3rG",
+      "name": "Berlin",
+      "strict": true
+    },
+    {
+      "id": "discplace-FC4SDMUVXiFtMOr",
+      "name": "Amsterdam",
+      "strict": true
+    },
+    {
+      "id": "discplace-QCcNk3HXowOR97j",
+      "name": "London",
+      "strict": true
+    }
+  ],
+  "devEvents": [
+    "EU/LT",
+    "EU/LV",
+    "EU/EE"
+  ],
+  "fienta": {
+    "countries": [
+      "LT"
+    ]
+  },
+  "startupLithuania": true,
+  "annual": [
+    {
+      "title": "PyCon Lithuania",
+      "city": "Vilnius",
+      "month": 4,
+      "url": "https://pycon.lt",
+      "kind": "conference",
+      "note": "The Lithuanian Python conference: local data and ML teams, hiring sponsors."
+    },
+    {
+      "title": "Investor Camp (LT VCA)",
+      "city": "Vilnius",
+      "month": 9,
+      "url": "https://fienta.com/startup-fair-investor-camp",
+      "kind": "conference",
+      "note": "The Baltics' largest investor gathering, run by the Lithuanian PE & VC association. Your PE background is the ticket in."
+    },
+    {
+      "title": "Startup Fair",
+      "city": "Vilnius",
+      "month": 9,
+      "url": "https://www.startuplithuania.com",
+      "kind": "conference",
+      "note": "Lithuania's flagship startup event (Startup Lithuania with ROCKIT): founders who need people who can ship."
+    },
+    {
+      "title": "Big Data Conference Europe",
+      "city": "Vilnius",
+      "month": 11,
+      "url": "https://bigdataconference.eu",
+      "kind": "conference",
+      "note": "Data and AI engineering conference in Vilnius."
+    },
+    {
+      "title": "Build Stuff",
+      "city": "Vilnius",
+      "month": 11,
+      "url": "https://www.buildstuff.events",
+      "kind": "conference",
+      "note": "Software engineering conference in Vilnius, usually late November or early December."
+    },
+    {
+      "title": "Baltic M&A and Private Equity Forum",
+      "city": "Riga",
+      "month": null,
+      "url": "https://konferences.db.lv/conferences/baltic-ma-and-private-equity-forum-2026/",
+      "kind": "conference",
+      "note": "Annual Baltic deal-makers' forum; LT VCA is a partner. Check the organiser's page for the date."
+    },
+    {
+      "title": "Latitude59",
+      "city": "Tallinn",
+      "month": 5,
+      "url": "https://latitude59.ee",
+      "kind": "conference",
+      "note": "Tallinn's startup and tech conference."
+    },
+    {
+      "title": "Slush",
+      "city": "Helsinki",
+      "month": 11,
+      "url": "https://slush.org",
+      "kind": "conference",
+      "note": "Europe's biggest startup event; worth it only with meetings booked in advance."
+    }
+  ],
+  "known": [
+    "LOGIN",
+    "PyCon Lithuania",
+    "Big Data Conference",
+    "Build Stuff",
+    "Investor Camp",
+    "Startup Fair",
+    "TechChill",
+    "Riga Comm",
+    "AI Connect",
+    "DevDays Europe",
+    "Latitude59",
+    "Slush",
+    "Baltic M&A"
+  ]
+}

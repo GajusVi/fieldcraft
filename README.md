@@ -21,6 +21,7 @@ A mobile-first training app (PWA) for going from finance/PE to a junior **Deploy
 - **Jobs:**
   - **Live roles:** a daily scan of FDE, Deployment Strategist and adjacent roles open to someone in Lithuania (see below), with filters for Vilnius, remote, finance AI and junior-friendly roles, "new since last visit" badges, and one tap to track a role in the pipeline.
   - **OA Gym:** timed practice for online coding assessments like Palantir's FDSE one (reported as ~90 minutes: a coding problem, a SQL query and a REST API task, no AI). 36 auto-graded tasks, drills by type with feedback, and a full 90-minute mock with no verdicts until the end. Target: two mocks at 70%+ before applying. Modules 3–12 set weekly gym targets.
+  - **Events & networking:** a personal assistant for meetups and conferences, off until you switch it on ("I'm ready to network"). A daily scan flags events in Vilnius and Kaunas, the best online ones and a few worth travelling for, and highlights any that mention your starred employers, applications or contacts. Each event gets a gameplan: goal, prep checklist, a 20-second intro built from your projects, questions, openers, what to do in the room (including what to do if your own firm is there) and the 24-hour follow-up with a LinkedIn note. Going events can be added to your calendar with reminders. Home reminds you before the event and, the day after, asks who you met: each person goes into Network with a follow-up date. With an API key, "Sharpen with Claude" tailors the plan to the event's speakers and topics.
   - **Role intel and readiness:** 17 researched roles, each with readiness against your ratings, plus target employers (Lithuania, EU, London).
   - **Pipeline and outreach:** an application pipeline with follow-ups, networking templates, and a CV and LinkedIn builder.
   - **Interview prep:** decomposition cases, a story bank, learning rounds and mock interviews.
@@ -50,7 +51,7 @@ Add your own Anthropic API key in Profile (from the Claude Console; a claude.ai 
 - **Billing:** requests go straight from your browser to the Anthropic API and are billed to your account.
 
 ## Live roles: the daily job watch
-`.github/workflows/job-watch.yml` runs `tools/job-watch.mjs` every morning (05:17 UTC) and on demand (Actions → Job watch → Run workflow). It reads:
+`.github/workflows/job-watch.yml` runs `tools/job-watch.mjs` every morning (05:17 UTC) and on demand (Actions → Job and event watch → Run workflow). It reads:
 - the public job APIs (Greenhouse, Lever, Ashby, Workable) of the ~190 companies in `tools/job-sources.json`: FDE / AI-deployment employers, finance-AI companies and Lithuanian employers;
 - Himalayas, Remotive, RemoteOK, We Work Remotely and Jobicy, plus the latest HN "Who is hiring" thread;
 - cvbankas.lt and cvonline.lt.
@@ -59,6 +60,17 @@ It keeps a role when it is in Lithuania, remote with Lithuania or the EU / EMEA 
 
 To add a company, add its board to `tools/job-sources.json`. To run the scan locally: `node tools/job-watch.mjs [previous.json] [out.json]` (Node 20+, no dependencies; behind a proxy, set `NODE_USE_ENV_PROXY=1`). If no source returns data, it exits without publishing, so a bad day never wipes the list. A source that fails keeps its previous roles for up to 3 days. GitHub pauses scheduled workflows after 60 days without repository activity; the app warns when the scan is more than two days old.
 
+## Events: the daily event watch
+The same workflow also runs `tools/event-watch.mjs`, which reads:
+- Meetup: a Vilnius search and the iCal feeds of local groups (AWS User Group Vilnius, PyData Vilnius, VilniusPy, PyLadies Lithuania, Danske Tech and others), plus the FDE Amsterdam group;
+- Luma: the n8n community calendar and city feeds for Riga, Warsaw, Berlin, Amsterdam and London;
+- dev.events (Baltic conferences), Fienta (Lithuanian business and tech events) and Startup Lithuania's event pages;
+- a short list of big annual events (PyCon Lithuania, Investor Camp, Big Data Conference Europe, Build Stuff, Latitude59, Slush and more), shown with their usual month until dates are announced.
+
+Each event is scored. Forward-deployed or deployment topics, applied AI and agents, n8n and automation, data and Python, founders and investors, and a Vilnius or Kaunas venue add points. Off-topic industries and spam subtract them. Online and far-away events need a higher score, and big conferences abroad only appear if they are about FDE work. The result, `live-events.json`, is published next to `live-jobs.json` on the `jobs-data` branch. If one of the two scans fails, the previous copy of its file is republished and the run is marked as failed.
+
+Sources live in `tools/event-sources.json`. To run the scan locally: `node tools/event-watch.mjs [out.json]` (Node 20+, no dependencies). The feed cache stays in its own local storage key. Your statuses, gameplans and notes live in the progress data under `net`. Company matching happens on the device.
+
 ## Files
 - `index.html`: app shell, core state and original missions.
 - `curriculum.js`: all curriculum data.
@@ -66,7 +78,7 @@ To add a company, add its board to `tools/job-sources.json`. To run the scan loc
 - `rating.js`: rating engine, exams and Arena, the in-browser grader, AI helpers and GitHub verification.
 - `items.js`: the item bank, generated from `items/`.
 - `data/roles.js`: researched roles, generated from `research/`.
-- `career.js`: the Jobs tab. `jobs-live.js`: Live roles. `oa.js`: the OA Gym.
+- `career.js`: the Jobs tab. `jobs-live.js`: Live roles. `oa.js`: the OA Gym. `events.js`: Events & networking.
 - `interview.js`: interview prep.
 - `drive.js`: accountability and apply-readiness.
 - `fx.js`: sound, motion, levels and streaks.

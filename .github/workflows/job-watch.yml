@@ -1,8 +1,12 @@
-# Daily job watch: scans the company boards in tools/job-sources.json, the remote boards,
-# HN "Who is hiring" and the two Lithuanian boards, keeps roles open to Lithuania, and
-# publishes live-jobs.json to the orphan `jobs-data` branch. The app reads it from
-# raw.githubusercontent.com, so main stays clean and nothing personal is involved.
-name: Job watch
+# Daily job and event watch.
+# Jobs: scans the company boards in tools/job-sources.json, the remote boards, HN "Who is hiring"
+# and the two Lithuanian boards, and keeps roles open to Lithuania (tools/job-watch.mjs).
+# Events: scans Meetup, Luma, dev.events, Fienta and Startup Lithuania for meetups and conferences
+# worth attending from Vilnius (tools/event-watch.mjs, sources in tools/event-sources.json).
+# Both results go to the orphan `jobs-data` branch as live-jobs.json and live-events.json. The app
+# reads them from raw.githubusercontent.com, so main stays clean and nothing personal is involved.
+# If one scan fails, the previous copy of its file is republished and the run is marked failed.
+name: Job and event watch
 
 on:
   schedule:
@@ -19,7 +23,7 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -29,23 +33,45 @@ jobs:
 
       - name: Fetch previous results
         run: |
+          mkdir -p "$RUNNER_TEMP/out" "$RUNNER_TEMP/prev"
           if git fetch --depth=1 origin jobs-data 2>/dev/null; then
-            git show FETCH_HEAD:live-jobs.json > "$RUNNER_TEMP/prev.json" || echo '{}' > "$RUNNER_TEMP/prev.json"
-          else
-            echo '{}' > "$RUNNER_TEMP/prev.json"
+            for f in live-jobs.json live-events.json; do
+              git show "FETCH_HEAD:$f" > "$RUNNER_TEMP/prev/$f" 2>/dev/null || rm -f "$RUNNER_TEMP/prev/$f"
+            done
           fi
+          if [ -s "$RUNNER_TEMP/prev/live-jobs.json" ]; then cp "$RUNNER_TEMP/prev/live-jobs.json" "$RUNNER_TEMP/prev.json"; else echo '{}' > "$RUNNER_TEMP/prev.json"; fi
 
-      - name: Scan boards
+      - name: Scan job boards
+        id: jobs
+        continue-on-error: true
         run: node tools/job-watch.mjs "$RUNNER_TEMP/prev.json" "$RUNNER_TEMP/out/live-jobs.json"
+
+      - name: Scan events
+        id: events
+        continue-on-error: true
+        run: node tools/event-watch.mjs "$RUNNER_TEMP/out/live-events.json"
 
       - name: Publish to jobs-data
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd "$RUNNER_TEMP/out"
+          for f in live-jobs.json live-events.json; do
+            if [ ! -s "$f" ] && [ -s "$RUNNER_TEMP/prev/$f" ]; then
+              echo "::warning::$f scan failed; republishing the previous copy"
+              cp "$RUNNER_TEMP/prev/$f" "$f"
+            fi
+          done
+          ls ./*.json >/dev/null 2>&1 || { echo "::error::Nothing to publish"; exit 1; }
           git init -q -b jobs-data
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add live-jobs.json
-          git commit -q -m "Live roles $(date -u +%F)"
+          git add ./*.json
+          git commit -q -m "Live roles and events $(date -u +%F)"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" jobs-data
+
+      - name: Flag a failed scan
+        if: steps.jobs.outcome == 'failure' || steps.events.outcome == 'failure'
+        run: |
+          echo "::error::jobs: ${{ steps.jobs.outcome }}, events: ${{ steps.events.outcome }}"
+          exit 1
