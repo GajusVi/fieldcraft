@@ -99,27 +99,27 @@ const jitter = () => Math.random() * 0.5;
 function pickExam(n) {
   const w = WEEKS[n];
   if (w.mixed) {
-    let pool = ITEMS.filter(i => i.m < n && i.type !== 'text' && w.sk.includes(i.sk));
-    if (pool.length < 16) pool = ITEMS.filter(i => i.m < n && i.type !== 'text');
-    const own = ITEMS.filter(i => i.m === n && i.type !== 'text').map(i => [lastSeen(i.id) + Math.random() * 1000, i]).sort((a, b) => a[0] - b[0]).slice(0, 4).map(x => x[1]);
+    let pool = ITEMS.filter(i => !i.oa && i.m < n && i.type !== 'text' && w.sk.includes(i.sk));
+    if (pool.length < 16) pool = ITEMS.filter(i => !i.oa && i.m < n && i.type !== 'text');
+    const own = ITEMS.filter(i => !i.oa && i.m === n && i.type !== 'text').map(i => [lastSeen(i.id) + Math.random() * 1000, i]).sort((a, b) => a[0] - b[0]).slice(0, 4).map(x => x[1]);
     const sc = i => (fresh(i.id) ? 0 : 2) + Math.abs(i.d - cur(i.sk).r) / 300 + jitter();
     const mix = pool.map(i => [sc(i), i]).sort((a, b) => a[0] - b[0]).slice(0, 8 - own.length).map(x => x[1]);
     return own.concat(mix).sort((a, b) => a.d - b.d).map(i => i.id);
   }
-  const pool = ITEMS.filter(i => i.m === n && i.type !== 'text');
+  const pool = ITEMS.filter(i => !i.oa && i.m === n && i.type !== 'text');
   return pool.map(i => [lastSeen(i.id) + Math.random() * 1000, i]).sort((a, b) => a[0] - b[0]).slice(0, 6).map(x => x[1]).sort((a, b) => a.d - b.d).map(i => i.id);
 }
 function pickProbe(n) {
-  const pool = ITEMS.filter(i => i.m === n && i.type !== 'text' && !lastSeen(i.id)).sort((a, b) => a.d - b.d);
+  const pool = ITEMS.filter(i => !i.oa && i.m === n && i.type !== 'text' && !lastSeen(i.id)).sort((a, b) => a.d - b.d);
   if (pool.length < 2) { // everything already seen (e.g. exam taken first): use the least recently seen items
-    const seen = ITEMS.filter(i => i.m === n && i.type !== 'text' && !pool.includes(i)).sort((a, b) => lastSeen(a.id) - lastSeen(b.id));
+    const seen = ITEMS.filter(i => !i.oa && i.m === n && i.type !== 'text' && !pool.includes(i)).sort((a, b) => lastSeen(a.id) - lastSeen(b.id));
     return pool.concat(seen).slice(0, 2).map(i => i.id);
   }
   const lo = pool.slice(0, Math.ceil(pool.length / 2)), pickA = lo[Math.floor(Math.random() * lo.length)];
   const rest = pool.filter(i => i !== pickA && i.d >= pickA.d), pickB = rest[Math.floor(Math.random() * Math.min(rest.length, 4))] || pool.find(i => i !== pickA);
   return [pickA.id, pickB.id];
 }
-function arenaPool() { return ITEMS.filter(i => gradeable(i) && (weekPassed(i.m) || examPassed(i.m) || S.il[i.id])); }
+function arenaPool() { return ITEMS.filter(i => !i.oa && gradeable(i) && (weekPassed(i.m) || examPassed(i.m) || S.il[i.id])); }
 function pickArena(exclude) {
   const pool = arenaPool().filter(i => !exclude.includes(i.id)); if (!pool.length) return null;
   const sks = [...new Set(pool.map(i => i.sk))], lo = Math.min(...sks.map(cons));
@@ -250,15 +250,17 @@ window.addEventListener('DOMContentLoaded', forfeitInterrupted);
 const _nav = nav;
 nav = function (t) {
   if (examPrep !== false) { prepSeq++; examPrep = false; }
-  if (RUN && RUN.kind === 'exam' && !RUN.done && t !== 'quiz') {
-    if (!confirm('Leave the exam? Unanswered items score 0 and the attempt counts.')) return;
+  if (RUN && (RUN.kind === 'exam' || RUN.kind === 'oa') && !RUN.done && t !== 'quiz') {
+    if (!confirm(RUN.kind === 'oa' ? 'End the mock now? Unanswered tasks score 0.' : 'Leave the exam? Unanswered items score 0 and the attempt counts.')) return;
     finishRun(true);
+    if (RUN && RUN.kind === 'oa') { tab = 'quiz'; render(); return; } // show the mock's results instead of leaving
   }
-  if (t !== 'quiz' && RUN && (RUN.done || RUN.kind !== 'exam')) RUN = null;
+  if (t !== 'quiz' && RUN && (RUN.done || (RUN.kind !== 'exam' && RUN.kind !== 'oa'))) RUN = null;
   _nav(t);
 };
 
-const KIND = { exam: 'Checkpoint exam', probe: 'Cold probe', arena: 'Arena' };
+const KIND = { exam: 'Checkpoint exam', probe: 'Cold probe', arena: 'Arena', oa: 'OA mock', drill: 'OA drill' };
+const isOA = R => !!R && (R.kind === 'oa' || R.kind === 'drill');
 const TYPE = { mcq: 'Multiple choice', num: 'Numeric answer', out: 'Predict the output', py: 'Write Python', sql: 'Write SQL', text: 'Written answer' };
 function md(t) {
   let s = esc(t).replace(/```[a-z]*\n?([\s\S]*?)```/g, (_, c) => `<pre class="qcode">${c.replace(/\n$/, '')}</pre>`).replace(/`([^`\n]+)`/g, '<code>$1</code>');
@@ -335,11 +337,11 @@ function quiz() {
   if (!RUN) return nav('review');
   if (RUN.done) return quizDone();
   const it = ITEM[RUN.ids[RUN.pos]], fb = RUN.fb, total = RUN.kind === 'arena' ? 5 : RUN.ids.length;
-  const ctx = RUN.kind === 'arena' ? 'Arena · adaptive rated practice' : `${KIND[RUN.kind]} · Module ${RUN.n + 1}`;
+  const ctx = RUN.kind === 'arena' ? 'Arena · adaptive rated practice' : isOA(RUN) ? `${KIND[RUN.kind]} · ${RUN.kind === 'oa' ? 'assessment conditions, AI off' : 'AI off, timer on'}` : `${KIND[RUN.kind]} · Module ${RUN.n + 1}`;
   const pips = Array.from({ length: total }, (_, i) => { const r = RUN.res[i]; return `<span class="${r ? (r.s >= .999 ? 'on' : r.s > 0 ? 'half' : 'miss') : i === RUN.pos ? 'cur' : ''}"></span>`; }).join('');
   const c = cur(it.sk), e = Math.round(expected(c.r, it.d) * 100), pos = Math.min(RUN.pos + 1, total);
-  let h = `<div class="qbar">${RUN.kind === 'exam' ? `<button class="x" onclick="nav('week')">${icon('x', 16)}Leave</button>` : `<button class="x" aria-label="Exit" onclick="nav('${RUN.kind === 'arena' ? 'review' : 'week'}')">${icon('x', 18)}</button>`}<div class="pips qpips" role="img" aria-label="Item ${pos} of ${total}">${pips}</div><span class="qcount"><b>${pos}</b>/${total}</span></div>
-  <div class="qhead"><div class="eyebrow">${ctx}</div><div class="qmeta"><span class="tag">${SKILLS[it.sk]}</span><span class="tag">${TYPE[it.type]}</span><span class="odds" title="Item difficulty on the rating scale, and your estimated chance of full marks at your current rating"><i style="--p:${e}%"></i>${it.d} · ${e}% for you</span></div></div>
+  let h = `<div class="qbar">${RUN.kind === 'exam' || RUN.kind === 'oa' ? `<button class="x" onclick="nav('${RUN.kind === 'oa' ? 'oaGym' : 'week'}')">${icon('x', 16)}Leave</button>` : `<button class="x" aria-label="Exit" onclick="nav('${RUN.kind === 'arena' ? 'review' : RUN.kind === 'drill' ? 'oaGym' : 'week'}')">${icon('x', 18)}</button>`}<div class="pips qpips" role="img" aria-label="Item ${pos} of ${total}">${RUN.kind === 'oa' ? pips.replace(/class="(on|half|miss)"/g, 'class="on"') : pips}</div>${RUN.deadline ? `<span class="qclock mono" id="oa-clock" role="timer" aria-label="Time left">${typeof oaClock === 'function' ? oaClock() : ''}</span>` : `<span class="qcount"><b>${pos}</b>/${total}</span>`}</div>
+  <div class="qhead"><div class="eyebrow">${ctx}</div><div class="qmeta"><span class="tag">${SKILLS[it.sk]}</span><span class="tag">${TYPE[it.type]}</span>${RUN.kind === 'oa' ? '' : `<span class="odds" title="Item difficulty on the rating scale, and your estimated chance of full marks at your current rating"><i style="--p:${e}%"></i>${it.d} · ${e}% for you</span>`}</div></div>
   <section class="panel qpanel"><div class="qtext">${md(it.q)}</div>`;
   const dis = fb || RUN.busy ? 'disabled' : '', submit = `<button class="primary wide" ${dis} onclick="qSubmit()">${it.type === 'text' ? (aiOn() ? 'Submit for AI grading' : 'Submit · quick check (unrated)') : 'Submit'}</button>`;
   if (it.type === 'mcq') {
@@ -358,7 +360,7 @@ function quiz() {
   if (RUN.busy) h += `<p class="qbusy" role="status">${esc(RUN.busy)}</p>`;
   if (RUN.err) h += `<div class="feedback bad"><strong>Couldn't grade this item.</strong> ${esc(RUN.err)}<div class="btn-row" style="margin-top:10px"><button onclick="RUN.err=null;qSubmit()">Retry</button><button onclick="qSkip()">Skip item (not scored)</button></div></div>`;
   h += '</section>';
-  if (fb) h += feedbackHtml(it, fb); else if (it.type !== 'mcq' && !RUN.err) h += `<div class="qdock">${submit}</div>`;
+  if (fb) h += RUN.kind === 'oa' && typeof oaHeld === 'function' ? oaHeld() : feedbackHtml(it, fb); else if (it.type !== 'mcq' && !RUN.err) h += `<div class="qdock">${submit}</div>`;
   app.innerHTML = h;
   if (!fb && !RUN.busy) { const q = document.getElementById('qin'); if (q && it.type !== 'py' && it.type !== 'sql' && matchMedia('(pointer:fine)').matches) q.focus(); }
   const fk = RUN.t0 + ':' + RUN.pos; // bring a fresh verdict into view once, above the sticky Next button
@@ -447,10 +449,11 @@ let qCombo = 0;
 function settle(it, s, extra, R = RUN) {
   if (!R || R !== RUN || R.done || R.fb) return;
   const rr = rate(it, s, extra.unrated);
-  RUN.res[RUN.pos] = { id: it.id, s, rated: rr.rated, d: rr.d, sk: it.sk };
+  RUN.res[RUN.pos] = { id: it.id, s, rated: rr.rated, d: rr.d, sk: it.sk, detail: extra.detail || '' };
   RUN.fb = { s, rr, ...extra };
   if (RUN.kind === 'exam') { S.run.res = RUN.res; save(); }
-  const tone = extra.qc ? extra.qc.cls : extra.self ? 'self' : s >= .999 ? 'ok' : s > 0 ? 'part' : 'bad';
+  const tone = RUN.kind === 'oa' ? 'held' : extra.qc ? extra.qc.cls : extra.self ? 'self' : s >= .999 ? 'ok' : s > 0 ? 'part' : 'bad';
+  if (tone === 'held') { SFX.check(); render(); return; }
   if (tone === 'self') SFX.reveal();
   else if (tone === 'ok') { qCombo++; SFX.good(qCombo); buzz(12); } else if (tone === 'part') { SFX.check(); } else { qCombo = 0; SFX.bad(); buzz([30, 40, 30]); }
   render();
@@ -479,6 +482,7 @@ function finishRun(forfeit) {
     save();
     if (pass && !R.interrupted) { setTimeout(() => { SFX.fanfare(); confetti(); }, 250); gain(150, { silent: true }); }
     else if (R.interrupted) toast(`Interrupted exam for Module ${R.n + 1} counted: ${Math.round(sc * 100)}%.`);
+  } else if (isOA(R) && typeof oaFinish === 'function') { oaFinish(R, forfeit);
   } else if (R.kind === 'probe') {
     ws(R.n).probe = R.ids.length ? Math.round(R.ids.reduce((a, _, i) => a + (R.res[i]?.s || 0), 0) / R.ids.length * 100) : 0; save();
   }
@@ -496,12 +500,13 @@ function quizDone() {
     go = `<button class="primary wide" onclick="RUN=null;openWeek(${R.n})">Back to Module ${R.n + 1}</button>`; }
   else if (R.kind === 'probe') { head = `<div class="eyebrow">Module ${R.n + 1} · Cold probe</div><div class="big-num"><span data-count="${ws(R.n).probe}">${ws(R.n).probe}</span><small>%</small></div><h2>Baseline set.</h2><p class="muted">Getting things wrong before you study is the point: it primes what to look for. Compare with your exam score at the end.</p>`;
     go = `<button class="primary wide go" onclick="RUN=null;openWeek(${R.n})"><span>Start learning</span><span class="arrow">${icon('arrow', 20)}</span></button>`; }
+  else if (isOA(R) && typeof oaDoneHead === 'function') { [head, go, cls] = oaDoneHead(R); }
   else { cls = answered && right / answered >= .6 ? 'pass' : ''; head = `<div class="eyebrow">Arena round complete</div><div class="big-num"><span data-count="${right}">${right}</span><small>/ ${answered}</small></div><h2>${answered && right === answered ? 'Clean sweep.' : 'Rated practice, matched to your level.'}</h2>`;
     go = `<button class="primary wide go" onclick="startArena()"><span>Another round</span><span class="arrow">${icon('arrow', 20)}</span></button>`; }
   app.innerHTML = `<section class="panel hero result ${cls}">${head}${go}</section>
   <section class="panel"><div class="row"><h2 style="margin:0">Rating changes</h2><small class="mono muted">${answered} answered</small></div><div style="margin-top:6px">${ch}</div></section>
-  <section class="panel"><h2>Items</h2>${R.ids.map((id, i) => { const it = ITEM[id], r = R.res[i]; return `<details class="itemrow"><summary><span class="ri ${r ? (r.s >= .999 ? 'y' : r.s > 0 ? 'h' : 'n') : ''}">${r ? (r.s >= .999 ? '✓' : r.s > 0 ? '◐' : '✗') : '–'}</span><span class="it-l">${esc(SKILLS[it.sk])} · ${TYPE[it.type]}</span><span class="it-d">${it.d}</span></summary><div class="qtext">${md(it.q)}</div><p class="muted small">${md(it.why)}</p></details>`; }).join('')}</section>
-  <div class="btn-row">${R.kind === 'arena' ? `<button onclick="RUN=null;nav('review')">Back to Review</button>` : `<button onclick="RUN=null;nav('home')">HQ</button>`}<button onclick="RUN=null;nav('stats')">All ratings</button></div>`;
+  <section class="panel"><h2>Items</h2>${R.ids.map((id, i) => { const it = ITEM[id], r = R.res[i]; return `<details class="itemrow"><summary><span class="ri ${r ? (r.s >= .999 ? 'y' : r.s > 0 ? 'h' : 'n') : ''}">${r ? (r.s >= .999 ? '✓' : r.s > 0 ? '◐' : '✗') : '–'}</span><span class="it-l">${esc(SKILLS[it.sk])} · ${TYPE[it.type]}</span><span class="it-d">${it.d}</span></summary><div class="qtext">${md(it.q)}</div><p class="muted small">${md(it.why)}</p>${isOA(R) ? `${r && r.detail ? `<p class="small">${r.detail}</p>` : ''}${R.draft[i] ? `<details><summary class="small">Your answer</summary><pre>${esc(R.draft[i])}</pre></details>` : ''}${it.ref ? `<details><summary class="small">Reference solution</summary><pre>${esc(it.ref)}</pre></details>` : ''}` : ''}</details>`; }).join('')}</section>
+  <div class="btn-row">${R.kind === 'arena' ? `<button onclick="RUN=null;nav('review')">Back to Review</button>` : isOA(R) ? `<button onclick="RUN=null;nav('oaGym')">OA Gym</button>` : `<button onclick="RUN=null;nav('home')">HQ</button>`}<button onclick="RUN=null;nav('stats')">All ratings</button></div>`;
 }
 
 /* ---------- views: ratings, readiness, settings ---------- */
@@ -575,6 +580,7 @@ async function verifyRepo(p) {
       for (const f of tf) { try { const t = await (await fetch(`https://raw.githubusercontent.com/${o}/${rn}/${encodeURIComponent(br)}/${f.path.split('/').map(encodeURIComponent).join('/')}`)).text(); count += (t.match(/^\s*(async\s+)?def\s+test_/gm) || []).length; } catch (e) { } }
       checks.push([`${cfg.tests}+ automated tests`, count >= cfg.tests, `${count} test functions in ${tf.length} file${tf.length === 1 ? '' : 's'}`]);
     }
+    if (cfg.workflows) { const wf = has(/\.json$/).filter(f => !/(^|\/)(package(-lock)?|tsconfig|\.?eslintrc|composer)\.json$/i.test(f.path)); checks.push([`${cfg.workflows}+ exported n8n workflows`, wf.length >= cfg.workflows, `${wf.length} workflow .json file${wf.length === 1 ? '' : 's'}`]); }
     if (cfg.py) checks.push(['Python source', has(/\.py$/).length > 0, `${has(/\.py$/).length} .py files`]);
     if (cfg.sql) checks.push(['SQL source', has(/\.sql$/).length > 0, `${has(/\.sql$/).length} .sql files`]);
     if (cfg.deps) checks.push(['Pinned dependencies', has(/(^|\/)(requirements[^/]*\.txt|pyproject\.toml|environment\.ya?ml|Pipfile)$/).length > 0, 'requirements.txt or pyproject.toml']);
@@ -589,7 +595,7 @@ async function verifyRepo(p) {
 }
 function verifyPanel(p, lock) {
   const s = ps(p), v = s.ver, cfg = PROJECTS[p].verify || {}, stale = v && v.repo !== String(s.repo || '').trim();
-  return `<section class="panel"><div class="row"><h2 style="margin:0">Automated check</h2>${v && !stale ? (v.ok ? '<span class="tag ok">Verified</span>' : '<span class="tag warn">Not yet</span>') : ''}</div><p class="muted small" style="margin-top:8px">Before a project can ship, the app inspects the public repo through the GitHub API: commits, README, test count${cfg.ci ? ', CI' : ''}${cfg.docker ? ', Dockerfile' : ''}, and no committed secrets. It's a floor, not a grade. Get a human review as well.</p>
+  return `<section class="panel"><div class="row"><h2 style="margin:0">Automated check</h2>${v && !stale ? (v.ok ? '<span class="tag ok">Verified</span>' : '<span class="tag warn">Not yet</span>') : ''}</div><p class="muted small" style="margin-top:8px">Before a project can ship, the app inspects the public repo through the GitHub API: commits, README${cfg.tests ? ', test count' : ''}${cfg.workflows ? ', workflow exports' : ''}${cfg.ci ? ', CI' : ''}${cfg.docker ? ', Dockerfile' : ''}, and no committed secrets. It's a floor, not a grade. Get a human review as well.</p>
   ${v && !stale ? `<ul class="checks">${v.checks.map(([l, ok, d]) => `<li class="${ok ? 'y' : 'n'}"><span class="ck">${icon(ok ? 'check' : 'x', 12)}</span><span style="flex:1;min-width:0">${esc(l)}<br><small class="muted">${esc(d)}</small></span></li>`).join('')}</ul><p class="small muted">Checked ${new Date(v.at).toLocaleString()}${v.truncated ? ' · large repo, file list truncated' : ''}</p>` : stale ? '<p class="small muted">The repo URL changed since the last check.</p>' : ''}
   <button class="wide" ${lock || verifying[p] ? 'disabled' : ''} onclick="verifyRepo(${p})">${verifying[p] ? 'Checking GitHub…' : v ? 'Re-run check' : 'Run check'}</button></section>`;
 }

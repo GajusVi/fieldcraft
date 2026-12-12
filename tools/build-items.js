@@ -1,8 +1,8 @@
-// Bundle items/mNN.json and tools/grade.py into items.js for the app.
+// Bundle items/mNN.json, items/oa.json (the OA Gym bank) and tools/grade.py into items.js for the app.
 // usage: node tools/build-items.js   (run from the repo root)
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-const files = fs.readdirSync(path.join(root, 'items')).filter(f => /^m\d\d\.json$/.test(f)).sort();
+const files = fs.readdirSync(path.join(root, 'items')).filter(f => /^(m\d\d|oa)\.json$/.test(f)).sort();
 const items = files.flatMap(f => JSON.parse(fs.readFileSync(path.join(root, 'items', f), 'utf8')));
 const keep = ({ alt, wrong, calc, ...it }) => it; // validator-only fields stay out of the app
 const grade = fs.readFileSync(path.join(__dirname, 'grade.py'), 'utf8');

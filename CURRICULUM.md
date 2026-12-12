@@ -21,7 +21,7 @@ _Generated from `curriculum.js` and `items/`, the same data the app uses. Edit t
 - **Deliberate practice.** Timed katas just beyond your current level, with immediate feedback, focused on your weak patterns. When you're stuck: read only the idea, close it, and re-implement from memory the next day.
 - **Explain it (Feynman).** Each week you write a plain-language explanation for a non-technical reader. Gaps in your explanation are gaps in your understanding (self-explanation research).
 - **Mastery gates.** A week passes only when you score at least 80% on a closed-book checkpoint (and ship the project, if one is due). Moving on with gaps compounds them (Bloom's mastery learning).
-- **Building.** Eight projects with rubrics turn knowledge into evidence. Every project needs a public repo, tests, a README and an interview story.
+- **Building.** Nine projects with rubrics turn knowledge into evidence. Every project needs a public repo, a README, an interview story and, where there is code, tests.
 - **AI as a tutor, not a crutch.** Weeks 1–12: no AI code generation for katas or problem sets. Ask for hints and explanations only, after 15 minutes stuck. From week 13 use AI tools as you would on the job, but you must be able to explain and rewrite every line yourself.
 - **Sleep and recovery.** Memory consolidates during sleep. Seven or more hours beats a late-night cram, and a rest day each week keeps 26 weeks sustainable.
 - **Real ratings, not self-ratings.** Checkpoints are auto-graded exams: code runs against hidden tests, SQL is compared with a reference query, answers are checked exactly. Each skill carries a Glicko-2 rating (the system used in competitive chess) with an uncertainty band, so the app knows how good you are and picks practice just above your level.
@@ -132,7 +132,7 @@ _9 recall cards in the app._
 - Red, green, refactor: for one function, write 4 failing tests first, then the code, then clean it up.
 - Read a messy CSV, filter it and write a clean CSV, with tests for empty files and bad rows.
 
-**Kata:** NeetCode Arrays & Hashing: 4 more (e.g. Group Anagrams, Top K Frequent Elements, Product of Array Except Self). Also re-solve one problem from last week cold. Re-solving old problems is spaced practice.
+**Kata:** NeetCode Arrays & Hashing: 4 more (e.g. Group Anagrams, Top K Frequent Elements, Product of Array Except Self). Also re-solve one problem from last week cold. Re-solving old problems is spaced practice. Then 1 OA Gym coding drill (Jobs → OA Gym) with AI off and the timer on: Palantir's online assessment is timed coding with no AI help, so practise exactly that.
 
 **Decomposition rep:** A regional hospital takes 6 hours on average to discharge a patient, and beds stay blocked. 20 minutes: map the steps from 'doctor signs off' to 'bed cleaned', who owns each step, where the time goes, the data you'd need, and a one-week pilot.
 
@@ -168,7 +168,7 @@ _8 recall cards in the app._
 - CS50P Problem Sets 7–8.
 - Optional: send one solution to an Exercism Python mentor for free human code review (exercism.org/tracks/python).
 
-**Kata:** NeetCode Two Pointers: 3 problems (Valid Palindrome, Two Sum II, 3Sum) plus 1 cold re-solve.
+**Kata:** NeetCode Two Pointers: 3 problems (Valid Palindrome, Two Sum II, 3Sum) plus 1 cold re-solve. Plus 1 OA Gym coding drill, AI off.
 
 **Decomposition rep:** A city transport operator gets 4,000 free-text complaints a month and nobody reads them. 20 minutes: who should act on them, which categories matter, how you'd turn the text into a weekly decision (a script? a dashboard?), and how you'd know it worked.
 
@@ -205,7 +205,7 @@ _8 recall cards in the app._
 - Model a fund, its portfolio companies and their monthly KPIs as 3 tables with keys. Draw the ER diagram by hand.
 - Use the in-app Lab (SQL) to answer five questions about the factory dataset.
 
-**Kata:** LeetCode SQL 50: the first 10 problems (Select, Basic Joins). Plus 2 cold NeetCode re-solves.
+**Kata:** LeetCode SQL 50: the first 10 problems (Select, Basic Joins). Plus 2 cold NeetCode re-solves. Plus 1 OA Gym SQL drill.
 
 **Decomposition rep:** A grocery chain throws away 8% of its fresh produce. 20 minutes: the decision that causes the waste (ordering), who makes it, the tables you'd ask for and their grain (sales by store, SKU and day; deliveries; write-offs), and the first query you'd run.
 
@@ -241,7 +241,7 @@ _8 recall cards in the app._
 - CS50 SQL Problem Sets 3–5.
 - Write one query that double counts through a join on purpose, then fix it two ways.
 
-**Kata:** LeetCode SQL 50: the next 12 problems (Aggregation, Sorting & Grouping, Subqueries). Then a learn-cold drill: 10 minutes with the PRQL docs, then rewrite 3 of today's queries in PRQL. (Palantir's learning round teaches an unfamiliar query language and watches how fast you pick it up.)
+**Kata:** LeetCode SQL 50: the next 12 problems (Aggregation, Sorting & Grouping, Subqueries). Then a learn-cold drill: 10 minutes with the PRQL docs, then rewrite 3 of today's queries in PRQL. (Palantir's learning round teaches an unfamiliar query language and watches how fast you pick it up.) Plus 2 OA Gym SQL drills.
 
 **Decomposition rep:** A national vaccine programme has full fridges in some clinics and shortages in others. 20 minutes: users, decisions, data (stock, deliveries, appointments, population), the metric that defines 'the right place', and the report the logistics team would open every morning.
 
@@ -261,7 +261,7 @@ _9 recall cards in the app._
 
 ## Phase 2: Job-ready core (Modules 7–12)
 
-_pandas, statistics, APIs, the LLM API and strategy. Apply by month 6_
+_pandas, statistics, APIs, the LLM API and strategy. Apply by month 6: Palantir Vilnius, n8n and EU-remote deployment roles_
 
 ### Module 7: pandas and data wrangling
 
@@ -284,7 +284,7 @@ _pandas, statistics, APIs, the LLM API and strategy. Apply by month 6_
 - Clean a deliberately messy dataset: dtypes, missing values, duplicates, inconsistent categories. Log each decision.
 - Check the row count before and after every merge.
 
-**Kata:** NeetCode Sliding Window: 3 problems, plus 2 cold re-solves.
+**Kata:** NeetCode Sliding Window: 3 problems, plus 2 cold re-solves. Plus 1 OA Gym coding drill and 1 SQL drill.
 
 **Decomposition rep:** An airline's maintenance team says unplanned aircraft groundings cost too much. 20 minutes: what counts as a grounding, which decisions prevent one, the data (sensor readings, work orders, parts stock) and its quality problems, and what you'd build first.
 
@@ -321,7 +321,7 @@ _8 recall cards in the app._
 - Bootstrap a 95% confidence interval for a mean and for a difference between two groups.
 - Make 4 charts from a real dataset, each with a one-sentence 'so what' headline.
 
-**Kata:** NeetCode Stack: 3 problems, plus 5 LeetCode SQL 50 problems.
+**Kata:** NeetCode Stack: 3 problems, plus 5 LeetCode SQL 50 problems. Plus 1 OA Gym coding drill and 1 SQL drill.
 
 **Decomposition rep:** A border crossing introduced a new lane system and waits 'feel' shorter. 20 minutes: how you'd define the metric, the data you need, what else changed at the same time, how you'd tell a real effect from noise, and what you'd tell the minister.
 
@@ -359,7 +359,7 @@ _8 recall cards in the app._
 
 - Call two public APIs, handling pagination, rate limits (429), retries with backoff and error responses.
 
-**Kata:** NeetCode Trees: 2 problems. Heap: 2 problems. Plus 5 LeetCode SQL 50 problems. Then a learn-an-API drill, AI off: pick a public API you've never used (for example Open-Meteo), read its docs for 10 minutes, then write a paginated fetch-and-summarise script in 30 minutes.
+**Kata:** NeetCode Trees: 2 problems. Heap: 2 problems. Plus 5 LeetCode SQL 50 problems. Then a learn-an-API drill, AI off: pick a public API you've never used (for example Open-Meteo), read its docs for 10 minutes, then write a paginated fetch-and-summarise script in 30 minutes. Then 1 OA Gym API drill: the same "learn something unfamiliar fast" skill, graded.
 
 **Decomposition rep:** A utility's field technicians re-enter job notes into three systems. 20 minutes: map the systems and their owners, where an integration saves the most time, what could go wrong (offline sites, mismatched IDs), and how you'd roll it out to 200 technicians.
 
@@ -396,11 +396,13 @@ _8 recall cards in the app._
 - Extract 5 fields from 20 synthetic deal memos into a CSV, then hand-check 10 and report the accuracy.
 - Work out the token cost of processing 10,000 documents of 3,000 tokens each at a given price per million tokens.
 
-**Kata:** 5 LeetCode SQL 50 problems plus 2 cold Python re-solves.
+**Kata:** 5 LeetCode SQL 50 problems plus 2 cold Python re-solves. Plus 1 OA Gym API drill. Project 9 opens: build your first n8n workflow this module.
 
 **Decomposition rep:** An insurer's claims team wants 'AI' to speed up claims handling. 20 minutes: the claim journey, which step an LLM could help with first, how you'd measure accuracy and time saved, what must stay human, and the risks (privacy, wrong payouts).
 
 **Explain it:** Explain tokens, the context window, temperature and why LLMs hallucinate, to a portfolio-company CEO.
+
+**Project 9 opens:** PE Workflow Pack (n8n)
 
 **Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
 
@@ -431,17 +433,20 @@ _8 recall cards in the app._
 - Interview a real operator (e.g. a portfolio-company manager) about a workflow pain, following Mom Test rules. This starts your capstone.
 - Learn an unfamiliar query language in 15 minutes (e.g. DuckDB's SQL extensions or PRQL), then solve 3 problems in it. DS technical rounds reportedly test exactly this.
 
-**Kata:** Timed SQL: 5 medium problems in 60 minutes. Then a learn-cold drill: 10 minutes with the KQL (Kusto) tutorial, then 3 tasks.
+**Kata:** Timed SQL: 5 medium problems in 60 minutes. Then a learn-cold drill: 10 minutes with the KQL (Kusto) tutorial, then 3 tasks. Then your first full OA Gym mock (90 minutes: 1 coding, 1 SQL and 1 API task, AI off). Aim for 70%+.
 
 **Decomposition rep:** A PE firm wants to know which portfolio companies will miss covenant thresholds next quarter. Decompose it: users, decisions, data, MVP, metrics, risks, rollout.
 
 **Explain it:** How would you measure whether a deployed tool actually changed decisions? Adoption is not the same as impact.
+
+**Project 9 due:** PE Workflow Pack (n8n) (the module can't pass until it ships)
 
 **Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
 
 - Run a full decomposition in 20 minutes: users, decisions, data, MVP, metrics, risks, rollout.
 - Write a pilot plan with a baseline, success metric, guardrail metric, duration and go/no-go criteria.
 - Handle three skeptical stakeholder objections without notes.
+- Score 70%+ on a full OA Gym mock with AI off.
 
 _8 recall cards in the app._
 
@@ -461,7 +466,7 @@ _8 recall cards in the app._
 - Write a one-page CV and a LinkedIn headline aimed at Deployment Strategist and analyst-engineer roles. Get two people to critique it.
 - Apply to 10 roles, ask 3 people for referrals, and do 2 mock interviews (1 decomposition, 1 SQL/Python).
 
-**Kata:** Timed mixed set: 2 SQL mediums and 1 Python medium in 60 minutes.
+**Kata:** Timed mixed set: 2 SQL mediums and 1 Python medium in 60 minutes. Then a second full OA Gym mock. Score 70%+ before you apply to Palantir Vilnius; below that, drill the weak type for a week and retake.
 
 **Decomposition rep:** A logistics company says its dispatchers ignore the routing tool. Decompose it in 20 minutes: users, decisions, data, MVP, metrics, risks, rollout.
 
@@ -472,7 +477,7 @@ _8 recall cards in the app._
 **Checkpoint exam** (mixed review, 75%). Can-do objectives:
 
 - Pass a mixed closed-book exam across Python, SQL, pandas and APIs.
-- Have a CV, LinkedIn and 4 shipped projects that a stranger can understand in 2 minutes.
+- Have a CV, LinkedIn and 5 shipped projects (the n8n workflow pack included) that a stranger can understand in 2 minutes.
 - Deliver a 20-minute decomposition and a 90-second story without notes.
 
 _6 recall cards in the app._
@@ -971,7 +976,7 @@ _5 recall cards in the app._
 **Checkpoint exam** (mixed review, 75%). Can-do objectives:
 
 - Score at least 80% on every component of the final exam.
-- Portfolio: 8 projects (or 5 strong ones) public, with READMEs and demos.
+- Portfolio: 9 projects (or 5 strong ones) public, with READMEs and demos.
 - An external reviewer (an engineer or FDE) has reviewed your capstone and given you a mock interview.
 
 _4 recall cards in the app._
@@ -1163,3 +1168,27 @@ Find a real user with a real workflow problem (a portfolio company, a family bus
 
 **Automated check:** 30+ commits, README 2000+ characters, 10+ tests, CI workflow, no committed secrets.  
 **Interview story:** Your headline interview story: from discovery to measured impact at a real user.
+
+### Project 9: PE Workflow Pack (n8n)
+_n8n · automation · AI nodes · APIs · opens Module 10, due Module 11_
+
+Build three n8n workflows that automate real private-equity chores, export them as JSON to a public repo and publish one as an n8n community template. It is the application artifact for n8n's own Forward Deployed Engineer and Deployment Strategist roles (Lithuania is on their EMEA list), and it shows any FDE employer that you can ship a working automation for a business user in days, not months.
+
+**Must-haves**
+
+- [ ] Three workflows, each solving one PE task end to end. For example: (1) a portfolio company's monthly KPI pack arrives by email, an LLM node extracts the figures, they are validated and appended to a table, and a summary goes to Slack or Teams; (2) a weekly deal-pipeline digest from a CRM or sheet; (3) a news and filings monitor for portfolio companies with LLM triage
+- [ ] Failure handling in every workflow: an Error Trigger workflow that alerts you, retries on HTTP nodes, and a dead-letter path for records that fail validation
+- [ ] At least one Code node doing real transformation (JavaScript or Python), and one HTTP Request node calling an API that has no built-in n8n node
+- [ ] LLM steps return structured JSON that is validated before it is used; record the cost per run and the accuracy on 10 hand-labelled samples
+- [ ] Credentials live only in n8n's credential store: the exported workflow JSON holds credential references, never keys (check every export before committing), and a .env.example lists what is needed
+- [ ] A README per workflow: the business problem, a screenshot of the canvas, setup steps, sample input and output, and the time it saves per week
+
+**Stretch goals**
+
+- Publish one workflow on the n8n community templates site and link it from the README
+- Self-host n8n with Docker Compose and document the setup
+- A 2-minute screen recording of one workflow running on sample data
+- Use the AI Agent node with a tool, e.g. SQL over your Project 2 warehouse
+
+**Automated check:** 8+ commits, README 1500+ characters, 3+ exported n8n workflows, .env.example, no committed secrets.  
+**Interview story:** Automating a recurring analyst chore for non-technical users: what you automated, how you handled bad inputs, and the hours it saves each week.

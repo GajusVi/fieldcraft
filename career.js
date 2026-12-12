@@ -377,11 +377,13 @@ function jobsHub() {
   <section class="panel hero"><div class="grid" style="margin-bottom:14px"><div class="stat"><small>This week</small><b>${act && tSum ? `${dSum}/${tSum}` : '—'}</b></div><div class="stat"><small>Overdue</small><b class="${over ? 'job-late' : ''}">${over}</b></div><div class="stat"><small>Assets</small><b>${assets.filter(x => x.ok).length}/${assets.length}</b></div></div>${jobAssetsPanel()}</section>
   ${jobTargetsPanel()}
   <div class="job-grid">
+  ${typeof jlHubCard === 'function' ? jlHubCard(card) : ''}
   ${card("nav('jobPipeline')", '▤', 'Pipeline', `${activeApps} active${jobDueApps().length ? ` · <span class="job-late">${jobDueApps().length} overdue</span>` : ''} · applications CRM`, jobDueApps().length ? 'job-over' : '')}
   ${card("nav('jobTargets')", '★', 'Target employers', `${jobCos().length} employers · ${starred} starred · pay map`)}
   ${card("nav('jobRoles')", '◎', 'Role intel', roles.length ? `${roles.length} roles · best readiness ${best}/${jobBar()}` : 'DS vs FDE readiness and your gaps')}
   ${card("nav('jobNetwork')", '✉', 'Network', `${c.contacts.length} contact${c.contacts.length === 1 ? '' : 's'}${jobDueContacts(true).length ? ` · <span class="job-late">${jobDueContacts(true).length} follow-ups due</span>` : ''} · templates`, jobDueContacts().length ? 'job-over' : '')}
   ${card("nav('jobCV')", '▦', 'CV & LinkedIn', `${cvN}/5 sections · ${skillsN} proven skills · ${jobShippedN()} projects`)}
+  ${typeof oaHubCard === 'function' ? oaHubCard(card) : ''}
   ${iv ? card("nav('interview')", '◆', iv.title || 'Interview prep', esc(iv.sub || 'Mock loops and your story bank')) : ''}
   </div>
   <p class="muted small center">Everything here is optional. The path and the projects are what get you hired; this keeps the search organised.</p>`;

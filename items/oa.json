@@ -1,0 +1,784 @@
+[
+ {
+  "id": "oa-c01",
+  "m": 1,
+  "sk": "py",
+  "d": 1150,
+  "type": "py",
+  "oa": "code",
+  "q": "Accounts payable keys in vendor names by hand. Write `unique_vendors(names)` that returns the distinct vendors in order of first appearance.\n\nTwo names are the same vendor if they are equal after: trimming leading/trailing whitespace, collapsing every run of internal whitespace (spaces, tabs) to a single space, and ignoring case using `str.casefold()`.\n\nReturn each vendor in its **first-seen** spelling, trimmed and with whitespace collapsed but with its original case. Skip names that are empty or only whitespace.",
+  "starter": "def unique_vendors(names):\n    pass\n",
+  "ref": "def unique_vendors(names):\n    seen = set()\n    out = []\n    for name in names:\n        clean = \" \".join(name.split())\n        if not clean:\n            continue\n        key = clean.casefold()\n        if key not in seen:\n            seen.add(key)\n            out.append(clean)\n    return out\n",
+  "tests": [
+   "unique_vendors([]) == []",
+   "unique_vendors([\"Acme Ltd\", \"acme ltd\", \" ACME  LTD \"]) == [\"Acme Ltd\"]",
+   "unique_vendors([\"  Bolt   Freight \", \"Core Energy\", \"bolt freight\", \"Core  energy\"]) == [\"Bolt Freight\", \"Core Energy\"]",
+   "unique_vendors([\"\", \"   \", \"\\t\", \"Dyna\"]) == [\"Dyna\"]",
+   "unique_vendors([\"Echo\\tSupplies\", \"Echo Supplies\", \"Echo Supply\"]) == [\"Echo Supplies\", \"Echo Supply\"]",
+   "unique_vendors([\"Straße GmbH\", \"STRASSE GMBH\", \"Échelle\", \"échelle\"]) == [\"Straße GmbH\", \"Échelle\"]"
+  ],
+  "why": "Build a normalised key (`' '.join(s.split())`, then `casefold()`), remember keys in a set for O(1) membership and append to a list to keep first-seen order: O(n) overall. `casefold` is stricter than `lower` for non-English text (ß matches SS)."
+ },
+ {
+  "id": "oa-c02",
+  "m": 1,
+  "sk": "algo",
+  "d": 1200,
+  "type": "py",
+  "oa": "code",
+  "q": "A courier's deliveries are listed in order as delays in minutes (negative means early). A delivery is on time if its delay is at most `grace`.\n\nWrite `best_streak(delays, grace)` returning a tuple `(start, length)` for the longest run of consecutive on-time deliveries, where `start` is the 0-based index of the run's first delivery. If several runs tie for longest, return the earliest. If no delivery is on time (including an empty list), return `(-1, 0)`.",
+  "starter": "def best_streak(delays, grace):\n    pass\n",
+  "ref": "def best_streak(delays, grace):\n    best_start, best_len = -1, 0\n    start, length = 0, 0\n    for i, d in enumerate(delays):\n        if d <= grace:\n            if length == 0:\n                start = i\n            length += 1\n            if length > best_len:\n                best_start, best_len = start, length\n        else:\n            length = 0\n    return (best_start, best_len)\n",
+  "tests": [
+   "best_streak([], 5) == (-1, 0)",
+   "best_streak([10, 12, 9], 5) == (-1, 0)",
+   "best_streak([0, 3, 8, -2, 5, 1, 7], 5) == (3, 3)",
+   "best_streak([1, 2, 9, 3, 4], 5) == (0, 2)",
+   "best_streak([4, 4, 4, 4], 4) == (0, 4)",
+   "best_streak([9, -10, 6, 0], 0) == (1, 1)"
+  ],
+  "why": "One pass that tracks the current run's start and length and replaces the best only when a run is strictly longer, so ties keep the earliest: O(n) time, O(1) space."
+ },
+ {
+  "id": "oa-c03",
+  "m": 2,
+  "sk": "algo",
+  "d": 1250,
+  "type": "py",
+  "oa": "code",
+  "q": "Write `top_sectors(deals, k)`. Each deal is a dict like `{\"company\": \"Acme\", \"sector\": \"Health\", \"size\": 120.0}`.\n\nRank sectors by total `size` (largest first); break ties by number of deals (more first), then by sector name (alphabetical). Return a list of the top `k` sector names (all of them if there are fewer than `k`).\n\nA deal whose `size` is `None` still counts towards its sector's number of deals but adds nothing to the total.",
+  "starter": "def top_sectors(deals, k):\n    pass\n",
+  "ref": "def top_sectors(deals, k):\n    total, count = {}, {}\n    for d in deals:\n        s = d[\"sector\"]\n        total[s] = total.get(s, 0) + (d[\"size\"] or 0)\n        count[s] = count.get(s, 0) + 1\n    ranked = sorted(total, key=lambda s: (-total[s], -count[s], s))\n    return ranked[:k]\n",
+  "setup": "DEALS = [\n    {\"company\": \"Acme\", \"sector\": \"Health\", \"size\": 120.0},\n    {\"company\": \"Bolt\", \"sector\": \"Energy\", \"size\": 80.0},\n    {\"company\": \"Core\", \"sector\": \"Software\", \"size\": 200.0},\n    {\"company\": \"Dyna\", \"sector\": \"Energy\", \"size\": 40.0},\n    {\"company\": \"Echo\", \"sector\": \"Health\", \"size\": None},\n    {\"company\": \"Flux\", \"sector\": \"Retail\", \"size\": 120.0},\n]\n",
+  "tests": [
+   "top_sectors(DEALS, 1) == [\"Software\"]",
+   "top_sectors(DEALS, 4) == [\"Software\", \"Energy\", \"Health\", \"Retail\"]",
+   "top_sectors(DEALS, 10) == [\"Software\", \"Energy\", \"Health\", \"Retail\"]",
+   "top_sectors([], 3) == []",
+   "top_sectors([{\"company\": \"A\", \"sector\": \"Zeta\", \"size\": 50}, {\"company\": \"B\", \"sector\": \"Zeta\", \"size\": 50}, {\"company\": \"C\", \"sector\": \"Alpha\", \"size\": 100}], 2) == [\"Zeta\", \"Alpha\"]",
+   "top_sectors([{\"company\": \"X\", \"sector\": \"Ops\", \"size\": None}, {\"company\": \"Y\", \"sector\": \"Bio\", \"size\": 0}], 2) == [\"Bio\", \"Ops\"]"
+  ],
+  "why": "Aggregate totals and counts with dicts in one pass, then sort with a tuple key; negating the numbers gives descending order, so a single `sorted` call applies all three tie-breaks: O(n + s log s) for n deals and s sectors."
+ },
+ {
+  "id": "oa-c04",
+  "m": 2,
+  "sk": "algo",
+  "d": 1350,
+  "type": "py",
+  "oa": "code",
+  "q": "Write `reconcile(invoices, payments)`. `invoices` is a list of `(invoice_id, amount_cents)` in the order they were issued; `payments` is a list of `amount_cents` in the order they were received.\n\nProcess payments in order: each payment settles the **earliest-issued invoice that is still open** and has exactly the same amount; if there is none, the payment is unmatched. Return a tuple `(matched, unmatched, still_open)`:\n- `matched`: a dict mapping invoice_id → index of the payment that settled it;\n- `unmatched`: indexes of unmatched payments, ascending;\n- `still_open`: ids of invoices never settled, in issue order.\n\nAim for better than scanning every invoice for every payment.",
+  "starter": "def reconcile(invoices, payments):\n    pass\n",
+  "ref": "from collections import deque\n\ndef reconcile(invoices, payments):\n    by_amount = {}\n    for inv_id, amt in invoices:\n        by_amount.setdefault(amt, deque()).append(inv_id)\n    matched, unmatched = {}, []\n    for i, amt in enumerate(payments):\n        q = by_amount.get(amt)\n        if q:\n            matched[q.popleft()] = i\n        else:\n            unmatched.append(i)\n    still_open = [inv_id for inv_id, _ in invoices if inv_id not in matched]\n    return matched, unmatched, still_open\n",
+  "setup": "INV = [(\"A1\", 5000), (\"A2\", 12000), (\"A3\", 5000), (\"A4\", 750), (\"A5\", 5000)]\nPAY = [5000, 9999, 5000, 750, 750, 12000]\n",
+  "tests": [
+   "reconcile(INV, PAY)[0] == {\"A1\": 0, \"A3\": 2, \"A4\": 3, \"A2\": 5}",
+   "reconcile(INV, PAY)[1] == [1, 4]",
+   "reconcile(INV, PAY)[2] == [\"A5\"]",
+   "reconcile([], [100, 200]) == ({}, [0, 1], [])",
+   "reconcile([(\"X\", 100), (\"Y\", 200)], []) == ({}, [], [\"X\", \"Y\"])",
+   "reconcile([(\"Z\", 300), (\"W\", 300)], [300, 300, 300]) == ({\"Z\": 0, \"W\": 1}, [2], [])"
+  ],
+  "why": "Index open invoices by amount in a dict of FIFO queues (`deque`), so each payment finds the earliest matching invoice in O(1): O(n + m) overall instead of O(n·m) nested scans. Integer cents avoid float-equality surprises."
+ },
+ {
+  "id": "oa-c05",
+  "m": 3,
+  "sk": "algo",
+  "d": 1350,
+  "type": "py",
+  "oa": "code",
+  "q": "A report template contains expressions using `()`, `[]` and `{}`. Write `balanced(s)` returning `True` if every bracket is closed by a bracket of the same type, in the right order, and `False` otherwise.\n\nAnything between a pair of double quotes `\"...\"` is literal text, so brackets inside quotes are ignored; a string with an unclosed double quote is not balanced. All other characters are ignored. The empty string is balanced.",
+  "starter": "def balanced(s):\n    pass\n",
+  "ref": "def balanced(s):\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    in_quote = False\n    for ch in s:\n        if ch == '\"':\n            in_quote = not in_quote\n        elif in_quote:\n            continue\n        elif ch in \"([{\":\n            stack.append(ch)\n        elif ch in pairs:\n            if not stack or stack.pop() != pairs[ch]:\n                return False\n    return not stack and not in_quote\n",
+  "tests": [
+   "balanced(\"\") and balanced(\"sum(rev[q1], {fx})\")",
+   "not balanced(\"(]\") and not balanced(\"([)]\")",
+   "not balanced(\"((x)\") and not balanced(\"x))\")",
+   "balanced('label(\"Q1 (draft\")') and balanced('f(\"}\")')",
+   "not balanced('f(\"open)') and not balanced('\"')",
+   "balanced('{\"a\": [1, 2], \"b\": \"[x\"}') and not balanced('{\"a\": [1, 2}')"
+  ],
+  "why": "Push openers on a stack and check each closer against the top; a boolean flag switches bracket handling off inside quotes. At the end the stack must be empty and the quote closed: O(n) time."
+ },
+ {
+  "id": "oa-c06",
+  "m": 3,
+  "sk": "py",
+  "d": 1400,
+  "type": "py",
+  "oa": "code",
+  "q": "Each line of a service log looks like `2024-05-01T10:00:03Z svc=billing status=503 ms=120`: a timestamp, then `key=value` fields in any order, separated by spaces.\n\nWrite `error_rates(lines)` returning a list of `(service, requests, error_rate)` tuples, one per service, where `error_rate` is the fraction of that service's requests with status ≥ 500, rounded to 3 decimal places. Sort by error rate (highest first), then by service name.\n\nIgnore lines that are blank, have no `svc` value, or whose `status` is missing or not a whole number.",
+  "starter": "def error_rates(lines):\n    pass\n",
+  "ref": "def error_rates(lines):\n    total, errors = {}, {}\n    for line in lines:\n        fields = {}\n        for part in line.split():\n            if \"=\" in part:\n                k, v = part.split(\"=\", 1)\n                fields[k] = v\n        svc, status = fields.get(\"svc\"), fields.get(\"status\", \"\")\n        if not svc or not status.isdigit():\n            continue\n        total[svc] = total.get(svc, 0) + 1\n        if int(status) >= 500:\n            errors[svc] = errors.get(svc, 0) + 1\n    rows = [(s, n, round(errors.get(s, 0) / n, 3)) for s, n in total.items()]\n    rows.sort(key=lambda r: (-r[2], r[0]))\n    return rows\n",
+  "setup": "SERVICE_LOG = [\n    \"2024-05-01T10:00:00Z svc=billing status=200 ms=40\",\n    \"2024-05-01T10:00:01Z status=503 svc=billing ms=900\",\n    \"2024-05-01T10:00:02Z svc=search status=200 ms=12\",\n    \"\",\n    \"2024-05-01T10:00:03Z svc=billing status=500 ms=1000\",\n    \"2024-05-01T10:00:04Z svc=auth status=401 ms=8\",\n    \"2024-05-01T10:00:05Z svc=search status=502 ms=30\",\n    \"2024-05-01T10:00:06Z svc=search status=timeout ms=30000\",\n    \"2024-05-01T10:00:07Z status=500 ms=1\",\n    \"2024-05-01T10:00:08Z svc=search status=200 ms=15\",\n    \"2024-05-01T10:00:09Z svc=search status=200 ms=11\",\n]\n",
+  "tests": [
+   "error_rates(SERVICE_LOG) == [(\"billing\", 3, 0.667), (\"search\", 4, 0.25), (\"auth\", 1, 0.0)]",
+   "[r[0] for r in error_rates(SERVICE_LOG)] == [\"billing\", \"search\", \"auth\"]",
+   "error_rates([]) == []",
+   "error_rates([\"t svc=b status=599\", \"t svc=a status=500\", \"t svc=c status=499\"]) == [(\"a\", 1, 1.0), (\"b\", 1, 1.0), (\"c\", 1, 0.0)]",
+   "error_rates([\"t svc=x status=\", \"t svc=y\", \"t svc=z status=abc\", \"   \", \"t status=500\"]) == []",
+   "error_rates([\"t ms=5 status=200 svc=pay\", \"t svc=pay status=500 ms=7\"]) == [(\"pay\", 2, 0.5)]"
+  ],
+  "why": "Split each line into a dict of `key=value` pairs, skip lines that fail validation instead of crashing, count totals and errors per service, then sort on `(-rate, name)`: O(n + s log s)."
+ },
+ {
+  "id": "oa-c07",
+  "m": 4,
+  "sk": "py",
+  "d": 1450,
+  "type": "py",
+  "oa": "code",
+  "q": "Write `top_terms(reports, k, stopwords)` to find recurring themes in maintenance incident reports (a list of strings).\n\n- Split text into words by treating every character that is not a letter or digit (`str.isalnum()` is false) as a separator, and lower-case the words.\n- Ignore words in `stopwords` (a set of lower-case words) and words shorter than 3 characters.\n- A word's score is the number of **distinct reports** it appears in, not its total number of occurrences.\n\nReturn the top `k` as a list of `(word, score)` tuples, sorted by score (highest first), then alphabetically.",
+  "starter": "def top_terms(reports, k, stopwords):\n    pass\n",
+  "ref": "def top_terms(reports, k, stopwords):\n    df = {}\n    for text in reports:\n        cleaned = \"\".join(ch.lower() if ch.isalnum() else \" \" for ch in text)\n        words = {w for w in cleaned.split() if len(w) >= 3 and w not in stopwords}\n        for w in words:\n            df[w] = df.get(w, 0) + 1\n    ranked = sorted(df.items(), key=lambda kv: (-kv[1], kv[0]))\n    return ranked[:k]\n",
+  "setup": "REPORTS = [\n    \"Pump P-101 tripped; pump restarted by night shift.\",\n    \"Valve V-7 leaking near pump room. Valve isolated.\",\n    \"Night shift reported alarm flood; PUMP P-101 ok.\",\n    \"Válvula V-7 replaced, VÁLVULA tested.\",\n]\nSTOP = {\"the\", \"by\", \"near\", \"and\", \"ok\"}\n",
+  "tests": [
+   "top_terms(REPORTS, 1, STOP) == [(\"pump\", 3)]",
+   "top_terms(REPORTS, 4, STOP) == [(\"pump\", 3), (\"101\", 2), (\"night\", 2), (\"shift\", 2)]",
+   "top_terms(REPORTS, 5, STOP)[-1] == (\"alarm\", 1)",
+   "(\"válvula\", 1) in top_terms(REPORTS, 50, STOP) and (\"valve\", 1) in top_terms(REPORTS, 50, STOP)",
+   "len(top_terms(REPORTS, 50, STOP)) == 16",
+   "top_terms([], 3, set()) == []",
+   "top_terms([\"An ox at sea.\", \"a-b-c\"], 5, set()) == [(\"sea\", 1)]"
+  ],
+  "why": "Normalise (lower-case, non-alphanumerics to spaces), turn each report's words into a set so a word counts once per report, tally in a dict, then sort by `(-score, word)`: O(total characters + w log w)."
+ },
+ {
+  "id": "oa-c08",
+  "m": 4,
+  "sk": "algo",
+  "d": 1450,
+  "type": "py",
+  "oa": "code",
+  "q": "A form field's edit history is a list of command strings. Write `replay(commands)` that returns the final text, starting from `\"\"`:\n- `\"type X\"` appends X, which is everything after the first space (it may contain spaces);\n- `\"delete N\"` removes the last N characters (all of them if fewer than N remain; `delete 0` changes nothing);\n- `\"undo\"` reverts the most recent `type`/`delete` that hasn't already been undone, and does nothing if there is none;\n- `\"redo\"` re-applies the most recently undone change, and does nothing if there is none. Any new `type` or `delete` clears the redo history.\n\nIgnore any other command.",
+  "starter": "def replay(commands):\n    pass\n",
+  "ref": "def replay(commands):\n    text = \"\"\n    undo, redo = [], []\n    for cmd in commands:\n        op, _, arg = cmd.partition(\" \")\n        if op == \"type\":\n            undo.append(text)\n            redo.clear()\n            text += arg\n        elif op == \"delete\":\n            undo.append(text)\n            redo.clear()\n            text = text[:max(0, len(text) - int(arg))]\n        elif op == \"undo\":\n            if undo:\n                redo.append(text)\n                text = undo.pop()\n        elif op == \"redo\":\n            if redo:\n                undo.append(text)\n                text = redo.pop()\n    return text\n",
+  "tests": [
+   "replay([]) == \"\"",
+   "replay([\"type Hello\", \"type  world\", \"delete 3\"]) == \"Hello wo\"",
+   "replay([\"type abc\", \"undo\", \"undo\", \"redo\", \"redo\"]) == \"abc\"",
+   "replay([\"type ab\", \"type cd\", \"undo\", \"type X\", \"redo\"]) == \"abX\"",
+   "replay([\"type abc\", \"delete 10\"]) == \"\" and replay([\"type abc\", \"delete 10\", \"undo\"]) == \"abc\"",
+   "replay([\"type abc\", \"delete 0\", \"type d\"]) == \"abcd\"",
+   "replay([\"type a\", \"type b\", \"type c\", \"undo\", \"undo\", \"redo\"]) == \"ab\"",
+   "replay([\"paste x\", \"type q\", \"undo\", \"undo\"]) == \"\""
+  ],
+  "why": "Two stacks: every edit pushes the old text onto `undo` and clears `redo`; undo moves the current text onto `redo` and pops `undo`, and redo does the reverse. Each command is O(1) stack work (plus copying the string)."
+ },
+ {
+  "id": "oa-c09",
+  "m": 5,
+  "sk": "algo",
+  "d": 1500,
+  "type": "py",
+  "oa": "code",
+  "q": "A fund's daily expenses are non-negative integers in `costs`. Write `longest_within(costs, budget)` returning `(start, end)` (0-based, inclusive) of the longest run of consecutive days whose total is at most `budget`.\n\nIf several runs are equally long, return the one that starts earliest. If no single day fits within the budget (or `costs` is empty), return `None`. Aim for O(n).",
+  "starter": "def longest_within(costs, budget):\n    pass\n",
+  "ref": "def longest_within(costs, budget):\n    best = None\n    left = 0\n    total = 0\n    for right, c in enumerate(costs):\n        total += c\n        while total > budget and left <= right:\n            total -= costs[left]\n            left += 1\n        if left <= right and (best is None or right - left > best[1] - best[0]):\n            best = (left, right)\n    return best\n",
+  "tests": [
+   "longest_within([], 10) is None",
+   "longest_within([20, 30], 10) is None",
+   "longest_within([5, 1, 2, 7, 1, 1, 1, 2, 9], 5) == (4, 7)",
+   "longest_within([2, 2, 9, 1, 3], 4) == (0, 1)",
+   "longest_within([0, 0, 5, 0], 0) == (0, 1)",
+   "longest_within([1, 2, 3], 100) == (0, 2) and longest_within([4], 4) == (0, 0)",
+   "longest_within([1, 10, 1], 2) == (0, 0)"
+  ],
+  "why": "Because costs are non-negative, a two-pointer sliding window works: extend the right end and shrink from the left while the sum exceeds the budget. Each index enters and leaves the window once, so O(n) instead of O(n²) over all ranges."
+ },
+ {
+  "id": "oa-c10",
+  "m": 6,
+  "sk": "algo",
+  "d": 1550,
+  "type": "py",
+  "oa": "code",
+  "q": "Write `peak_occupancy(stays)` for a hospital ward. Each stay is `(admit_day, discharge_day)` with integer days and `admit_day < discharge_day`. A patient occupies a bed on every day from `admit_day` up to but **not including** `discharge_day`, so a bed freed on a day can be reused that same day.\n\nReturn `(peak, first_day)`: the largest number of beds occupied on any day and the earliest day on which that peak occurs. Return `(0, None)` when there are no stays. Days can be large numbers, so don't loop over every day in the range.",
+  "starter": "def peak_occupancy(stays):\n    pass\n",
+  "ref": "def peak_occupancy(stays):\n    events = []\n    for a, d in stays:\n        events.append((a, 1))\n        events.append((d, -1))\n    events.sort()  # on the same day, -1 (discharge) sorts before +1 (admit)\n    peak, first, cur = 0, None, 0\n    for day, delta in events:\n        cur += delta\n        if cur > peak:\n            peak, first = cur, day\n    return (peak, first)\n",
+  "tests": [
+   "peak_occupancy([]) == (0, None)",
+   "peak_occupancy([(1, 4), (2, 5), (3, 6)]) == (3, 3)",
+   "peak_occupancy([(1, 3), (3, 5)]) == (1, 1)",
+   "peak_occupancy([(10, 12), (1, 3), (11, 20), (2, 4), (11, 12)]) == (3, 11)",
+   "peak_occupancy([(5, 6), (5, 7), (8, 9), (8, 10)]) == (2, 5)",
+   "peak_occupancy([(1, 2)] * 3) == (3, 1)",
+   "peak_occupancy([(10**12, 10**12 + 5), (10**12 + 4, 10**12 + 9)]) == (2, 10**12 + 4)"
+  ],
+  "why": "Sweep line: turn each stay into +1 at admission and −1 at discharge, sort (discharges before admissions on the same day, since −1 < +1) and track the running count. O(n log n), however many days the stays span."
+ },
+ {
+  "id": "oa-c11",
+  "m": 7,
+  "sk": "algo",
+  "d": 1550,
+  "type": "py",
+  "oa": "code",
+  "q": "An API gateway lets each client have at most `limit` **accepted** requests in any `window`-second period. Write `admit(requests, limit, window)`, where `requests` is a list of `(timestamp, client_id)` sorted by timestamp (integer seconds; several requests can share a timestamp).\n\nA request at time `t` is accepted if fewer than `limit` of that client's previously accepted requests have timestamps in the interval `(t - window, t]`. Rejected requests don't count towards the limit. Return a list of booleans, one per request, in order.",
+  "starter": "def admit(requests, limit, window):\n    pass\n",
+  "ref": "from collections import deque\n\ndef admit(requests, limit, window):\n    recent = {}\n    out = []\n    for t, client in requests:\n        q = recent.setdefault(client, deque())\n        while q and q[0] <= t - window:\n            q.popleft()\n        if len(q) < limit:\n            q.append(t)\n            out.append(True)\n        else:\n            out.append(False)\n    return out\n",
+  "tests": [
+   "admit([], 2, 10) == []",
+   "admit([(0, \"a\"), (1, \"a\"), (2, \"a\"), (10, \"a\")], 2, 10) == [True, True, False, True]",
+   "admit([(0, \"a\"), (0, \"b\"), (1, \"a\"), (1, \"b\"), (2, \"a\")], 2, 5) == [True, True, True, True, False]",
+   "admit([(0, \"x\"), (3, \"x\"), (4, \"x\"), (5, \"x\")], 1, 5) == [True, False, False, True]",
+   "admit([(7, \"c\")] * 4, 3, 1) == [True, True, True, False]",
+   "admit([(1, \"a\")], 0, 10) == [False]"
+  ],
+  "why": "Keep a deque of accepted timestamps per client; pop those that have slid out of the window, then accept if fewer than `limit` remain. Each timestamp is appended and popped at most once, so O(n) overall."
+ },
+ {
+  "id": "oa-c12",
+  "m": 7,
+  "sk": "algo",
+  "d": 1600,
+  "type": "py",
+  "oa": "code",
+  "q": "Write `free_slots(bookings, open_t, close_t, min_len)` for an operating theatre. `bookings` is an unsorted list of `(start, end)` minute pairs with `start < end`; bookings may overlap, touch, or extend outside opening hours.\n\nReturn the gaps inside `[open_t, close_t]` that no booking covers and that last at least `min_len` minutes (`min_len ≥ 1`), as a list of `(start, end)` tuples in time order.",
+  "starter": "def free_slots(bookings, open_t, close_t, min_len):\n    pass\n",
+  "ref": "def free_slots(bookings, open_t, close_t, min_len):\n    slots = []\n    cur = open_t                      # everything before cur is booked or already handled\n    for s, e in sorted(bookings):\n        if cur >= close_t:\n            break\n        if s > cur:\n            gap_end = min(s, close_t)\n            if gap_end - cur >= min_len:\n                slots.append((cur, gap_end))\n        cur = max(cur, e)\n    if cur < close_t and close_t - cur >= min_len:\n        slots.append((cur, close_t))\n    return slots\n",
+  "tests": [
+   "free_slots([], 480, 1020, 30) == [(480, 1020)]",
+   "free_slots([(540, 600), (500, 560), (600, 660), (900, 1100)], 480, 1020, 30) == [(660, 900)]",
+   "free_slots([(540, 600), (500, 560), (600, 660), (900, 1100)], 480, 1020, 20) == [(480, 500), (660, 900)]",
+   "free_slots([(400, 1100)], 480, 1020, 1) == []",
+   "free_slots([(300, 500), (1000, 1010)], 480, 1020, 10) == [(500, 1000), (1010, 1020)]",
+   "free_slots([(600, 700), (610, 650)], 480, 1020, 60) == [(480, 600), (700, 1020)]",
+   "free_slots([(1100, 1200), (0, 100)], 480, 1020, 5) == [(480, 1020)]"
+  ],
+  "why": "Sort by start and walk the bookings keeping `cur`, the furthest end seen so far (this merges overlaps on the fly, including bookings nested inside others); a start beyond `cur` opens a gap. Clip to opening hours and filter by length: O(n log n) for the sort."
+ },
+ {
+  "id": "oa-c13",
+  "m": 8,
+  "sk": "algo",
+  "d": 1625,
+  "type": "py",
+  "oa": "code",
+  "q": "A warehouse floor is a rectangular grid given as a list of equal-length strings: `S` is the robot's start (exactly one), `#` is a shelf it can't enter, `.` is open floor and `C` is a charging point. The robot moves one cell up, down, left or right per step.\n\nWrite `nearest_charger(grid)` returning `(steps, (row, col))` for the charging point reachable in the fewest steps. If several are equally near, return the one with the smallest row, then the smallest column. Return `None` if no charging point is reachable.",
+  "starter": "def nearest_charger(grid):\n    pass\n",
+  "ref": "from collections import deque\n\ndef nearest_charger(grid):\n    rows, cols = len(grid), len(grid[0])\n    start = next((r, c) for r in range(rows) for c in range(cols) if grid[r][c] == \"S\")\n    dist = {start: 0}\n    q = deque([start])\n    found, best = [], None\n    while q:\n        r, c = q.popleft()\n        d = dist[(r, c)]\n        if best is not None and d > best:\n            break\n        if grid[r][c] == \"C\":\n            best = d\n            found.append((r, c))\n            continue\n        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n            if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] != \"#\" and (nr, nc) not in dist:\n                dist[(nr, nc)] = d + 1\n                q.append((nr, nc))\n    return (best, min(found)) if found else None\n",
+  "setup": "WAREHOUSE = [\n    \"S..#...C\",\n    \"##.#.#..\",\n    \"C#...#.#\",\n    \".####...\",\n    \"........\",\n]\n",
+  "tests": [
+   "nearest_charger([\"S.C\"]) == (2, (0, 2))",
+   "nearest_charger([\"S#C\"]) is None and nearest_charger([\"S\"]) is None",
+   "nearest_charger([\"C...\", \"###.\", \"S...\"]) == (8, (0, 0))",
+   "nearest_charger([\"..C\", \".S.\", \"C..\"]) == (2, (0, 2))",
+   "nearest_charger([\".##S.\", \".C...\", \"..#.C\", \".#...\"]) == (3, (1, 1))",
+   "nearest_charger([\"...#.\", \".#S.C\", \".C...\", \".#..#\"]) == (2, (1, 4))",
+   "nearest_charger([\"..#C\", \"S.#.\", \"....\", \"....\"]) == (6, (0, 3))",
+   "nearest_charger(WAREHOUSE) == (11, (0, 7))"
+  ],
+  "why": "Breadth-first search explores cells in order of distance, so the first charger reached is a nearest one; finish that distance level (or collect every charger at it) before applying the tie-break. O(rows × cols) time and space."
+ },
+ {
+  "id": "oa-c14",
+  "m": 9,
+  "sk": "algo",
+  "d": 1650,
+  "type": "py",
+  "oa": "code",
+  "q": "Write `as_of_values(prices, queries)`. `prices` is a list of `(ticker, date, price)` with ISO date strings `'YYYY-MM-DD'`, in no particular order; a ticker has at most one price per date. `queries` is a list of `(ticker, date)`.\n\nFor each query, return the most recent price for that ticker **on or before** the query date, or `None` if there isn't one (unknown ticker, or a date before its first price). Return the answers as a list in query order.\n\nThere can be many queries per ticker, so don't scan the whole price history for every query.",
+  "starter": "def as_of_values(prices, queries):\n    pass\n",
+  "ref": "from bisect import bisect_right\n\ndef as_of_values(prices, queries):\n    hist = {}\n    for t, d, p in prices:\n        hist.setdefault(t, []).append((d, p))\n    dates = {}\n    for t in hist:\n        hist[t].sort()\n        dates[t] = [d for d, _ in hist[t]]\n    out = []\n    for t, d in queries:\n        if t not in hist:\n            out.append(None)\n            continue\n        i = bisect_right(dates[t], d)\n        out.append(hist[t][i - 1][1] if i else None)\n    return out\n",
+  "setup": "PRICES = [\n    (\"ACME\", \"2024-03-05\", 10.5),\n    (\"ACME\", \"2024-01-31\", 9.0),\n    (\"BOLT\", \"2024-02-15\", 50.0),\n    (\"ACME\", \"2024-02-29\", 9.75),\n    (\"BOLT\", \"2024-01-02\", 48.0),\n]\n",
+  "tests": [
+   "as_of_values(PRICES, [(\"ACME\", \"2024-03-01\")]) == [9.75]",
+   "as_of_values(PRICES, [(\"ACME\", \"2024-02-29\"), (\"ACME\", \"2024-03-05\"), (\"ACME\", \"2030-01-01\")]) == [9.75, 10.5, 10.5]",
+   "as_of_values(PRICES, [(\"ACME\", \"2024-01-30\"), (\"ZETA\", \"2024-03-01\")]) == [None, None]",
+   "as_of_values(PRICES, [(\"BOLT\", \"2024-02-14\"), (\"BOLT\", \"2024-02-15\"), (\"ACME\", \"2024-01-31\")]) == [48.0, 50.0, 9.0]",
+   "as_of_values([], [(\"ACME\", \"2024-01-01\")]) == [None] and as_of_values(PRICES, []) == []"
+  ],
+  "why": "Group prices by ticker and sort each list once (ISO dates sort correctly as strings); each query is then a binary search (`bisect_right`) for the last date ≤ the query date: O(n log n + q log n) instead of O(n·q)."
+ },
+ {
+  "id": "oa-c15",
+  "m": 9,
+  "sk": "algo",
+  "d": 1650,
+  "type": "py",
+  "oa": "code",
+  "q": "Write `fifo_pnl(trades)` for a single stock. Each trade is `(side, qty, price)` in time order, with `side` either `\"BUY\"` or `\"SELL\"` and `qty` a positive integer. A sell closes the **oldest** open shares first (FIFO), possibly across several buy lots, and may close only part of a lot.\n\nReturn a tuple `(realized, open_lots)`:\n- `realized`: total profit on the shares sold, i.e. the sum of `(sell_price - buy_price) × shares` over every matched piece, rounded to 2 decimals;\n- `open_lots`: the remaining buy lots as a list of `(qty, price)` tuples, oldest first.\n\nIf a sell is for more shares than are currently held, raise `ValueError`.",
+  "starter": "def fifo_pnl(trades):\n    pass\n",
+  "ref": "from collections import deque\n\ndef fifo_pnl(trades):\n    lots = deque()                   # [qty, price], oldest on the left\n    held = 0\n    realized = 0.0\n    for side, qty, price in trades:\n        if side == \"BUY\":\n            lots.append([qty, price])\n            held += qty\n            continue\n        if qty > held:\n            raise ValueError(\"sell exceeds position\")\n        held -= qty\n        while qty > 0:\n            lot = lots[0]\n            take = min(qty, lot[0])\n            realized += (price - lot[1]) * take\n            lot[0] -= take\n            qty -= take\n            if lot[0] == 0:\n                lots.popleft()\n    return round(realized, 2), [(q, p) for q, p in lots]\n",
+  "setup": "def raises_value_error(fn):\n    try:\n        fn()\n    except ValueError:\n        return True\n    return False\n",
+  "tests": [
+   "fifo_pnl([]) == (0, [])",
+   "fifo_pnl([(\"BUY\", 10, 5.0), (\"SELL\", 4, 6.0)]) == (4.0, [(6, 5.0)])",
+   "fifo_pnl([(\"BUY\", 10, 5.0), (\"BUY\", 10, 7.0), (\"SELL\", 15, 8.0)]) == (35.0, [(5, 7.0)])",
+   "fifo_pnl([(\"BUY\", 3, 10.0), (\"SELL\", 1, 8.0), (\"BUY\", 2, 9.0), (\"SELL\", 4, 12.0)]) == (8.0, [])",
+   "fifo_pnl([(\"BUY\", 5, 1.1), (\"SELL\", 5, 1.3)]) == (1.0, [])",
+   "raises_value_error(lambda: fifo_pnl([(\"BUY\", 2, 5.0), (\"SELL\", 3, 6.0)]))",
+   "raises_value_error(lambda: fifo_pnl([(\"SELL\", 1, 6.0)]))"
+  ],
+  "why": "Keep open lots in a FIFO queue (`deque`): a sell consumes from the left, splitting a lot when it only partly fills, and each lot is pushed and popped once, so O(n) overall. Track the shares held to reject oversells up front, and round money only at the end."
+ },
+ {
+  "id": "oa-c16",
+  "m": 10,
+  "sk": "algo",
+  "d": 1700,
+  "type": "py",
+  "oa": "code",
+  "q": "Write `run_order(jobs, deps)` to schedule nightly ETL jobs. `jobs` is a list of distinct job names; `deps` is a list of `(before, after)` pairs meaning `before` must finish before `after` starts (both are in `jobs`; a pair may be listed more than once).\n\nReturn a list containing every job exactly once in a valid order. Whenever several jobs are ready to run, pick the alphabetically smallest one first. If the dependencies contain a cycle, return `None`.",
+  "starter": "def run_order(jobs, deps):\n    pass\n",
+  "ref": "import heapq\n\ndef run_order(jobs, deps):\n    indeg = {j: 0 for j in jobs}\n    nxt = {j: set() for j in jobs}\n    for a, b in set(deps):\n        nxt[a].add(b)\n        indeg[b] += 1\n    ready = [j for j in jobs if indeg[j] == 0]\n    heapq.heapify(ready)\n    order = []\n    while ready:\n        j = heapq.heappop(ready)\n        order.append(j)\n        for k in nxt[j]:\n            indeg[k] -= 1\n            if indeg[k] == 0:\n                heapq.heappush(ready, k)\n    return order if len(order) == len(jobs) else None\n",
+  "tests": [
+   "run_order([], []) == []",
+   "run_order([\"load\", \"extract\", \"transform\"], [(\"extract\", \"transform\"), (\"transform\", \"load\")]) == [\"extract\", \"transform\", \"load\"]",
+   "run_order([\"c\", \"b\", \"a\"], []) == [\"a\", \"b\", \"c\"]",
+   "run_order([\"raw\", \"fx\", \"clean\", \"report\", \"audit\"], [(\"raw\", \"clean\"), (\"fx\", \"clean\"), (\"clean\", \"report\"), (\"raw\", \"audit\")]) == [\"fx\", \"raw\", \"audit\", \"clean\", \"report\"]",
+   "run_order([\"b\", \"z\", \"a\"], [(\"b\", \"a\")]) == [\"b\", \"a\", \"z\"]",
+   "run_order([\"a\", \"b\"], [(\"a\", \"b\"), (\"a\", \"b\")]) == [\"a\", \"b\"]",
+   "run_order([\"a\", \"b\", \"c\", \"d\"], [(\"a\", \"b\"), (\"b\", \"c\"), (\"c\", \"b\"), (\"a\", \"d\")]) is None",
+   "run_order([\"x\"], [(\"x\", \"x\")]) is None"
+  ],
+  "why": "Kahn's algorithm: count each job's unmet dependencies, repeatedly run a job with none left and decrement its dependants. A min-heap of ready jobs gives the alphabetical tie-break, and if fewer than all jobs come out the rest are stuck in a cycle. O((V + E) log V)."
+ },
+ {
+  "id": "oa-c17",
+  "m": 10,
+  "sk": "algo",
+  "d": 1700,
+  "type": "py",
+  "oa": "code",
+  "q": "Customer records from three systems need merging. Write `merge_records(records)`, where each record is `(record_id, identifiers)`: a unique id string and a list of identifier strings such as emails and phone numbers.\n\nTwo records belong to the same customer if they share an identifier, directly or through a chain of other records (A shares one with B and B shares one with C ⇒ A, B and C are one customer). Compare identifiers after trimming whitespace and lower-casing; ignore identifiers that are empty after trimming.\n\nReturn a list of groups, each a sorted list of record ids, with the groups sorted by their first id. A record that shares nothing forms a group on its own.",
+  "starter": "def merge_records(records):\n    pass\n",
+  "ref": "from collections import deque\n\ndef merge_records(records):\n    keys_of, by_key = {}, {}\n    for rid, idents in records:\n        keys = {i.strip().lower() for i in idents if i.strip()}\n        keys_of[rid] = keys\n        for k in keys:\n            by_key.setdefault(k, []).append(rid)\n    seen, groups = set(), []\n    for rid, _ in records:\n        if rid in seen:\n            continue\n        seen.add(rid)\n        group, q = [], deque([rid])\n        while q:\n            cur = q.popleft()\n            group.append(cur)\n            for k in keys_of[cur]:\n                for other in by_key[k]:\n                    if other not in seen:\n                        seen.add(other)\n                        q.append(other)\n        groups.append(sorted(group))\n    return sorted(groups)\n",
+  "setup": "RECORDS = [\n    (\"crm-1\", [\"ana@acme.com\", \"+44 7700 900001\"]),\n    (\"erp-7\", [\"ANA@acme.com \"]),\n    (\"web-3\", [\"+44 7700 900001\", \"ana.l@mail.com\"]),\n    (\"crm-2\", [\"bo@bolt.io\"]),\n    (\"web-9\", [\"ana.l@mail.com\", \"x@y.z\"]),\n    (\"erp-4\", [\"\", \"  \"]),\n    (\"web-5\", [\"bo@bolt.io\", \"BO@BOLT.IO\"]),\n]\n",
+  "tests": [
+   "merge_records(RECORDS) == [[\"crm-1\", \"erp-7\", \"web-3\", \"web-9\"], [\"crm-2\", \"web-5\"], [\"erp-4\"]]",
+   "len(merge_records(RECORDS)) == 3",
+   "merge_records([]) == []",
+   "merge_records([(\"b\", [\"x\"]), (\"a\", [\"y\"])]) == [[\"a\"], [\"b\"]]",
+   "merge_records([(\"r1\", [\"a\"]), (\"r2\", [\"b\"]), (\"r3\", [\"a\", \"b\"])]) == [[\"r1\", \"r2\", \"r3\"]]",
+   "merge_records([(\"r1\", [\" \"]), (\"r2\", [\"\"]), (\"r3\", [\" X \", \"y\"]), (\"r4\", [\"x\"])]) == [[\"r1\"], [\"r2\"], [\"r3\", \"r4\"]]"
+  ],
+  "why": "This is connected components: index records by normalised identifier, then BFS (or union-find) from each unvisited record across shared identifiers. Each record and identifier link is processed once, so roughly O(total identifiers), plus sorting the output."
+ },
+ {
+  "id": "oa-c18",
+  "m": 11,
+  "sk": "algo",
+  "d": 1750,
+  "type": "py",
+  "oa": "code",
+  "q": "A plant logs deliveries in order; `deliveries[i]` is the supplier name of the i-th delivery. Write `shortest_cover(deliveries, required)`, where `required` is a non-empty set of supplier names, returning `(start, end)` (0-based, inclusive) of the shortest run of consecutive deliveries that includes at least one delivery from every supplier in `required`.\n\nIf several runs are equally short, return the earliest. Return `None` if no run covers them all. Names are compared exactly (case-sensitive). Aim for O(n).",
+  "starter": "def shortest_cover(deliveries, required):\n    pass\n",
+  "ref": "def shortest_cover(deliveries, required):\n    counts, have = {}, 0\n    best, left = None, 0\n    for right, s in enumerate(deliveries):\n        if s in required:\n            counts[s] = counts.get(s, 0) + 1\n            if counts[s] == 1:\n                have += 1\n        while have == len(required):\n            if best is None or right - left < best[1] - best[0]:\n                best = (left, right)\n            t = deliveries[left]\n            if t in required:\n                counts[t] -= 1\n                if counts[t] == 0:\n                    have -= 1\n            left += 1\n    return best\n",
+  "tests": [
+   "shortest_cover([\"A\", \"B\", \"C\"], {\"A\", \"C\"}) == (0, 2)",
+   "shortest_cover([\"X\", \"A\", \"Y\", \"A\", \"B\", \"X\", \"C\", \"A\"], {\"A\", \"B\", \"C\"}) == (3, 6)",
+   "shortest_cover([\"A\", \"B\"], {\"A\", \"Z\"}) is None and shortest_cover([], {\"A\"}) is None",
+   "shortest_cover([\"A\", \"A\", \"A\", \"B\", \"A\"], {\"A\", \"B\"}) == (2, 3)",
+   "shortest_cover([\"C\", \"C\", \"B\", \"A\", \"C\", \"B\", \"A\"], {\"A\", \"B\", \"C\"}) == (1, 3)",
+   "shortest_cover([\"X\", \"Y\", \"Z\"], {\"Z\"}) == (2, 2)",
+   "shortest_cover([\"b\", \"a\", \"B\", \"A\"], {\"A\", \"B\"}) == (2, 3)"
+  ],
+  "why": "Variable-size sliding window with a count dict: grow the right end until every required supplier is present, then shrink from the left while it still is, recording the shortest window. Each index enters and leaves once: O(n)."
+ },
+ {
+  "id": "oa-s01",
+  "m": 4,
+  "sk": "sql",
+  "d": 1150,
+  "type": "sql",
+  "oa": "sql",
+  "q": "Table `deals(id, fund, company, close_date, amount)`; `close_date` is text `'YYYY-MM-DD'` and `amount` may be NULL. For deals closed in calendar year 2023, return `fund`, the number of deals, and the total `amount`, keeping only funds with at least 2 such deals. Order by total amount, highest first.",
+  "ref": "SELECT fund, COUNT(*), SUM(amount) FROM deals WHERE close_date BETWEEN '2023-01-01' AND '2023-12-31' GROUP BY fund HAVING COUNT(*) >= 2 ORDER BY SUM(amount) DESC;",
+  "setup": "CREATE TABLE deals(id INTEGER PRIMARY KEY, fund TEXT, company TEXT, close_date TEXT, amount REAL); INSERT INTO deals VALUES (1,'Fund I','Acme','2023-02-10',40),(2,'Fund I','Bolt','2023-11-30',25),(3,'Fund I','Core','2022-12-31',90), (4,'Fund II','Dyna','2023-06-01',120),(5,'Fund II','Echo','2024-01-01',60),(6,'Fund III','Flux','2023-03-15',30), (7,'Fund III','Gale','2023-07-04',NULL),(8,'Fund III','Hive','2023-09-09',15),(9,'Growth','Iris','2023-05-05',200), (10,'Fund II','Jade','2023-12-31',10);",
+  "alt": [
+   "SELECT fund, COUNT(*), SUM(amount) FROM deals WHERE strftime('%Y', close_date) = '2023' GROUP BY fund HAVING COUNT(*) >= 2 ORDER BY 3 DESC;",
+   "SELECT fund, COUNT(id) AS n, SUM(amount) AS total FROM deals WHERE close_date LIKE '2023-%' GROUP BY fund HAVING n >= 2 ORDER BY total DESC;"
+  ],
+  "wrong": [
+   "SELECT fund, COUNT(amount), SUM(amount) FROM deals WHERE close_date BETWEEN '2023-01-01' AND '2023-12-31' GROUP BY fund HAVING COUNT(amount) >= 2 ORDER BY SUM(amount) DESC;",
+   "SELECT fund, COUNT(*), SUM(amount) FROM deals WHERE close_date > '2023-01-01' AND close_date < '2023-12-31' GROUP BY fund HAVING COUNT(*) >= 2 ORDER BY SUM(amount) DESC;",
+   "SELECT fund, COUNT(*), SUM(amount) FROM deals GROUP BY fund HAVING COUNT(*) >= 2 ORDER BY SUM(amount) DESC;",
+   "SELECT fund, COUNT(*), SUM(amount) FROM deals WHERE close_date LIKE '2023-%' GROUP BY fund HAVING COUNT(*) > 2 ORDER BY SUM(amount) DESC;",
+   "SELECT fund, COUNT(*), SUM(amount) FROM deals WHERE close_date LIKE '2023-%' GROUP BY fund HAVING COUNT(*) >= 2 ORDER BY SUM(amount);"
+  ],
+  "ordered": true,
+  "why": "WHERE filters rows before grouping (only 2023 deals) and HAVING filters the groups afterwards. ISO date strings compare correctly as text, so the year can be a BETWEEN on full dates, a LIKE '2023-%' or strftime('%Y', ...); COUNT(*) counts the deal with a NULL amount while SUM skips it."
+ },
+ {
+  "id": "oa-s02",
+  "m": 5,
+  "sk": "sql",
+  "d": 1250,
+  "type": "sql",
+  "oa": "sql",
+  "q": "Tables `wards(id, name)` and `admissions(id, ward_id, admit_date)`, with `admit_date` as `'YYYY-MM-DD'`. For **every** ward, return `name`, the number of admissions in March 2024, and the latest March 2024 `admit_date` (NULL if none). Wards with no March admissions must appear with a count of 0. Order by the count, highest first, then by name.",
+  "ref": "SELECT w.name, COUNT(a.id), MAX(a.admit_date) FROM wards w LEFT JOIN admissions a ON a.ward_id = w.id AND a.admit_date BETWEEN '2024-03-01' AND '2024-03-31' GROUP BY w.id, w.name ORDER BY COUNT(a.id) DESC, w.name;",
+  "setup": "CREATE TABLE wards(id INTEGER PRIMARY KEY, name TEXT); CREATE TABLE admissions(id INTEGER PRIMARY KEY, ward_id INTEGER, admit_date TEXT); INSERT INTO wards VALUES (1,'Cardiology'),(2,'Maternity'),(3,'Oncology'),(4,'Paediatrics'); INSERT INTO admissions VALUES (1,1,'2024-03-02'),(2,1,'2024-03-31'),(3,1,'2024-04-01'),(4,2,'2024-02-29'),(5,2,'2024-03-15'), (6,3,'2024-01-10'),(7,1,'2024-03-31'),(8,2,'2024-03-01'),(9,NULL,'2024-03-05');",
+  "alt": [
+   "WITH m AS (SELECT * FROM admissions WHERE admit_date LIKE '2024-03-%') SELECT w.name, COUNT(m.id) AS n, MAX(m.admit_date) FROM wards w LEFT JOIN m ON m.ward_id = w.id GROUP BY w.id ORDER BY n DESC, w.name;",
+   "SELECT w.name, (SELECT COUNT(*) FROM admissions a WHERE a.ward_id = w.id AND a.admit_date LIKE '2024-03-%') AS n, (SELECT MAX(admit_date) FROM admissions a WHERE a.ward_id = w.id AND a.admit_date LIKE '2024-03-%') FROM wards w ORDER BY n DESC, w.name;"
+  ],
+  "wrong": [
+   "SELECT w.name, COUNT(a.id), MAX(a.admit_date) FROM wards w LEFT JOIN admissions a ON a.ward_id = w.id WHERE a.admit_date BETWEEN '2024-03-01' AND '2024-03-31' GROUP BY w.id, w.name ORDER BY COUNT(a.id) DESC, w.name;",
+   "SELECT w.name, COUNT(*), MAX(a.admit_date) FROM wards w LEFT JOIN admissions a ON a.ward_id = w.id AND a.admit_date BETWEEN '2024-03-01' AND '2024-03-31' GROUP BY w.id, w.name ORDER BY COUNT(*) DESC, w.name;",
+   "SELECT w.name, COUNT(a.id), MAX(a.admit_date) FROM wards w LEFT JOIN admissions a ON a.ward_id = w.id AND a.admit_date >= '2024-03-01' AND a.admit_date < '2024-03-31' GROUP BY w.id, w.name ORDER BY COUNT(a.id) DESC, w.name;",
+   "SELECT w.name, COUNT(a.id), MAX(a.admit_date) FROM wards w LEFT JOIN admissions a ON a.ward_id = w.id GROUP BY w.id, w.name ORDER BY COUNT(a.id) DESC, w.name;"
+  ],
+  "ordered": true,
+  "why": "Put the date condition in the ON clause so wards with no March admissions survive the LEFT JOIN, and count a column from the right table (`COUNT(a.id)`) so they show 0 rather than 1. A WHERE on the right table's columns quietly turns the LEFT JOIN into an inner join."
+ },
+ {
+  "id": "oa-s03",
+  "m": 5,
+  "sk": "sql",
+  "d": 1300,
+  "type": "sql",
+  "oa": "sql",
+  "q": "Tables `vendors(id, name)`, `purchase_orders(id, vendor_id, po_date)` and `payments(id, vendor_id, paid_on, amount)`. Some payments couldn't be allocated, so their `vendor_id` is NULL. Return `id` and `name` of each vendor that received at least one purchase order dated in 2024 but has **no payment rows at all**. Each vendor appears once; order by name.",
+  "ref": "SELECT v.id, v.name FROM vendors v WHERE EXISTS (SELECT 1 FROM purchase_orders p WHERE p.vendor_id = v.id AND p.po_date LIKE '2024-%') AND NOT EXISTS (SELECT 1 FROM payments y WHERE y.vendor_id = v.id) ORDER BY v.name;",
+  "setup": "CREATE TABLE vendors(id INTEGER PRIMARY KEY, name TEXT); CREATE TABLE purchase_orders(id INTEGER PRIMARY KEY, vendor_id INTEGER, po_date TEXT); CREATE TABLE payments(id INTEGER PRIMARY KEY, vendor_id INTEGER, paid_on TEXT, amount REAL); INSERT INTO vendors VALUES (1,'Atlas Freight'),(2,'Beacon Labs'),(3,'Cobalt Energy'),(4,'Delta Print'),(5,'Ember Foods'),(6,'Fjord IT'); INSERT INTO purchase_orders VALUES (1,1,'2024-01-15'),(2,1,'2024-02-01'),(3,2,'2023-11-20'),(4,3,'2024-03-03'), (5,4,'2024-05-05'),(6,5,'2024-06-30'),(7,6,'2023-12-31'),(8,4,'2024-07-07'); INSERT INTO payments VALUES (1,1,'2024-02-20',500),(2,3,'2024-04-01',NULL),(3,NULL,'2024-04-02',75),(4,6,'2024-01-10',300);",
+  "alt": [
+   "SELECT DISTINCT v.id, v.name FROM vendors v JOIN purchase_orders p ON p.vendor_id = v.id LEFT JOIN payments y ON y.vendor_id = v.id WHERE p.po_date >= '2024-01-01' AND p.po_date < '2025-01-01' AND y.id IS NULL ORDER BY v.name;",
+   "SELECT id, name FROM vendors WHERE id IN (SELECT vendor_id FROM purchase_orders WHERE strftime('%Y', po_date) = '2024') AND id NOT IN (SELECT vendor_id FROM payments WHERE vendor_id IS NOT NULL) ORDER BY name;"
+  ],
+  "wrong": [
+   "SELECT id, name FROM vendors WHERE id IN (SELECT vendor_id FROM purchase_orders WHERE po_date LIKE '2024-%') AND id NOT IN (SELECT vendor_id FROM payments) ORDER BY name;",
+   "SELECT v.id, v.name FROM vendors v JOIN purchase_orders p ON p.vendor_id = v.id LEFT JOIN payments y ON y.vendor_id = v.id WHERE p.po_date LIKE '2024-%' AND y.id IS NULL ORDER BY v.name;",
+   "SELECT DISTINCT v.id, v.name FROM vendors v JOIN purchase_orders p ON p.vendor_id = v.id LEFT JOIN payments y ON y.vendor_id = v.id WHERE p.po_date LIKE '2024-%' AND y.amount IS NULL ORDER BY v.name;",
+   "SELECT v.id, v.name FROM vendors v WHERE NOT EXISTS (SELECT 1 FROM payments y WHERE y.vendor_id = v.id) ORDER BY v.name;"
+  ],
+  "ordered": true,
+  "why": "Combine a semi-join (EXISTS: had a 2024 purchase order) with an anti-join (NOT EXISTS: no payment rows). EXISTS never duplicates a vendor the way a JOIN to several matching orders does, and NOT IN against a column containing a NULL returns no rows at all."
+ },
+ {
+  "id": "oa-s04",
+  "m": 4,
+  "sk": "sql",
+  "d": 1400,
+  "type": "sql",
+  "oa": "sql",
+  "q": "Table `invoices(id, customer, due_date, amount, amount_paid)`; dates are `'YYYY-MM-DD'` and `amount_paid` is NULL when nothing has been paid. As of `'2024-06-30'`, an invoice's balance is `amount` minus `amount_paid` (NULL counts as 0); it is outstanding if the balance is greater than 0. Days overdue = days from `due_date` to `'2024-06-30'`. Put outstanding invoices in buckets: `'current'` (days overdue ≤ 0), `'1-30'`, `'31-60'`, `'61+'`. Return `bucket`, the number of outstanding invoices and their total balance, one row per non-empty bucket (any row order).",
+  "ref": "WITH o AS ( SELECT amount - COALESCE(amount_paid, 0) AS bal, julianday('2024-06-30') - julianday(due_date) AS days FROM invoices WHERE amount - COALESCE(amount_paid, 0) > 0) SELECT CASE WHEN days <= 0 THEN 'current' WHEN days <= 30 THEN '1-30' WHEN days <= 60 THEN '31-60' ELSE '61+' END AS bucket, COUNT(*), SUM(bal) FROM o GROUP BY bucket;",
+  "setup": "CREATE TABLE invoices(id INTEGER PRIMARY KEY, customer TEXT, due_date TEXT, amount REAL, amount_paid REAL); INSERT INTO invoices VALUES (1,'Acme','2024-07-15',100,NULL),(2,'Acme','2024-06-30',200,50),(3,'Bolt','2024-06-29',80,NULL), (4,'Bolt','2024-05-31',120,120),(5,'Core','2024-05-31',60,10),(6,'Core','2024-05-30',40,NULL), (7,'Dyna','2024-04-01',300,100),(8,'Dyna','2024-05-01',75,80),(9,'Echo','2024-03-15',500,NULL);",
+  "alt": [
+   "SELECT CASE WHEN julianday('2024-06-30') - julianday(due_date) <= 0 THEN 'current' WHEN julianday('2024-06-30') - julianday(due_date) <= 30 THEN '1-30' WHEN julianday('2024-06-30') - julianday(due_date) <= 60 THEN '31-60' ELSE '61+' END AS b, COUNT(*), SUM(amount - IFNULL(amount_paid, 0)) FROM invoices WHERE amount > IFNULL(amount_paid, 0) GROUP BY b;",
+   "WITH o AS (SELECT amount - COALESCE(amount_paid, 0) AS bal, CAST(julianday('2024-06-30') - julianday(due_date) AS INTEGER) AS days FROM invoices) SELECT CASE WHEN days < 1 THEN 'current' WHEN days BETWEEN 1 AND 30 THEN '1-30' WHEN days BETWEEN 31 AND 60 THEN '31-60' ELSE '61+' END AS bucket, COUNT(*), SUM(bal) FROM o WHERE bal > 0 GROUP BY bucket;"
+  ],
+  "wrong": [
+   "WITH o AS (SELECT amount - amount_paid AS bal, julianday('2024-06-30') - julianday(due_date) AS days FROM invoices WHERE amount - amount_paid > 0) SELECT CASE WHEN days <= 0 THEN 'current' WHEN days <= 30 THEN '1-30' WHEN days <= 60 THEN '31-60' ELSE '61+' END AS bucket, COUNT(*), SUM(bal) FROM o GROUP BY bucket;",
+   "WITH o AS (SELECT amount - COALESCE(amount_paid, 0) AS bal, julianday('2024-06-30') - julianday(due_date) AS days FROM invoices WHERE amount - COALESCE(amount_paid, 0) > 0) SELECT CASE WHEN days <= 0 THEN 'current' WHEN days < 30 THEN '1-30' WHEN days < 60 THEN '31-60' ELSE '61+' END AS bucket, COUNT(*), SUM(bal) FROM o GROUP BY bucket;",
+   "WITH o AS (SELECT amount AS bal, julianday('2024-06-30') - julianday(due_date) AS days FROM invoices WHERE amount - COALESCE(amount_paid, 0) > 0) SELECT CASE WHEN days <= 0 THEN 'current' WHEN days <= 30 THEN '1-30' WHEN days <= 60 THEN '31-60' ELSE '61+' END AS bucket, COUNT(*), SUM(bal) FROM o GROUP BY bucket;",
+   "WITH o AS (SELECT amount - COALESCE(amount_paid, 0) AS bal, julianday('2024-06-30') - julianday(due_date) AS days FROM invoices WHERE amount_paid IS NULL) SELECT CASE WHEN days <= 0 THEN 'current' WHEN days <= 30 THEN '1-30' WHEN days <= 60 THEN '31-60' ELSE '61+' END AS bucket, COUNT(*), SUM(bal) FROM o GROUP BY bucket;"
+  ],
+  "why": "COALESCE(amount_paid, 0) stops NULL from poisoning the arithmetic: `100 - NULL` is NULL and `NULL > 0` is not true, so fully unpaid invoices would vanish. julianday() turns ISO date strings into day numbers you can subtract, and a CASE ladder tests the bucket boundaries in order."
+ },
+ {
+  "id": "oa-s05",
+  "m": 5,
+  "sk": "sql",
+  "d": 1450,
+  "type": "sql",
+  "oa": "sql",
+  "q": "Table `shipment_events(id, shipment_id, status, event_ts)`, with `event_ts` as text `'YYYY-MM-DD HH:MM'`. Return each shipment's current state: `shipment_id`, `status` and `event_ts` of its most recent event. If two events of a shipment share the latest timestamp, the one with the higher `id` wins. One row per shipment, ordered by `shipment_id`.",
+  "ref": "WITH r AS ( SELECT shipment_id, status, event_ts, ROW_NUMBER() OVER (PARTITION BY shipment_id ORDER BY event_ts DESC, id DESC) AS rn FROM shipment_events) SELECT shipment_id, status, event_ts FROM r WHERE rn = 1 ORDER BY shipment_id;",
+  "setup": "CREATE TABLE shipment_events(id INTEGER PRIMARY KEY, shipment_id TEXT, status TEXT, event_ts TEXT); INSERT INTO shipment_events VALUES (1,'SH-1','created','2024-05-01 08:00'),(2,'SH-1','picked','2024-05-01 09:30'),(3,'SH-2','created','2024-05-01 10:00'), (4,'SH-1','in_transit','2024-05-02 07:15'),(5,'SH-3','created','2024-05-02 11:00'),(6,'SH-2','cancelled','2024-05-02 12:00'), (7,'SH-3','picked','2024-05-02 11:00'),(8,'SH-1','delivered','2024-05-03 16:45'),(9,'SH-2','created','2024-05-01 10:00'), (10,'SH-4','created','2024-05-09 09:00');",
+  "alt": [
+   "SELECT e.shipment_id, e.status, e.event_ts FROM shipment_events e WHERE e.id = (SELECT e2.id FROM shipment_events e2 WHERE e2.shipment_id = e.shipment_id ORDER BY e2.event_ts DESC, e2.id DESC LIMIT 1) ORDER BY e.shipment_id;",
+   "SELECT shipment_id, status, event_ts FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY shipment_id ORDER BY event_ts DESC, id DESC) AS rn FROM shipment_events) t WHERE rn = 1 ORDER BY shipment_id;"
+  ],
+  "wrong": [
+   "WITH r AS (SELECT shipment_id, status, event_ts, ROW_NUMBER() OVER (PARTITION BY shipment_id ORDER BY event_ts, id) AS rn FROM shipment_events) SELECT shipment_id, status, event_ts FROM r WHERE rn = 1 ORDER BY shipment_id;",
+   "WITH r AS (SELECT shipment_id, status, event_ts, RANK() OVER (PARTITION BY shipment_id ORDER BY event_ts DESC) AS rn FROM shipment_events) SELECT shipment_id, status, event_ts FROM r WHERE rn = 1 ORDER BY shipment_id;",
+   "SELECT e.shipment_id, e.status, e.event_ts FROM shipment_events e JOIN (SELECT shipment_id, MAX(event_ts) AS m FROM shipment_events GROUP BY shipment_id) x ON x.shipment_id = e.shipment_id AND e.event_ts = x.m ORDER BY e.shipment_id;",
+   "WITH r AS (SELECT shipment_id, status, event_ts, ROW_NUMBER() OVER (ORDER BY event_ts DESC, id DESC) AS rn FROM shipment_events) SELECT shipment_id, status, event_ts FROM r WHERE rn = 1 ORDER BY shipment_id;"
+  ],
+  "ordered": true,
+  "why": "ROW_NUMBER() OVER (PARTITION BY shipment_id ORDER BY event_ts DESC, id DESC) numbers each shipment's events newest first; keep rn = 1. The id tie-breaker makes the pick deterministic, whereas joining back on MAX(event_ts) or using RANK returns both tied rows."
+ },
+ {
+  "id": "oa-s06",
+  "m": 5,
+  "sk": "sql",
+  "d": 1500,
+  "type": "sql",
+  "oa": "sql",
+  "q": "Table `stock_moves(id, sku, move_date, qty)`: `qty` is positive for goods received and negative for goods shipped; `move_date` is `'YYYY-MM-DD'`. A SKU's stock level after a move is the sum of `qty` over that SKU's moves up to and including it, taken in order of `move_date`, then `id` (several moves can share a date). Return `id`, `sku`, `move_date` and the stock level for every move that leaves the level **below zero**, ordered by `sku`, then `move_date`, then `id`.",
+  "ref": "WITH r AS ( SELECT id, sku, move_date, SUM(qty) OVER (PARTITION BY sku ORDER BY move_date, id) AS level FROM stock_moves) SELECT id, sku, move_date, level FROM r WHERE level < 0 ORDER BY sku, move_date, id;",
+  "setup": "CREATE TABLE stock_moves(id INTEGER PRIMARY KEY, sku TEXT, move_date TEXT, qty INTEGER); INSERT INTO stock_moves VALUES (1,'A','2024-01-01',5),(2,'B','2024-01-01',3),(3,'B','2024-01-02',-4),(4,'A','2024-01-03',-8), (5,'A','2024-01-03',10),(6,'C','2024-01-02',-1),(7,'B','2024-01-04',1),(8,'A','2024-01-05',-7), (9,'C','2024-01-06',4),(10,'B','2024-01-05',-2),(11,'A','2024-01-02',-6);",
+  "alt": [
+   "SELECT id, sku, move_date, level FROM (SELECT id, sku, move_date, SUM(qty) OVER (PARTITION BY sku ORDER BY move_date, id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS level FROM stock_moves) t WHERE level < 0 ORDER BY sku, move_date, id;",
+   "SELECT * FROM (SELECT m.id, m.sku, m.move_date, (SELECT SUM(m2.qty) FROM stock_moves m2 WHERE m2.sku = m.sku AND (m2.move_date < m.move_date OR (m2.move_date = m.move_date AND m2.id <= m.id))) AS level FROM stock_moves m) t WHERE level < 0 ORDER BY sku, move_date, id;"
+  ],
+  "wrong": [
+   "WITH r AS (SELECT id, sku, move_date, SUM(qty) OVER (PARTITION BY sku ORDER BY move_date) AS level FROM stock_moves) SELECT id, sku, move_date, level FROM r WHERE level < 0 ORDER BY sku, move_date, id;",
+   "WITH r AS (SELECT id, sku, move_date, SUM(qty) OVER (ORDER BY move_date, id) AS level FROM stock_moves) SELECT id, sku, move_date, level FROM r WHERE level < 0 ORDER BY sku, move_date, id;",
+   "WITH r AS (SELECT id, sku, move_date, SUM(qty) OVER (PARTITION BY sku ORDER BY move_date, id) AS level FROM stock_moves) SELECT id, sku, move_date, level FROM r WHERE level <= 0 ORDER BY sku, move_date, id;",
+   "WITH r AS (SELECT id, sku, move_date, SUM(qty) OVER (PARTITION BY sku ORDER BY id) AS level FROM stock_moves) SELECT id, sku, move_date, level FROM r WHERE level < 0 ORDER BY sku, move_date, id;"
+  ],
+  "ordered": true,
+  "why": "A running total is `SUM(qty) OVER (PARTITION BY sku ORDER BY move_date, id)`. Window results can't be filtered in the WHERE of the same SELECT, so compute them in a CTE first. The id tie-breaker matters: ordered by move_date alone, same-day moves are peers and all get the end-of-day total, hiding the dip below zero."
+ },
+ {
+  "id": "oa-s07",
+  "m": 5,
+  "sk": "sql",
+  "d": 1550,
+  "type": "sql",
+  "oa": "sql",
+  "q": "Table `meter_readings(site, reading_date, kwh)`: irregular readings with `reading_date` as `'YYYY-MM-DD'` and integer `kwh`. First total `kwh` per site per calendar month (as `'YYYY-MM'`). Then return `site`, `month`, that month's total and the site's previous total, for every month whose total is **more than 20% higher** than the site's previous month *with data* (the site's previous row, even if a calendar month was skipped). Order by `site`, then `month`.",
+  "ref": "WITH m AS ( SELECT site, strftime('%Y-%m', reading_date) AS month, SUM(kwh) AS total FROM meter_readings GROUP BY site, month), l AS ( SELECT site, month, total, LAG(total) OVER (PARTITION BY site ORDER BY month) AS prev FROM m) SELECT site, month, total, prev FROM l WHERE total > prev * 1.2 ORDER BY site, month;",
+  "setup": "CREATE TABLE meter_readings(site TEXT, reading_date TEXT, kwh INTEGER); INSERT INTO meter_readings VALUES ('North','2024-01-05',100),('North','2024-01-20',50),('North','2024-02-03',90),('North','2024-02-25',95), ('North','2024-03-10',230),('North','2024-05-01',300),('South','2024-01-15',200),('South','2024-02-15',240), ('South','2024-03-01',100),('South','2024-03-30',150),('South','2024-04-12',301),('East','2024-02-01',10), ('East','2024-03-01',13);",
+  "alt": [
+   "WITH m AS (SELECT site, substr(reading_date, 1, 7) AS month, SUM(kwh) AS total FROM meter_readings GROUP BY 1, 2) SELECT * FROM (SELECT site, month, total, LAG(total) OVER (PARTITION BY site ORDER BY month) AS prev FROM m) WHERE (total - prev) * 1.0 / prev > 0.2 ORDER BY site, month;",
+   "WITH m AS (SELECT site, strftime('%Y-%m', reading_date) AS month, SUM(kwh) AS total FROM meter_readings GROUP BY site, month) SELECT a.site, a.month, a.total, b.total FROM m a JOIN m b ON b.site = a.site AND b.month = (SELECT MAX(month) FROM m c WHERE c.site = a.site AND c.month < a.month) WHERE a.total * 1.0 / b.total > 1.2 ORDER BY a.site, a.month;"
+  ],
+  "wrong": [
+   "WITH m AS (SELECT site, strftime('%Y-%m', reading_date) AS month, SUM(kwh) AS total FROM meter_readings GROUP BY site, month), l AS (SELECT site, month, total, LAG(total) OVER (PARTITION BY site ORDER BY month) AS prev FROM m) SELECT site, month, total, prev FROM l WHERE (total - prev) / prev > 0.2 ORDER BY site, month;",
+   "WITH m AS (SELECT site, strftime('%Y-%m', reading_date) AS month, SUM(kwh) AS total FROM meter_readings GROUP BY site, month), l AS (SELECT site, month, total, LAG(total) OVER (PARTITION BY site ORDER BY month) AS prev FROM m) SELECT site, month, total, prev FROM l WHERE total >= prev * 1.2 ORDER BY site, month;",
+   "WITH m AS (SELECT site, strftime('%Y-%m', reading_date) AS month, SUM(kwh) AS total FROM meter_readings GROUP BY site, month), l AS (SELECT site, month, total, LAG(total) OVER (ORDER BY month) AS prev FROM m) SELECT site, month, total, prev FROM l WHERE total > prev * 1.2 ORDER BY site, month;",
+   "WITH l AS (SELECT site, strftime('%Y-%m', reading_date) AS month, kwh AS total, LAG(kwh) OVER (PARTITION BY site ORDER BY reading_date) AS prev FROM meter_readings) SELECT site, month, total, prev FROM l WHERE total > prev * 1.2 ORDER BY site, month;",
+   "WITH m AS (SELECT site, strftime('%Y-%m', reading_date) AS month, SUM(kwh) AS total FROM meter_readings GROUP BY site, month) SELECT a.site, a.month, a.total, b.total FROM m a JOIN m b ON b.site = a.site AND b.month = strftime('%Y-%m', date(a.month || '-01', '-1 month')) WHERE a.total > b.total * 1.2 ORDER BY a.site, a.month;"
+  ],
+  "ordered": true,
+  "why": "Aggregate to one row per site and month first (a CTE), then LAG(total) OVER (PARTITION BY site ORDER BY month) brings the previous month alongside. Compare by multiplying (`total > prev * 1.2`) or force real arithmetic: integer division in SQLite truncates 35/150 to 0."
+ },
+ {
+  "id": "oa-s08",
+  "m": 5,
+  "sk": "sql",
+  "d": 1650,
+  "type": "sql",
+  "oa": "sql",
+  "q": "Table `portfolio(company, sector, revenue, ebitda)` with integer `revenue` and `ebitda`; pre-revenue companies have `revenue` NULL or 0 and must be excluded. EBITDA margin = `ebitda / revenue` as a decimal fraction (e.g. `0.35`). Within each sector, return the companies whose margin ranks in the top 2, where tied margins share a rank and the next rank is skipped: with margins 0.40, 0.35, 0.35, 0.20 the top 2 are the three companies at 0.40 and 0.35. Return `sector`, `company`, `margin`, ordered by `sector`, then margin highest first, then `company`.",
+  "ref": "WITH m AS ( SELECT sector, company, 1.0 * ebitda / revenue AS margin FROM portfolio WHERE revenue > 0), r AS ( SELECT sector, company, margin, RANK() OVER (PARTITION BY sector ORDER BY margin DESC) AS rk FROM m) SELECT sector, company, margin FROM r WHERE rk <= 2 ORDER BY sector, margin DESC, company;",
+  "setup": "CREATE TABLE portfolio(company TEXT, sector TEXT, revenue INTEGER, ebitda INTEGER); INSERT INTO portfolio VALUES ('Aster','Software',100,40),('Birch','Software',200,70),('Cedar','Software',60,21),('Dune','Software',50,10), ('Elm','Software',NULL,5),('Fern','Health',80,24),('Grove','Health',120,36),('Heath','Health',90,18), ('Iris','Health',0,-3),('Juniper','Industrial',300,30),('Kelp','Industrial',150,-15),('Mesa','Energy',400,60), ('Nova','Energy',NULL,12);",
+  "alt": [
+   "SELECT sector, company, margin FROM (SELECT sector, company, CAST(ebitda AS REAL) / revenue AS margin, RANK() OVER (PARTITION BY sector ORDER BY CAST(ebitda AS REAL) / revenue DESC) AS rk FROM portfolio WHERE revenue IS NOT NULL AND revenue <> 0) t WHERE rk <= 2 ORDER BY sector, margin DESC, company;",
+   "SELECT a.sector, a.company, 1.0 * a.ebitda / a.revenue AS mg FROM portfolio a WHERE a.revenue > 0 AND (SELECT COUNT(*) FROM portfolio b WHERE b.sector = a.sector AND b.revenue > 0 AND 1.0 * b.ebitda / b.revenue > 1.0 * a.ebitda / a.revenue) < 2 ORDER BY a.sector, mg DESC, a.company;"
+  ],
+  "wrong": [
+   "WITH m AS (SELECT sector, company, ebitda / revenue AS margin FROM portfolio WHERE revenue > 0), r AS (SELECT sector, company, margin, RANK() OVER (PARTITION BY sector ORDER BY margin DESC) AS rk FROM m) SELECT sector, company, margin FROM r WHERE rk <= 2 ORDER BY sector, margin DESC, company;",
+   "WITH m AS (SELECT sector, company, 1.0 * ebitda / revenue AS margin FROM portfolio WHERE revenue > 0), r AS (SELECT sector, company, margin, ROW_NUMBER() OVER (PARTITION BY sector ORDER BY margin DESC) AS rk FROM m) SELECT sector, company, margin FROM r WHERE rk <= 2 ORDER BY sector, margin DESC, company;",
+   "WITH m AS (SELECT sector, company, 1.0 * ebitda / revenue AS margin FROM portfolio WHERE revenue > 0), r AS (SELECT sector, company, margin, DENSE_RANK() OVER (PARTITION BY sector ORDER BY margin DESC) AS rk FROM m) SELECT sector, company, margin FROM r WHERE rk <= 2 ORDER BY sector, margin DESC, company;",
+   "WITH m AS (SELECT sector, company, 1.0 * ebitda / revenue AS margin FROM portfolio), r AS (SELECT sector, company, margin, RANK() OVER (PARTITION BY sector ORDER BY margin DESC) AS rk FROM m) SELECT sector, company, margin FROM r WHERE rk <= 2 ORDER BY sector, margin DESC, company;"
+  ],
+  "ordered": true,
+  "why": "Compute the margin with real division (`1.0 * ebitda / revenue`; integer / integer truncates in SQLite) and drop zero/NULL revenue first. RANK() gives ties the same rank and skips the next, which is exactly 'top 2 with ties'; ROW_NUMBER drops a tied company and DENSE_RANK lets in too many."
+ },
+ {
+  "id": "oa-s09",
+  "m": 5,
+  "sk": "sql",
+  "d": 1700,
+  "type": "sql",
+  "oa": "sql",
+  "q": "Table `admissions(id, patient_id, admit_date, discharge_date)`, dates as `'YYYY-MM-DD'`; `discharge_date` is NULL while the patient is still in hospital. A **readmission** is an admission whose `admit_date` is at most 30 days after the discharge of the same patient's immediately preceding admission (preceding by `admit_date`). Return `patient_id`, the preceding `discharge_date`, the readmission's `admit_date`, and the gap in whole days, ordered by `patient_id`, then `admit_date`.",
+  "ref": "WITH p AS ( SELECT patient_id, admit_date, LAG(discharge_date) OVER (PARTITION BY patient_id ORDER BY admit_date) AS prev_discharge FROM admissions) SELECT patient_id, prev_discharge, admit_date, CAST(julianday(admit_date) - julianday(prev_discharge) AS INTEGER) AS gap FROM p WHERE julianday(admit_date) - julianday(prev_discharge) <= 30 ORDER BY patient_id, admit_date;",
+  "setup": "CREATE TABLE admissions(id INTEGER PRIMARY KEY, patient_id INTEGER, admit_date TEXT, discharge_date TEXT); INSERT INTO admissions VALUES (1,101,'2024-01-01','2024-01-10'),(2,101,'2024-01-15','2024-01-20'),(3,101,'2024-02-05','2024-02-07'), (4,102,'2024-01-05','2024-01-06'),(5,102,'2024-02-05','2024-02-08'),(6,103,'2024-03-01','2024-03-04'), (7,104,'2024-01-31','2024-02-02'),(8,104,'2024-03-04','2024-03-05'),(9,105,'2024-02-10','2024-02-15'), (10,105,'2024-03-10',NULL),(11,106,'2024-04-01','2024-04-05'),(12,107,'2024-01-01','2024-01-31'), (13,106,'2024-04-05',NULL);",
+  "alt": [
+   "SELECT a.patient_id, b.discharge_date, a.admit_date, CAST(julianday(a.admit_date) - julianday(b.discharge_date) AS INTEGER) FROM admissions a JOIN admissions b ON b.patient_id = a.patient_id AND b.admit_date = (SELECT MAX(c.admit_date) FROM admissions c WHERE c.patient_id = a.patient_id AND c.admit_date < a.admit_date) WHERE julianday(a.admit_date) - julianday(b.discharge_date) <= 30 ORDER BY a.patient_id, a.admit_date;",
+   "SELECT patient_id, prev, admit_date, CAST(julianday(admit_date) - julianday(prev) AS INTEGER) AS gap FROM (SELECT *, LAG(discharge_date) OVER (PARTITION BY patient_id ORDER BY admit_date) AS prev FROM admissions) t WHERE prev IS NOT NULL AND gap <= 30 ORDER BY patient_id, admit_date;"
+  ],
+  "wrong": [
+   "SELECT a.patient_id, b.discharge_date, a.admit_date, CAST(julianday(a.admit_date) - julianday(b.discharge_date) AS INTEGER) FROM admissions a JOIN admissions b ON b.patient_id = a.patient_id AND b.admit_date < a.admit_date WHERE julianday(a.admit_date) - julianday(b.discharge_date) BETWEEN 0 AND 30 ORDER BY a.patient_id, a.admit_date;",
+   "WITH p AS (SELECT patient_id, admit_date, LAG(discharge_date) OVER (PARTITION BY patient_id ORDER BY admit_date) AS prev_discharge FROM admissions) SELECT patient_id, prev_discharge, admit_date, CAST(julianday(admit_date) - julianday(prev_discharge) AS INTEGER) FROM p WHERE julianday(admit_date) - julianday(prev_discharge) < 30 ORDER BY patient_id, admit_date;",
+   "WITH p AS (SELECT patient_id, admit_date, LAG(discharge_date) OVER (ORDER BY admit_date) AS prev_discharge FROM admissions) SELECT patient_id, prev_discharge, admit_date, CAST(julianday(admit_date) - julianday(prev_discharge) AS INTEGER) FROM p WHERE julianday(admit_date) - julianday(prev_discharge) BETWEEN 0 AND 30 ORDER BY patient_id, admit_date;",
+   "WITH p AS (SELECT patient_id, admit_date, LAG(admit_date) OVER (PARTITION BY patient_id ORDER BY admit_date) AS prev_discharge FROM admissions) SELECT patient_id, prev_discharge, admit_date, CAST(julianday(admit_date) - julianday(prev_discharge) AS INTEGER) FROM p WHERE julianday(admit_date) - julianday(prev_discharge) <= 30 ORDER BY patient_id, admit_date;"
+  ],
+  "ordered": true,
+  "why": "LAG(discharge_date) OVER (PARTITION BY patient_id ORDER BY admit_date) pairs each admission with the immediately preceding stay, and julianday() makes ISO dates subtractable, handling month lengths and leap years. A plain self-join on 'any earlier admission' double-counts patients with several prior stays."
+ },
+ {
+  "id": "oa-s10",
+  "m": 5,
+  "sk": "sql",
+  "d": 1750,
+  "type": "sql",
+  "oa": "sql",
+  "q": "Table `site_visits(id, engineer, visit_date)`, with `visit_date` as `'YYYY-MM-DD'`; an engineer can log several visits on the same day. For each engineer, find their longest run of consecutive calendar days with at least one visit. Return `engineer`, the run's first day, its last day and its length in days. If an engineer has two equally long longest runs, return the earlier one. Order by `engineer`.",
+  "ref": "WITH d AS (SELECT DISTINCT engineer, visit_date FROM site_visits), g AS ( SELECT engineer, visit_date, julianday(visit_date) - ROW_NUMBER() OVER (PARTITION BY engineer ORDER BY visit_date) AS grp FROM d), runs AS ( SELECT engineer, MIN(visit_date) AS first_day, MAX(visit_date) AS last_day, COUNT(*) AS len FROM g GROUP BY engineer, grp), ranked AS ( SELECT *, ROW_NUMBER() OVER (PARTITION BY engineer ORDER BY len DESC, first_day) AS rn FROM runs) SELECT engineer, first_day, last_day, len FROM ranked WHERE rn = 1 ORDER BY engineer;",
+  "setup": "CREATE TABLE site_visits(id INTEGER PRIMARY KEY, engineer TEXT, visit_date TEXT); INSERT INTO site_visits VALUES (1,'Ana','2024-02-27'),(2,'Ana','2024-02-28'),(3,'Ana','2024-02-28'),(4,'Ana','2024-02-29'),(5,'Ana','2024-03-01'), (6,'Ana','2024-03-05'),(7,'Ana','2024-03-06'),(8,'Ben','2024-03-01'),(9,'Ben','2024-03-02'),(10,'Ben','2024-03-04'), (11,'Ben','2024-03-05'),(12,'Ben','2024-03-05'),(13,'Cy','2024-03-10'),(14,'Dee','2024-01-31'),(15,'Dee','2024-02-01'), (16,'Dee','2024-02-02'),(17,'Dee','2024-01-30'),(18,'Dee','2024-02-04');",
+  "alt": [
+   "WITH d AS (SELECT engineer, visit_date FROM site_visits GROUP BY engineer, visit_date), g AS (SELECT engineer, visit_date, date(visit_date, '-' || ROW_NUMBER() OVER (PARTITION BY engineer ORDER BY visit_date) || ' days') AS grp FROM d), runs AS (SELECT engineer, MIN(visit_date) AS s, MAX(visit_date) AS e FROM g GROUP BY engineer, grp), r AS (SELECT engineer, s, e, CAST(julianday(e) - julianday(s) + 1 AS INTEGER) AS len, RANK() OVER (PARTITION BY engineer ORDER BY julianday(e) - julianday(s) DESC, s) AS rk FROM runs) SELECT engineer, s, e, len FROM r WHERE rk = 1 ORDER BY engineer;"
+  ],
+  "wrong": [
+   "WITH g AS (SELECT engineer, visit_date, julianday(visit_date) - ROW_NUMBER() OVER (PARTITION BY engineer ORDER BY visit_date) AS grp FROM site_visits), runs AS (SELECT engineer, MIN(visit_date) AS first_day, MAX(visit_date) AS last_day, COUNT(*) AS len FROM g GROUP BY engineer, grp), ranked AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY engineer ORDER BY len DESC, first_day) AS rn FROM runs) SELECT engineer, first_day, last_day, len FROM ranked WHERE rn = 1 ORDER BY engineer;",
+   "WITH d AS (SELECT DISTINCT engineer, visit_date FROM site_visits), g AS (SELECT engineer, visit_date, julianday(visit_date) - ROW_NUMBER() OVER (PARTITION BY engineer ORDER BY visit_date) AS grp FROM d), runs AS (SELECT engineer, MIN(visit_date) AS first_day, MAX(visit_date) AS last_day, COUNT(*) AS len FROM g GROUP BY engineer, grp), ranked AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY engineer ORDER BY len DESC, first_day DESC) AS rn FROM runs) SELECT engineer, first_day, last_day, len FROM ranked WHERE rn = 1 ORDER BY engineer;",
+   "WITH d AS (SELECT DISTINCT engineer, visit_date FROM site_visits), g AS (SELECT engineer, visit_date, julianday(visit_date) - ROW_NUMBER() OVER (ORDER BY visit_date) AS grp FROM d), runs AS (SELECT engineer, MIN(visit_date) AS first_day, MAX(visit_date) AS last_day, COUNT(*) AS len FROM g GROUP BY engineer, grp), ranked AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY engineer ORDER BY len DESC, first_day) AS rn FROM runs) SELECT engineer, first_day, last_day, len FROM ranked WHERE rn = 1 ORDER BY engineer;",
+   "WITH d AS (SELECT DISTINCT engineer, visit_date FROM site_visits), g AS (SELECT engineer, visit_date, julianday(visit_date) - ROW_NUMBER() OVER (PARTITION BY engineer ORDER BY visit_date) AS grp FROM d) SELECT engineer, MIN(visit_date), MAX(visit_date), COUNT(*) FROM g GROUP BY engineer ORDER BY engineer;"
+  ],
+  "ordered": true,
+  "why": "Gaps and islands: after removing duplicate days, `julianday(date) - ROW_NUMBER()` is constant within a run of consecutive days, so it works as a group key. Aggregate each island, then rank islands per engineer by length (and start date for ties). Forgetting DISTINCT lets a repeated day break or stretch a run."
+ },
+ {
+  "id": "oa-a01",
+  "m": 8,
+  "sk": "eng",
+  "d": 1200,
+  "type": "py",
+  "oa": "api",
+  "q": "An invoicing API is paged by page number. `get_page(n)` returns page `n` (pages start at 1) as a dict `{\"page\": n, \"total_pages\": T, \"data\": [...]}`; each invoice looks like `{\"id\": 7, \"customer\": \"Acme\", \"amount\": 120.0, \"status\": \"paid\"}`.\n\nWrite `outstanding_by_customer(get_page)` that fetches every page exactly once (page 1 first, then 2 … T; never request a page beyond `total_pages`) and returns a plain dict mapping each customer to the total `amount` of their invoices whose status is not `\"paid\"`, rounded to 2 decimals. Customers whose invoices are all paid are left out. When there are no invoices at all, page 1 reports `total_pages` = 0.",
+  "starter": "def outstanding_by_customer(get_page):\n    pass\n",
+  "ref": "def outstanding_by_customer(get_page):\n    totals = {}\n    page = 1\n    while True:\n        resp = get_page(page)\n        for inv in resp[\"data\"]:\n            if inv[\"status\"] != \"paid\":\n                totals[inv[\"customer\"]] = totals.get(inv[\"customer\"], 0) + inv[\"amount\"]\n        if page >= resp[\"total_pages\"]:\n            break\n        page += 1\n    return {c: round(t, 2) for c, t in totals.items()}\n",
+  "setup": "def _plain(x):\n    if isinstance(x, dict):\n        return {k: _plain(v) for k, v in x.items()}\n    if isinstance(x, list):\n        return [_plain(v) for v in x]\n    if isinstance(x, tuple):\n        return tuple(_plain(v) for v in x)\n    return x\n\ndef _make_api(pages):\n    log = []\n    def get_page(n):\n        log.append(n)\n        if n < 1 or (n > len(pages) and n != 1):\n            raise ValueError(f\"404: page {n} does not exist\")\n        data = pages[n - 1] if pages else []\n        return {\"page\": n, \"total_pages\": len(pages), \"data\": [dict(x) for x in data]}\n    return get_page, log\n\ndef run(pages):\n    get_page, log = _make_api(pages)\n    return _plain(outstanding_by_customer(get_page)), log\n\nPAGES = [\n    [{\"id\": 1, \"customer\": \"Acme\", \"amount\": 120.0, \"status\": \"open\"},\n     {\"id\": 2, \"customer\": \"Bolt\", \"amount\": 80.5, \"status\": \"paid\"}],\n    [{\"id\": 3, \"customer\": \"Acme\", \"amount\": 30.1, \"status\": \"overdue\"},\n     {\"id\": 4, \"customer\": \"Core\", \"amount\": 0.2, \"status\": \"open\"}],\n    [{\"id\": 5, \"customer\": \"Core\", \"amount\": 0.1, \"status\": \"open\"},\n     {\"id\": 6, \"customer\": \"Bolt\", \"amount\": 10.0, \"status\": \"paid\"}],\n]\n",
+  "tests": [
+   "run(PAGES)[0] == {\"Acme\": 150.1, \"Core\": 0.3}",
+   "run(PAGES)[1] == [1, 2, 3]",
+   "run([]) == ({}, [1])",
+   "run(PAGES[:1]) == ({\"Acme\": 120.0}, [1])",
+   "run([[{\"id\": 9, \"customer\": \"Dyna\", \"amount\": 5.0, \"status\": \"paid\"}], []]) == ({}, [1, 2])"
+  ],
+  "why": "Read `total_pages` from each response and stop once you've fetched that page, so there's no wasted (or failing) extra request, including when there are no pages at all. Aggregate in a dict as you go and round money once at the end: O(records) work, exactly T calls."
+ },
+ {
+  "id": "oa-a02",
+  "m": 8,
+  "sk": "eng",
+  "d": 1300,
+  "type": "py",
+  "oa": "api",
+  "q": "`request(path, params)` calls a logistics API and returns the parsed JSON. `request(\"/shipments\", {\"limit\": L, \"offset\": K})` returns a list of at most L shipments starting at position K, e.g. `[{\"id\": \"S1\", \"status\": \"delivered\", \"weight_kg\": 12.5}, ...]`.\n\nWrite `status_summary(request, limit=50)` that pages through all shipments using offsets 0, limit, 2×limit, … and stops after the first page that returns **fewer than `limit`** items (possibly zero). Return a plain dict `{status: {\"count\": n, \"weight_kg\": total}}` with each total rounded to 1 decimal.",
+  "starter": "def status_summary(request, limit=50):\n    pass\n",
+  "ref": "def status_summary(request, limit=50):\n    out = {}\n    offset = 0\n    while True:\n        page = request(\"/shipments\", {\"limit\": limit, \"offset\": offset})\n        for s in page:\n            row = out.setdefault(s[\"status\"], {\"count\": 0, \"weight_kg\": 0.0})\n            row[\"count\"] += 1\n            row[\"weight_kg\"] += s[\"weight_kg\"]\n        if len(page) < limit:\n            break\n        offset += limit\n    for row in out.values():\n        row[\"weight_kg\"] = round(row[\"weight_kg\"], 1)\n    return out\n",
+  "setup": "def _plain(x):\n    if isinstance(x, dict):\n        return {k: _plain(v) for k, v in x.items()}\n    if isinstance(x, list):\n        return [_plain(v) for v in x]\n    if isinstance(x, tuple):\n        return tuple(_plain(v) for v in x)\n    return x\n\ndef _make_api(rows):\n    log = []\n    def request(path, params):\n        log.append((path, params.get(\"limit\"), params.get(\"offset\")))\n        if path != \"/shipments\":\n            raise ValueError(\"404: unknown path\")\n        off, lim = params[\"offset\"], params[\"limit\"]\n        return [dict(r) for r in rows[off:off + lim]]\n    return request, log\n\ndef run(rows, limit=None):\n    request, log = _make_api(rows)\n    out = status_summary(request) if limit is None else status_summary(request, limit)\n    return _plain(out), log\n\nROWS = [\n    {\"id\": \"S1\", \"status\": \"delivered\", \"weight_kg\": 12.5},\n    {\"id\": \"S2\", \"status\": \"in_transit\", \"weight_kg\": 3.2},\n    {\"id\": \"S3\", \"status\": \"delivered\", \"weight_kg\": 0.1},\n    {\"id\": \"S4\", \"status\": \"lost\", \"weight_kg\": 7.0},\n    {\"id\": \"S5\", \"status\": \"delivered\", \"weight_kg\": 0.2},\n    {\"id\": \"S6\", \"status\": \"in_transit\", \"weight_kg\": 1.0},\n    {\"id\": \"S7\", \"status\": \"returned\", \"weight_kg\": 2.4},\n]\n",
+  "tests": [
+   "run(ROWS, 3)[0] == {\"delivered\": {\"count\": 3, \"weight_kg\": 12.8}, \"in_transit\": {\"count\": 2, \"weight_kg\": 4.2}, \"lost\": {\"count\": 1, \"weight_kg\": 7.0}, \"returned\": {\"count\": 1, \"weight_kg\": 2.4}}",
+   "run(ROWS, 3)[1] == [(\"/shipments\", 3, 0), (\"/shipments\", 3, 3), (\"/shipments\", 3, 6)]",
+   "run(ROWS[:6], 3)[1] == [(\"/shipments\", 3, 0), (\"/shipments\", 3, 3), (\"/shipments\", 3, 6)]",
+   "run([], 50) == ({}, [(\"/shipments\", 50, 0)])",
+   "run(ROWS)[1] == [(\"/shipments\", 50, 0)]",
+   "len(run(ROWS, 1)[1]) == 8 and run(ROWS, 1)[0][\"lost\"] == {\"count\": 1, \"weight_kg\": 7.0}"
+  ],
+  "why": "Offset pagination ends when a page comes back short; when the total is an exact multiple of the page size that takes one final empty request. Advance the offset by the page size, not by 1, and build the nested summary with `setdefault`: O(records) work, ⌊n/limit⌋ + 1 calls."
+ },
+ {
+  "id": "oa-a03",
+  "m": 8,
+  "sk": "eng",
+  "d": 1350,
+  "type": "py",
+  "oa": "api",
+  "q": "A portfolio API looks companies up in batches: `get_batch(ids)` takes a list of **at most 25** company ids and returns a dict `{id: {\"name\": ..., \"sector\": ...}}` for the ids it knows (unknown ids are simply absent).\n\nWrite `sector_counts(ids, get_batch)`, where `ids` may contain duplicates, using as few calls as possible: never request an id twice, put at most 25 ids in a batch, and request ids in order of first appearance. Make no call at all if `ids` is empty. Return a tuple `(counts, unknown)`: `counts` is a plain dict mapping sector → number of distinct known companies; `unknown` lists the distinct ids the API didn't return, in order of first appearance.",
+  "starter": "def sector_counts(ids, get_batch):\n    pass\n",
+  "ref": "def sector_counts(ids, get_batch):\n    unique = list(dict.fromkeys(ids))          # de-duplicate, keep first-seen order\n    found = {}\n    for i in range(0, len(unique), 25):\n        found.update(get_batch(unique[i:i + 25]))\n    counts = {}\n    for cid in unique:\n        if cid in found:\n            s = found[cid][\"sector\"]\n            counts[s] = counts.get(s, 0) + 1\n    unknown = [cid for cid in unique if cid not in found]\n    return counts, unknown\n",
+  "setup": "def _plain(x):\n    if isinstance(x, dict):\n        return {k: _plain(v) for k, v in x.items()}\n    if isinstance(x, list):\n        return [_plain(v) for v in x]\n    if isinstance(x, tuple):\n        return tuple(_plain(v) for v in x)\n    return x\n\n_SECTORS = [\"Software\", \"Health\", \"Energy\"]\n_DB = {f\"C{i:03d}\": {\"name\": f\"Company {i}\", \"sector\": _SECTORS[i % 3]} for i in range(1, 61)}\n\ndef _make_api():\n    log = []\n    def get_batch(ids):\n        ids = list(ids)\n        log.append(ids)\n        if len(ids) > 25:\n            raise ValueError(\"400: batch too large\")\n        return {i: dict(_DB[i]) for i in ids if i in _DB}\n    return get_batch, log\n\ndef run(ids):\n    get_batch, log = _make_api()\n    return _plain(sector_counts(ids, get_batch)), log\n\nIDS = [f\"C{i:03d}\" for i in range(1, 51)] + [\"C007\", \"X999\", \"C003\", \"C051\", \"C052\", \"X999\", \"Y1\"]\n",
+  "tests": [
+   "run(IDS)[0] == ({\"Software\": 17, \"Health\": 18, \"Energy\": 17}, [\"X999\", \"Y1\"])",
+   "[len(b) for b in run(IDS)[1]] == [25, 25, 4]",
+   "run(IDS)[1][2] == [\"X999\", \"C051\", \"C052\", \"Y1\"]",
+   "sum(len(b) for b in run(IDS)[1]) == len(set(IDS))",
+   "run([]) == (({}, []), [])",
+   "run([\"C001\", \"C001\", \"C001\"]) == (({\"Health\": 1}, []), [[\"C001\"]])",
+   "run([\"Z1\", \"Z2\"]) == (({}, [\"Z1\", \"Z2\"]), [[\"Z1\", \"Z2\"]])"
+  ],
+  "why": "De-duplicate while keeping order (`dict.fromkeys`), then slice into chunks of 25, so the number of calls is ⌈distinct / 25⌉, the minimum. Batching and de-duplication are the cheapest ways to stay under an API's rate limit; the rest is O(n) dict work."
+ },
+ {
+  "id": "oa-a04",
+  "m": 8,
+  "sk": "eng",
+  "d": 1450,
+  "type": "py",
+  "oa": "api",
+  "q": "A CRM's deals endpoint is paged by cursor: `get_page(cursor)` (start with `None`) returns `{\"deals\": [...], \"next_cursor\": c}`, where `c` is `None` on the last page. Each deal looks like `{\"id\": \"D1\", \"version\": 2, \"stage\": \"diligence\", \"value\": 40.0}`.\n\nDeals are edited while you page, so the same deal can appear on several pages, in any order of versions; the copy with the **highest `version`** is the current one. Write `pipeline(get_page)` that requests each page once and returns a plain dict mapping stage → total `value` of the current versions of deals in that stage (rounded to 2 decimals), leaving out deals whose current stage is `\"lost\"`. Stages with no remaining deals don't appear.",
+  "starter": "def pipeline(get_page):\n    pass\n",
+  "ref": "def pipeline(get_page):\n    latest = {}\n    cursor = None\n    while True:\n        page = get_page(cursor)\n        for d in page[\"deals\"]:\n            cur = latest.get(d[\"id\"])\n            if cur is None or d[\"version\"] > cur[\"version\"]:\n                latest[d[\"id\"]] = d\n        cursor = page[\"next_cursor\"]\n        if cursor is None:\n            break\n    totals = {}\n    for d in latest.values():\n        if d[\"stage\"] != \"lost\":\n            totals[d[\"stage\"]] = totals.get(d[\"stage\"], 0) + d[\"value\"]\n    return {s: round(v, 2) for s, v in totals.items()}\n",
+  "setup": "def _plain(x):\n    if isinstance(x, dict):\n        return {k: _plain(v) for k, v in x.items()}\n    if isinstance(x, list):\n        return [_plain(v) for v in x]\n    if isinstance(x, tuple):\n        return tuple(_plain(v) for v in x)\n    return x\n\ndef _make_api(pages):\n    log = []\n    def get_page(cursor):\n        log.append(cursor)\n        deals, nxt = pages[cursor]\n        return {\"deals\": [dict(d) for d in deals], \"next_cursor\": nxt}\n    return get_page, log\n\ndef run(pages):\n    get_page, log = _make_api(pages)\n    return _plain(pipeline(get_page)), log\n\ndef deal(i, v, stage, value):\n    return {\"id\": i, \"version\": v, \"stage\": stage, \"value\": value}\n\nPAGES = {\n    None: ([deal(\"D1\", 1, \"sourcing\", 10.0), deal(\"D2\", 1, \"diligence\", 40.0), deal(\"D3\", 3, \"ic\", 25.5)], \"p2\"),\n    \"p2\": ([deal(\"D1\", 2, \"diligence\", 12.0), deal(\"D4\", 1, \"sourcing\", 5.25), deal(\"D3\", 2, \"diligence\", 20.0)], \"p3\"),\n    \"p3\": ([deal(\"D2\", 2, \"lost\", 40.0), deal(\"D5\", 1, \"ic\", 0.1), deal(\"D6\", 1, \"ic\", 0.2)], None),\n}\n",
+  "tests": [
+   "run(PAGES)[0] == {\"diligence\": 12.0, \"ic\": 25.8, \"sourcing\": 5.25}",
+   "run(PAGES)[1] == [None, \"p2\", \"p3\"]",
+   "run({None: ([], None)}) == ({}, [None])",
+   "run({None: ([deal(\"Z\", 5, \"ic\", 1.0)], \"b\"), \"b\": ([deal(\"Z\", 4, \"lost\", 1.0)], None)})[0] == {\"ic\": 1.0}",
+   "run({None: ([deal(\"Y\", 1, \"lost\", 3.0)], \"b\"), \"b\": ([deal(\"Y\", 2, \"sourcing\", 3.0)], None)})[0] == {\"sourcing\": 3.0}",
+   "run({None: ([deal(\"A\", 1, \"lost\", 9.0)], \"x\"), \"x\": ([deal(\"A\", 1, \"lost\", 9.0)], None)}) == ({}, [None, \"x\"])"
+  ],
+  "why": "De-duplicate by id keeping the copy with the highest version (not simply the first or last seen), and apply business filters such as 'not lost' only once you know each deal's current state. One pass over the pages: O(records)."
+ },
+ {
+  "id": "oa-a05",
+  "m": 8,
+  "sk": "eng",
+  "d": 1500,
+  "type": "py",
+  "oa": "api",
+  "q": "An energy-metering API is paged by cursor and rate-limited. `get_page(cursor)` (start with `None`) returns either `{\"status\": 200, \"readings\": [...], \"next\": c}` (`c` is `None` on the last page) or `{\"status\": 429, \"retry_after\": s}`; no other statuses occur. Each reading looks like `{\"site\": \"North\", \"kwh\": 12.5}`.\n\nWrite `total_kwh(get_page, sleep, max_retries=3)` that returns a plain dict mapping site → total kwh, rounded to 2 decimals:\n- on a 429, call `sleep(s)` with exactly the `retry_after` value, then request the **same** cursor again;\n- each page may be retried at most `max_retries` times; if it is refused once more after that, raise `RuntimeError` without sleeping again. The count starts afresh for every page.\n\nUse the `sleep` you are given, never `time.sleep`.",
+  "starter": "def total_kwh(get_page, sleep, max_retries=3):\n    pass\n",
+  "ref": "def total_kwh(get_page, sleep, max_retries=3):\n    totals = {}\n    cursor = None\n    retries = 0\n    while True:\n        resp = get_page(cursor)\n        if resp[\"status\"] == 429:\n            if retries == max_retries:\n                raise RuntimeError(\"still rate-limited\")\n            retries += 1\n            sleep(resp[\"retry_after\"])\n            continue\n        retries = 0\n        for r in resp[\"readings\"]:\n            totals[r[\"site\"]] = totals.get(r[\"site\"], 0) + r[\"kwh\"]\n        cursor = resp[\"next\"]\n        if cursor is None:\n            break\n    return {s: round(v, 2) for s, v in totals.items()}\n",
+  "setup": "def _plain(x):\n    if isinstance(x, dict):\n        return {k: _plain(v) for k, v in x.items()}\n    if isinstance(x, list):\n        return [_plain(v) for v in x]\n    if isinstance(x, tuple):\n        return tuple(_plain(v) for v in x)\n    return x\n\ndef _make_api(pages, refusals):\n    # refusals: {cursor: [retry_after, ...]} -> that many 429s in a row before the page is served\n    log = []\n    pending = {c: list(v) for c, v in refusals.items()}\n    def get_page(cursor):\n        log.append(cursor)\n        if pending.get(cursor):\n            return {\"status\": 429, \"retry_after\": pending[cursor].pop(0)}\n        readings, nxt = pages[cursor]\n        return {\"status\": 200, \"readings\": [dict(r) for r in readings], \"next\": nxt}\n    return get_page, log\n\ndef run(pages, refusals, max_retries=None):\n    get_page, log = _make_api(pages, refusals)\n    slept = []\n    try:\n        if max_retries is None:\n            out = _plain(total_kwh(get_page, slept.append))\n        else:\n            out = _plain(total_kwh(get_page, slept.append, max_retries))\n    except RuntimeError:\n        out = \"RuntimeError\"\n    return out, log, slept\n\nPAGES = {\n    None: ([{\"site\": \"North\", \"kwh\": 10.5}, {\"site\": \"South\", \"kwh\": 4.0}], \"c2\"),\n    \"c2\": ([{\"site\": \"North\", \"kwh\": 0.25}], \"c3\"),\n    \"c3\": ([{\"site\": \"East\", \"kwh\": 7.0}, {\"site\": \"South\", \"kwh\": 1.0}], None),\n}\nTOTAL = {\"North\": 10.75, \"South\": 5.0, \"East\": 7.0}\n",
+  "tests": [
+   "run(PAGES, {}) == (TOTAL, [None, \"c2\", \"c3\"], [])",
+   "run(PAGES, {\"c2\": [2, 1]}) == (TOTAL, [None, \"c2\", \"c2\", \"c2\", \"c3\"], [2, 1])",
+   "run(PAGES, {None: [5], \"c3\": [1, 1, 1]}) == (TOTAL, [None, None, \"c2\", \"c3\", \"c3\", \"c3\", \"c3\"], [5, 1, 1, 1])",
+   "run(PAGES, {\"c2\": [1, 1, 1, 1]}) == (\"RuntimeError\", [None, \"c2\", \"c2\", \"c2\", \"c2\"], [1, 1, 1])",
+   "run(PAGES, {\"c2\": [3]}, max_retries=0) == (\"RuntimeError\", [None, \"c2\"], [])",
+   "run(PAGES, {\"c3\": [4, 4]}, max_retries=2)[2] == [4, 4]",
+   "run({None: ([], None)}, {}) == ({}, [None], [])"
+  ],
+  "why": "A 429 means 'not now': wait the server's `retry_after` and repeat the same request, counting consecutive refusals per page and giving up after a bound so a stuck limiter can't hang the job. Injecting `sleep` keeps it testable; calls = pages + retries, work O(readings)."
+ },
+ {
+  "id": "oa-a06",
+  "m": 9,
+  "sk": "eng",
+  "d": 1550,
+  "type": "py",
+  "oa": "api",
+  "q": "Write `fetch_assets(ids, request, sleep)` to pull details for a hospital equipment register. `request(path)` returns a tuple `(status, body)`; call it with `\"/assets/<id>\"`. Statuses are always 200, 4xx or 5xx. For each id, in order:\n- 200: keep `body` (a dict);\n- 404: the asset doesn't exist; add the id to `missing` and move on (no retry);\n- any other 4xx: add the id to `rejected` and move on (no retry);\n- 5xx: transient. Retry the same id up to 2 more times (3 attempts in total), calling `sleep(1)` before the 2nd attempt and `sleep(2)` before the 3rd. A retry can return any status, which is then handled by these same rules. If all 3 attempts are 5xx, add the id to `failed` and move on.\n\nRepeated ids are fetched only once. Return `{\"assets\": {id: body}, \"missing\": [...], \"rejected\": [...], \"failed\": [...]}`, with each list in order of first appearance.",
+  "starter": "def fetch_assets(ids, request, sleep):\n    pass\n",
+  "ref": "def fetch_assets(ids, request, sleep):\n    out = {\"assets\": {}, \"missing\": [], \"rejected\": [], \"failed\": []}\n    for aid in dict.fromkeys(ids):\n        for attempt in range(3):\n            if attempt:\n                sleep(attempt)                    # 1 before the 2nd try, 2 before the 3rd\n            status, body = request(f\"/assets/{aid}\")\n            if 500 <= status <= 599:\n                continue\n            if status == 200:\n                out[\"assets\"][aid] = body\n            elif status == 404:\n                out[\"missing\"].append(aid)\n            else:\n                out[\"rejected\"].append(aid)\n            break\n        else:                                     # loop ended without break: 3 x 5xx\n            out[\"failed\"].append(aid)\n    return out\n",
+  "setup": "def _plain(x):\n    if isinstance(x, dict):\n        return {k: _plain(v) for k, v in x.items()}\n    if isinstance(x, list):\n        return [_plain(v) for v in x]\n    if isinstance(x, tuple):\n        return tuple(_plain(v) for v in x)\n    return x\n\ndef _make_api(script):\n    # script: {asset_id: [status, status, ...]} used in order; the last status repeats; unknown ids -> 404\n    log = []\n    state = {k: list(v) for k, v in script.items()}\n    def request(path):\n        log.append(path)\n        aid = path.rsplit(\"/\", 1)[-1]\n        seq = state.get(aid, [404])\n        status = seq.pop(0) if len(seq) > 1 else seq[0]\n        body = {\"id\": aid, \"type\": \"ventilator\"} if status == 200 else {\"error\": status}\n        return status, body\n    return request, log\n\ndef run(ids, script):\n    request, log = _make_api(script)\n    slept = []\n    return _plain(fetch_assets(ids, request, slept.append)), log, slept\n\nSCRIPT = {\"A1\": [200], \"A2\": [503, 200], \"A3\": [404], \"A4\": [500, 502, 503, 200], \"A5\": [403], \"A6\": [503, 404]}\nIDS = [\"A1\", \"A2\", \"A3\", \"A4\", \"A5\", \"A6\", \"A2\"]\ndef body(aid):\n    return {\"id\": aid, \"type\": \"ventilator\"}\n",
+  "tests": [
+   "run(IDS, SCRIPT)[0] == {\"assets\": {\"A1\": body(\"A1\"), \"A2\": body(\"A2\")}, \"missing\": [\"A3\", \"A6\"], \"rejected\": [\"A5\"], \"failed\": [\"A4\"]}",
+   "run(IDS, SCRIPT)[2] == [1, 1, 2, 1]",
+   "run(IDS, SCRIPT)[1].count(\"/assets/A4\") == 3 and run(IDS, SCRIPT)[1].count(\"/assets/A2\") == 2",
+   "run(IDS, SCRIPT)[1].count(\"/assets/A3\") == 1 and run(IDS, SCRIPT)[1].count(\"/assets/A5\") == 1",
+   "run([], SCRIPT) == ({\"assets\": {}, \"missing\": [], \"rejected\": [], \"failed\": []}, [], [])",
+   "run([\"Q\"], {\"Q\": [599, 500, 200]}) == ({\"assets\": {\"Q\": body(\"Q\")}, \"missing\": [], \"rejected\": [], \"failed\": []}, [\"/assets/Q\"] * 3, [1, 2])",
+   "run([\"V\", \"A1\", \"V\"], {\"V\": [422], \"A1\": [200]})[0][\"rejected\"] == [\"V\"] and len(run([\"V\", \"A1\", \"V\"], {\"V\": [422], \"A1\": [200]})[1]) == 2"
+  ],
+  "why": "Classify by status: 5xx is transient and worth a bounded retry with growing waits, while 404 and other 4xx won't change on retry, so record them and move on. A for/else (or an attempt counter) makes 'retries exhausted' explicit, and partial failures are reported rather than raised. At most 3 calls per distinct id."
+ },
+ {
+  "id": "oa-a07",
+  "m": 9,
+  "sk": "eng",
+  "d": 1650,
+  "type": "py",
+  "oa": "api",
+  "q": "Two endpoints are reached through `request(path)`, which returns parsed JSON:\n- `\"/funds/<fund_id>/positions\"` → a list such as `[{\"company_id\": 7, \"value\": 12.5}, ...]` (a fund can hold the same company in several rows);\n- `\"/companies/<company_id>\"` → `{\"id\": 7, \"name\": \"Acme\", \"sector\": \"Software\"}`, or `None` if the company isn't found.\n\nWrite `sector_exposure(fund_ids, request)` (the fund ids are distinct) returning a plain dict `{sector: total value}` across all the given funds, with totals rounded to 2 decimals. Positions whose company isn't found count under the sector `\"Unknown\"`. Fetch each fund's positions once and each company **at most once in total**, however many positions reference it.",
+  "starter": "def sector_exposure(fund_ids, request):\n    pass\n",
+  "ref": "def sector_exposure(fund_ids, request):\n    companies = {}                          # company_id -> response (None if not found)\n    totals = {}\n    for fid in fund_ids:\n        for pos in request(f\"/funds/{fid}/positions\"):\n            cid = pos[\"company_id\"]\n            if cid not in companies:\n                companies[cid] = request(f\"/companies/{cid}\")\n            info = companies[cid]\n            sector = info[\"sector\"] if info else \"Unknown\"\n            totals[sector] = totals.get(sector, 0) + pos[\"value\"]\n    return {s: round(v, 2) for s, v in totals.items()}\n",
+  "setup": "def _plain(x):\n    if isinstance(x, dict):\n        return {k: _plain(v) for k, v in x.items()}\n    if isinstance(x, list):\n        return [_plain(v) for v in x]\n    if isinstance(x, tuple):\n        return tuple(_plain(v) for v in x)\n    return x\n\n_FUNDS = {\n    \"F1\": [{\"company_id\": 1, \"value\": 10.0}, {\"company_id\": 2, \"value\": 5.5}, {\"company_id\": 1, \"value\": 2.5}],\n    \"F2\": [{\"company_id\": 2, \"value\": 4.5}, {\"company_id\": 9, \"value\": 3.0}, {\"company_id\": 3, \"value\": 0.1}],\n    \"F3\": [],\n    \"F4\": [{\"company_id\": 9, \"value\": 1.0}, {\"company_id\": 4, \"value\": 0.2}],\n}\n_COMPANIES = {\n    1: {\"id\": 1, \"name\": \"Acme\", \"sector\": \"Software\"},\n    2: {\"id\": 2, \"name\": \"Bolt\", \"sector\": \"Energy\"},\n    3: {\"id\": 3, \"name\": \"Core\", \"sector\": \"Health\"},\n    4: {\"id\": 4, \"name\": \"Dyna\", \"sector\": \"Health\"},\n}\n\ndef _make_api():\n    log = []\n    def request(path):\n        log.append(path)\n        parts = path.strip(\"/\").split(\"/\")\n        if len(parts) == 3 and parts[0] == \"funds\" and parts[2] == \"positions\":\n            return [dict(p) for p in _FUNDS[parts[1]]]\n        if len(parts) == 2 and parts[0] == \"companies\":\n            c = _COMPANIES.get(int(parts[1]))\n            return dict(c) if c else None\n        raise ValueError(f\"404: unknown path {path}\")\n    return request, log\n\ndef run(fund_ids):\n    request, log = _make_api()\n    return _plain(sector_exposure(fund_ids, request)), log\n\nALL = [\"F1\", \"F2\", \"F3\", \"F4\"]\n",
+  "tests": [
+   "run(ALL)[0] == {\"Software\": 12.5, \"Energy\": 10.0, \"Unknown\": 4.0, \"Health\": 0.3}",
+   "sorted(p for p in run(ALL)[1] if p.startswith(\"/companies/\")) == [\"/companies/1\", \"/companies/2\", \"/companies/3\", \"/companies/4\", \"/companies/9\"]",
+   "sorted(p for p in run(ALL)[1] if p.startswith(\"/funds/\")) == [\"/funds/F1/positions\", \"/funds/F2/positions\", \"/funds/F3/positions\", \"/funds/F4/positions\"]",
+   "run([]) == ({}, [])",
+   "run([\"F3\"]) == ({}, [\"/funds/F3/positions\"])",
+   "run([\"F4\"])[0] == {\"Unknown\": 1.0, \"Health\": 0.2}",
+   "len(run([\"F1\"])[1]) == 3"
+  ],
+  "why": "Join two endpoints by caching lookups in a dict keyed by company id, including the 'not found' answers (test `cid in cache`, not the cached value's truthiness), so each company costs one call however often it's referenced: calls = funds + distinct companies, work O(positions)."
+ },
+ {
+  "id": "oa-a08",
+  "m": 9,
+  "sk": "eng",
+  "d": 1750,
+  "type": "py",
+  "oa": "api",
+  "q": "Build an incident summary from a city's open-data API. `request(path, params)` returns a tuple `(status, body)`. Call it as `request(\"/incidents\", {\"cursor\": c})`, starting with `c = None`. On status 200, `body` is `{\"items\": [...], \"next\": c2}` (`c2` is `None` on the last page); each item looks like `{\"id\": \"I1\", \"district\": \"North\", \"severity\": 3, \"resolved\": False}`.\n\nWrite `summarise(request, sleep)` that:\n- on 429: calls `sleep(body[\"retry_after\"])` and repeats the same request (there is no limit on 429s);\n- on 5xx: calls `sleep(1)` and repeats the same request, allowing at most 2 such retries per page; if a page's 3rd 5xx response arrives, raise `RuntimeError`. 429s don't count towards this limit, and the count starts afresh for each page;\n- on any other 4xx: raises `ValueError` immediately;\n- skips items whose `id` was already seen (pages can overlap);\n- returns `{\"total\": n, \"open\": n_unresolved, \"by_district\": {district: count}, \"max_severity\": {district: highest severity}}` over the distinct items, using plain dicts.\n\nUse the given `sleep`, never `time.sleep`.",
+  "starter": "def summarise(request, sleep):\n    pass\n",
+  "ref": "def summarise(request, sleep):\n    seen = set()\n    total = open_count = 0\n    by_district, max_sev = {}, {}\n    cursor = None\n    while True:\n        failures = 0\n        while True:                                   # retry loop for one page\n            status, body = request(\"/incidents\", {\"cursor\": cursor})\n            if status == 200:\n                break\n            if status == 429:\n                sleep(body[\"retry_after\"])\n            elif 500 <= status <= 599:\n                failures += 1\n                if failures == 3:\n                    raise RuntimeError(\"server kept failing\")\n                sleep(1)\n            else:\n                raise ValueError(f\"client error {status}\")\n        for it in body[\"items\"]:\n            if it[\"id\"] in seen:\n                continue\n            seen.add(it[\"id\"])\n            d = it[\"district\"]\n            total += 1\n            if not it[\"resolved\"]:\n                open_count += 1\n            by_district[d] = by_district.get(d, 0) + 1\n            max_sev[d] = max(max_sev.get(d, it[\"severity\"]), it[\"severity\"])\n        cursor = body[\"next\"]\n        if cursor is None:\n            return {\"total\": total, \"open\": open_count, \"by_district\": by_district, \"max_severity\": max_sev}\n",
+  "setup": "def _plain(x):\n    if isinstance(x, dict):\n        return {k: _plain(v) for k, v in x.items()}\n    if isinstance(x, list):\n        return [_plain(v) for v in x]\n    if isinstance(x, tuple):\n        return tuple(_plain(v) for v in x)\n    return x\n\ndef _make_api(pages, script=None):\n    # script: {cursor: [503, (429, secs), 404, ...]} responses served before the page itself\n    log = []\n    pending = {c: list(v) for c, v in (script or {}).items()}\n    def request(path, params):\n        if path != \"/incidents\":\n            return 404, {\"error\": \"unknown path\"}\n        c = params.get(\"cursor\")\n        log.append(c)\n        if pending.get(c):\n            s = pending[c].pop(0)\n            if isinstance(s, tuple):\n                return s[0], {\"retry_after\": s[1]}\n            return s, {\"error\": s}\n        items, nxt = pages[c]\n        return 200, {\"items\": [dict(i) for i in items], \"next\": nxt}\n    return request, log\n\ndef run(pages, script=None):\n    request, log = _make_api(pages, script)\n    slept = []\n    try:\n        out = _plain(summarise(request, slept.append))\n    except RuntimeError:\n        out = \"RuntimeError\"\n    except ValueError:\n        out = \"ValueError\"\n    return out, log, slept\n\ndef inc(i, district, severity, resolved=False):\n    return {\"id\": i, \"district\": district, \"severity\": severity, \"resolved\": resolved}\n\nPAGES = {\n    None: ([inc(\"I1\", \"North\", 2), inc(\"I2\", \"South\", 4, True), inc(\"I3\", \"North\", 5)], \"k2\"),\n    \"k2\": ([inc(\"I3\", \"North\", 5), inc(\"I4\", \"East\", 1), inc(\"I5\", \"South\", 3)], \"k3\"),\n    \"k3\": ([inc(\"I6\", \"North\", 1, True)], None),\n}\nSUMMARY = {\"total\": 6, \"open\": 4, \"by_district\": {\"North\": 3, \"South\": 2, \"East\": 1},\n           \"max_severity\": {\"North\": 5, \"South\": 4, \"East\": 1}}\nEMPTY = {\"total\": 0, \"open\": 0, \"by_district\": {}, \"max_severity\": {}}\n",
+  "tests": [
+   "run(PAGES) == (SUMMARY, [None, \"k2\", \"k3\"], [])",
+   "run(PAGES, {\"k2\": [(429, 7), 503, (429, 2), 502]}) == (SUMMARY, [None, \"k2\", \"k2\", \"k2\", \"k2\", \"k2\", \"k3\"], [7, 1, 2, 1])",
+   "run(PAGES, {\"k3\": [500, 500, 500]}) == (\"RuntimeError\", [None, \"k2\", \"k3\", \"k3\", \"k3\"], [1, 1])",
+   "run(PAGES, {None: [500, 500], \"k2\": [503, 503], \"k3\": [599, 599]})[0] == SUMMARY",
+   "run(PAGES, {\"k2\": [403]}) == (\"ValueError\", [None, \"k2\"], [])",
+   "run(PAGES, {None: [500, 404]}) == (\"ValueError\", [None, None], [1])",
+   "run(PAGES, {None: [(429, 1)] * 6})[0] == SUMMARY and run(PAGES, {None: [(429, 1)] * 6})[2] == [1] * 6",
+   "run({None: ([], None)}) == (EMPTY, [None], [])"
+  ],
+  "why": "Separate the per-request retry loop from the paging loop: 429 waits `retry_after` and isn't a failure, 5xx gets a bounded number of retries, and other 4xx fail fast because retrying won't help. De-duplicate by id before aggregating so overlapping pages don't inflate counts: O(items) work, calls = pages + retries."
+ }
+]

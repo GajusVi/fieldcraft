@@ -35,6 +35,6 @@ L('\n## Projects\n'); L('Every project ships as a public GitHub repo with an int
 PROJECTS.forEach((p, i) => {
   const v = p.verify || {}; L(`### Project ${i + 1}: ${p.t}`); L(`_${p.skills} · opens Module ${p.open + 1}, due Module ${p.week + 1}_\n`); L(p.brief + '\n');
   L('**Must-haves**\n'); p.must.forEach(m => L(`- [ ] ${m}`)); L('\n**Stretch goals**\n'); p.stretch.forEach(m => L(`- ${m}`));
-  L(`\n**Automated check:** ${[v.commits && `${v.commits}+ commits`, v.readme && `README ${v.readme}+ characters`, v.tests && `${v.tests}+ tests`, v.ci && 'CI workflow', v.docker && 'Dockerfile', v.deps && 'dependency file', v.envExample && '.env.example', 'no committed secrets'].filter(Boolean).join(', ')}.  \n**Interview story:** ${p.story}\n`);
+  L(`\n**Automated check:** ${[v.commits && `${v.commits}+ commits`, v.readme && `README ${v.readme}+ characters`, v.tests && `${v.tests}+ tests`, v.workflows && `${v.workflows}+ exported n8n workflows`, v.ci && 'CI workflow', v.docker && 'Dockerfile', v.deps && 'dependency file', v.envExample && '.env.example', 'no committed secrets'].filter(Boolean).join(', ')}.  \n**Interview story:** ${p.story}\n`);
 });
 fs.writeFileSync(path.join(root, 'CURRICULUM.md'), o.join('\n')); console.log('CURRICULUM.md lines', o.length);

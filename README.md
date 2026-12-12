@@ -13,12 +13,14 @@ A mobile-first training app (PWA) for going from finance/PE to a junior **Deploy
   - a decomposition rep and an "explain it" write-up;
   - an auto-graded checkpoint exam (80% to pass; 75% in the mixed review modules), with an 8-hour cooldown after a fail.
 - **Real ratings, not self-ratings:**
-  - 260 auto-graded items: Python runs against hidden tests in the browser (Pyodide), SQL is compared with a reference query (sql.js), and numeric answers and output predictions are checked exactly.
+  - 296 auto-graded items (260 in the modules, 36 in the OA Gym): Python runs against hidden tests in the browser (Pyodide), SQL is compared with a reference query (sql.js), and numeric answers and output predictions are checked exactly.
   - Every skill has a Glicko-2 rating with an uncertainty band. Each item counts toward your rating at most once per 30 days.
   - The Arena serves rated practice matched to your level and weighted to your weak spots.
 - **Review:** about 200 recall cards on an FSRS spaced-repetition schedule, plus the Arena.
-- **Build:** 8 portfolio projects. A project counts as shipped only when its public GitHub repo passes the automatic checks for commits, tests, README length, CI and Docker where required. A module with a project due can't pass until that project ships.
+- **Build:** 9 portfolio projects. A project counts as shipped only when its public GitHub repo passes the automatic checks for commits, tests, README length, CI and Docker where required. A module with a project due can't pass until that project ships. Project 9, the **PE Workflow Pack**, is three n8n workflows for private-equity chores (KPI-pack extraction, a deal-pipeline digest, a portfolio news monitor): the application artifact for n8n's own FDE and Deployment Strategist roles. It opens in Module 10 and is due in Module 11.
 - **Jobs:**
+  - **Live roles:** a daily scan of FDE, Deployment Strategist and adjacent roles open to someone in Lithuania (see below), with filters for Vilnius, remote, finance AI and junior-friendly roles, "new since last visit" badges, and one tap to track a role in the pipeline.
+  - **OA Gym:** timed practice for online coding assessments like Palantir's FDSE one (reported as ~90 minutes: a coding problem, a SQL query and a REST API task, no AI). 36 auto-graded tasks, drills by type with feedback, and a full 90-minute mock with no verdicts until the end. Target: two mocks at 70%+ before applying. Modules 3–12 set weekly gym targets.
   - **Role intel and readiness:** 17 researched roles, each with readiness against your ratings, plus target employers (Lithuania, EU, London).
   - **Pipeline and outreach:** an application pipeline with follow-ups, networking templates, and a CV and LinkedIn builder.
   - **Interview prep:** decomposition cases, a story bank, learning rounds and mock interviews.
@@ -47,6 +49,16 @@ Add your own Anthropic API key in Profile (from the Claude Console; a claude.ai 
 - **Privacy:** the key is stored only on this device, never in exported progress.
 - **Billing:** requests go straight from your browser to the Anthropic API and are billed to your account.
 
+## Live roles: the daily job watch
+`.github/workflows/job-watch.yml` runs `tools/job-watch.mjs` every morning (05:17 UTC) and on demand (Actions → Job watch → Run workflow). It reads:
+- the public job APIs (Greenhouse, Lever, Ashby, Workable) of the ~190 companies in `tools/job-sources.json`: FDE / AI-deployment employers, finance-AI companies and Lithuanian employers;
+- Himalayas, Remotive, RemoteOK, We Work Remotely and Jobicy, plus the latest HN "Who is hiring" thread;
+- cvbankas.lt and cvonline.lt.
+
+It keeps a role when it is in Lithuania, remote with Lithuania or the EU / EMEA / worldwide allowed, or a finance-AI role in a European hub, and drops remote roles tied to the US or another single country. The result, `live-jobs.json`, is force-pushed as the only commit on the `jobs-data` branch, so `main` stays clean. The app fetches it from raw.githubusercontent.com and caches the last scan on the device. Hidden roles and the "seen" set stay in their own local storage key, outside progress exports.
+
+To add a company, add its board to `tools/job-sources.json`. To run the scan locally: `node tools/job-watch.mjs [previous.json] [out.json]` (Node 20+, no dependencies; behind a proxy, set `NODE_USE_ENV_PROXY=1`). If no source returns data, it exits without publishing, so a bad day never wipes the list. A source that fails keeps its previous roles for up to 3 days. GitHub pauses scheduled workflows after 60 days without repository activity; the app warns when the scan is more than two days old.
+
 ## Files
 - `index.html`: app shell, core state and original missions.
 - `curriculum.js`: all curriculum data.
@@ -54,13 +66,14 @@ Add your own Anthropic API key in Profile (from the Claude Console; a claude.ai 
 - `rating.js`: rating engine, exams and Arena, the in-browser grader, AI helpers and GitHub verification.
 - `items.js`: the item bank, generated from `items/`.
 - `data/roles.js`: researched roles, generated from `research/`.
-- `career.js`: the Jobs tab.
+- `career.js`: the Jobs tab. `jobs-live.js`: Live roles. `oa.js`: the OA Gym.
 - `interview.js`: interview prep.
 - `drive.js`: accountability and apply-readiness.
 - `fx.js`: sound, motion, levels and streaks.
 - `fonts/`, `sw.js` (offline cache), `manifest.webmanifest`, icons.
 
 ## Maintaining
+- `items/oa.json` is the OA Gym bank: items with an `oa` field (`code`, `sql` or `api`) stay out of module exams and the Arena.
 - `python3 tools/validate.py items/*.json` checks every item: each reference solution passes, each starter fails, and every SQL reference matches.
 - `node tools/build-items.js` rebuilds `items.js`. `node tools/build-roles.js` rebuilds `data/roles.js`. `node tools/gen-curriculum.js` regenerates `CURRICULUM.md`.
 - `tools/ITEMS.md` is the item-authoring guide. `tools/MODULES.md` is the contract for feature modules.
