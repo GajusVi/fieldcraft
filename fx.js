@@ -94,14 +94,22 @@ function confetti(n = 120) {
 // Animated numbers: <span data-count="42" [data-from="0"] [data-sign] [data-suffix="%"] [data-live]>42</span>.
 // data-live elements animate on every render, others only when the view changes.
 function countFmt(el, v) { v = Math.round(v); return (el.dataset.sign !== undefined && v > 0 ? '+' : '') + v + (el.dataset.suffix || ''); }
+// replace only the number: child elements inside a data-count element (e.g. <small>%</small>) are kept
+function countSet(el, v) {
+  const txt = countFmt(el, v);
+  if (!el.firstElementChild) { el.textContent = txt; return; }
+  let n = [...el.childNodes].find(c => c.nodeType === 3 && /\S/.test(c.nodeValue));
+  if (!n) { n = document.createTextNode(''); el.insertBefore(n, el.firstChild); }
+  n.nodeValue = txt;
+}
 function countUp(sel = '[data-count]') {
   document.querySelectorAll(sel).forEach(el => {
     const to = +el.dataset.count, from = +(el.dataset.from || 0);
-    if (RM || to === from || !isFinite(to)) { el.textContent = countFmt(el, to); return; }
+    if (RM || to === from || !isFinite(to)) { countSet(el, to); return; }
     const t0 = performance.now(), d = +(el.dataset.dur || 900);
-    el.textContent = countFmt(el, from);
-    (function s(t) { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = countFmt(el, from + (to - from) * e); if (k < 1) requestAnimationFrame(s); })(t0);
-    setTimeout(() => { el.textContent = countFmt(el, to); }, d + 80); // land on the exact value even if frames are throttled
+    countSet(el, from);
+    (function s(t) { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); countSet(el, from + (to - from) * e); if (k < 1) requestAnimationFrame(s); })(t0);
+    setTimeout(() => { countSet(el, to); }, d + 80); // land on the exact value even if frames are throttled
   });
 }
 
@@ -170,9 +178,11 @@ earned = function (x, msg) {
    tone: 'danger' (red alarm styling, alarm sound) · full: true (full-screen) · button: label or false (no default button)
    dismiss: false (no backdrop/Escape close) · onclose: fn. Any element with class "fx-close" inside html closes it. */
 function overlay(html, o = {}) {
+  // o: tone 'danger', full, button (label | false), dismiss false, sticky (no auto button, no backdrop or Escape close), onclose. Returns the overlay element.
+  if (o.sticky) { o = Object.assign({}, o, { dismiss: false }); if (o.button === undefined) o.button = false; }
   const prev = document.activeElement, ov = document.createElement('div');
   ov.className = 'fx-overlay' + (o.tone ? ' ' + o.tone : '') + (o.full ? ' full' : '');
-  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); if (o.sticky) ov.classList.add('sticky');
   // the default button keeps an inline onclick: drive.js clones overlays (dropping listeners) and strips this button by matching it
   ov.innerHTML = `<div class="fx-card">${html}${o.button === false ? '' : `<button class="primary wide fx-close" onclick="this.closest('.fx-overlay').remove()">${esc(o.button || 'Keep going')}</button>`}</div>`;
   let shut = false;
