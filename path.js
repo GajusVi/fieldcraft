@@ -27,7 +27,7 @@ function phaseOf(n) { return PHASES.findIndex(p => n >= p.weeks[0] && n <= p.wee
 function paceLine() {
   let diff = passedCount() - expectedDone();
   if (curWeek() >= 26) return '<span class="tag ok">Path complete</span>';
-  if (diff >= 0) return `<span class="tag ok">On track</span> <small>Target for this module: ${fmtDate(weekTarget(curWeek()))}</small>`;
+  if (diff >= 0) return `<span class="tag ok">Module on schedule</span> <small>Target for this module: ${fmtDate(weekTarget(curWeek()))}</small>`;
   return `<span class="tag warn">${-diff} module${diff < -1 ? 's' : ''} behind plan</span> <small>Mastery first: move the dates in Profile rather than skipping checkpoints.</small>`;
 }
 
@@ -168,7 +168,7 @@ function card() {
 /* ---------- views: HQ ---------- */
 function paceTag() {
   const diff = passedCount() - expectedDone();
-  return curWeek() >= 26 ? '<span class="tag ok">Complete</span>' : diff >= 0 ? '<span class="tag ok">On track</span>' : `<span class="tag warn">${-diff} behind</span>`;
+  return curWeek() >= 26 ? '<span class="tag ok">Complete</span>' : diff >= 0 ? '<span class="tag ok">Module on schedule</span>' : `<span class="tag warn">${-diff} behind</span>`;
 }
 const fmtMin = m => m >= 90 ? `~${Math.round(m / 60)} h` : `~${m} min`;
 function nextAction(skipCards) {
@@ -290,7 +290,7 @@ function dcPanel(n) {
 function week() {
   let n = Math.max(0, Math.min(25, curW)), w = WEEKS[n], st = ws(n), locked = !weekOpen(n), passed = weekPassed(n), ph = PHASES[phaseOf(n)];
   const sess = sessionsFor(n), curS = sess.find(x => !sessionDone(n, x)), pd = projDue(n), po = projOpenAt(n), b = blockers(n);
-  const half = Math.ceil(w.learn.length / 2), res = list => list.map(([l, u, how]) => `<div class="res">${link(l, u)}<br><small>${esc(how)}</small></div>`).join('');
+  const half = Math.ceil(w.learn.length / 2), res = list => list.map(([l, u, how]) => `<div class="res">${link(l, u)}<small>${esc(how)}</small></div>`).join('');
   const ex = S.ex[n], cd = cooldownLeft(n), nDone = sess.filter(x => sessionDone(n, x)).length;
   const body = {
     probe: () => `<div class="sub"><strong>Cold probe</strong> <small class="muted">· 2 rated items, before you study</small><p class="muted small">Try them cold. Missing them is the point: a failed attempt primes what to look for, and it sets your baseline.</p>${st.probe !== undefined ? `<p><span class="tag ok">Done · ${st.probe}%</span></p>` : `<button class="wide" ${locked ? 'disabled' : ''} onclick="startProbe(${n})">Start cold probe</button>`}</div>`,

@@ -6,7 +6,7 @@ _Generated from `curriculum.js` and `items/`, the same data the app uses. Edit t
 
 ## How progress is measured
 
-- **Auto-graded checkpoint exams.** Each module ends with an exam drawn from a bank of rated items (240 items in total). Python runs against hidden tests in the browser, SQL is compared with a reference query, and other answers are checked exactly. You need 80% to pass (75% on mixed review modules). A failed attempt locks retakes for 8 hours.
+- **Auto-graded checkpoint exams.** Each module ends with an exam drawn from a bank of rated items (260 items in total). Python runs against hidden tests in the browser, SQL is compared with a reference query, and other answers are checked exactly. You need 80% to pass (75% on mixed review modules). A failed attempt locks retakes for 8 hours.
 - **Glicko-2 skill ratings.** Every graded answer updates a rating with an uncertainty band for one of eight skills (Python, SQL, data analysis, algorithms, engineering, ML, applied AI, deployment strategy). These blend into Deployment Strategist and FDE readiness scores, measured against a junior bar of 1500.
 - **Arena.** Adaptive rated practice that picks items just above your level, weighted toward weak skills. An item only counts toward your rating once every 30 days.
 - **Verified projects.** A project ships only when its public GitHub repo passes an automated check: commits, README, test count, CI and Docker where relevant, and no committed secrets.

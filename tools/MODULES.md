@@ -32,7 +32,7 @@ All are classic scripts sharing one global scope. `fx.js` runs last and calls `r
 
 ## Existing CSS classes
 panel, hero, eyebrow, muted, small, mono, tag (ok, warn), chip, pill, seg (button group, `.on`), wrap, stack, row, split, grid, stat, mini, meter (`<div class="meter"><i style="width:40%">`), feedback (bad), option (good, bad), primary, wide, danger, code (textarea), res, day/node/label (list rows), clean (ul), scroll (table wrapper), center, big-num, answer-in.
-Colours: `--bg #0b0b0c`, `--sig #ff5a1f` (accent), `--sig2 #ffb020`, `--ok #7ee081`, `--bad #ff4d5e`, `--muted`, `--line`, `--bg2`. Fonts: `--sans` (Archivo), `--mono` (JetBrains Mono).
+Colours: `--bg #0A0B0D`, `--bg2`, `--line`, `--muted`, `--sig #D4FF4A` (volt: primary action, progress, gains only), `--sig2 #FFB341` (amber: caution, rewards), `--ok` (= volt), `--bad #FF5A5A` (loss, danger). Fonts: `--sans` (Archivo: headings, figures), `--mono` (JetBrains Mono: labels), `--serif` (Source Serif 4: reading text). Overlays: `overlay(html, {tone:'danger', full, button, dismiss, sticky, onclose})` returns the element.
 
 ## Testing
 `cd /home/user/fieldcraft && python3 -m http.server <your unique port>`, then drive it with Playwright (`require('playwright')`, chromium.launch()). The core app is being refactored at the same time as you work. If a core view throws, test your module through `nav('<your view>')` from `page.evaluate`, or with a small harness page in your scratch directory that loads the same scripts. Check that the console has no errors.

@@ -518,8 +518,7 @@ async function drShare(wk) {
 function drOverlay(html, cls = '') {
   let o = null;
   if (typeof overlay === 'function') {
-    overlay(html); o = [...document.querySelectorAll('.fx-overlay')].pop();
-    if (o) { const c = o.querySelector('.fx-card'), last = c && c.lastElementChild; if (last && last.tagName === 'BUTTON' && /fx-overlay/.test(last.getAttribute('onclick') || '')) last.remove(); const k = o.cloneNode(true); o.replaceWith(k); o = k; } // clone: drops backdrop-tap dismissal
+    o = overlay(html, { sticky: true }) || null; // sticky: no auto button, no backdrop or Escape dismissal
   }
   if (!o) { o = document.createElement('div'); o.className = 'fx-overlay'; o.innerHTML = `<div class="fx-card">${html}</div>`; document.body.appendChild(o); }
   o.classList.add('dr-ov'); const card = o.querySelector('.fx-card'); if (card) card.classList.add('dr-card'); if (cls && card) card.classList.add(cls);
@@ -584,6 +583,7 @@ function drICSDownload() { if (typeof download === 'function') download('fieldcr
 
 /* ---------- HQ block ---------- */
 function drHQ() { try { return drHQHtml(); } catch (e) { console.warn('drHQ', e); return ''; } }
+function drSameAsToday(fa) { try { const na = typeof nextAction === 'function' && nextAction(); return !!na && na.go === fa.go; } catch (e) { return false; } } // HQ's Today card already offers it
 function drFastest() {
   const c = typeof dueCards === 'function' ? dueCards().length + (typeof newCards === 'function' && typeof newLeft === 'function' ? Math.min(newLeft(), newCards().length) : 0) : 0;
   if (c) return { label: `${Math.min(c, 10)} cards`, go: 'beginReview()' };
@@ -602,7 +602,7 @@ function drHQHtml() {
   const pa = Math.min(100, g.a / 26 * 100), pp = Math.min(100, g.p / 26 * 100), behind = g.behindD > 3;
   return `<section class="panel dr-hq ${danger ? 'dr-danger' : ''}">
   ${r.pact ? '' : `<button class="dr-sign" onclick="nav('pact')">No contract signed yet · <b>Sign it (2 min) →</b></button>`}
-  <div class="dr-r"><span class="dr-dot ${L.met ? 'ok' : danger ? 'bad' : ''}"></span><div class="dr-grow"><b>${L.met ? 'Line held today' : 'Today’s line'}</b> <small class="mono ${!L.met && late ? 'dr-bad' : 'muted'}" data-dr-left="${L.met ? 0 : 1}">${L.met ? '' : lt.txt}</small><br><small class="${!L.met && danger ? 'dr-bad' : 'muted'}">${esc(drStakes(L, s, R))}</small></div>${L.met ? '' : `<button class="dr-go ${danger ? 'primary' : ''}" onclick="${fa.go}">${esc(fa.label)}</button>`}</div>
+  <div class="dr-r"><span class="dr-dot ${L.met ? 'ok' : danger ? 'bad' : ''}"></span><div class="dr-grow"><b>${L.met ? 'Line held today' : 'Today’s line'}</b> <small class="mono ${!L.met && late ? 'dr-bad' : 'muted'}" data-dr-left="${L.met ? 0 : 1}">${L.met ? '' : lt.txt}</small><br><small class="${!L.met && danger ? 'dr-bad' : 'muted'}">${esc(drStakes(L, s, R))}</small></div>${L.met || drSameAsToday(fa) ? '' : `<button class="dr-go ${danger ? 'primary' : ''}" onclick="${fa.go}">${esc(fa.label)}</button>`}</div>
   <div class="dr-r dr-ready tap" onclick="nav('ready')"><div class="dr-grow"><small class="eyebrow">${t.toUpperCase()} · ready to apply</small><div class="dr-pl"><b class="dr-pct">${R.pct}%</b><span class="tag ${vc}">${vl}</span>${dl ? `<span class="delta ${dl > 0 ? 'up' : 'down'}">${dl > 0 ? '+' : ''}${dl}</span><small class="muted">since last visit</small>` : ''}</div><small class="muted">${R.verdict === 'apply' ? 'Apply now · nearest door first' : `ETA ${R.eta ? drFmt(R.eta) + ' · ' + drIn(R.eta) : 'none at your current pace'}`}</small></div><em class="dr-arrow">→</em></div>
   <div class="dr-ghost"><div class="dr-gl3 small"><span>You <b class="mono">M${g.a.toFixed(1)}</b> · ready ${g.eta ? drFmt(g.eta) : '—'}</span><span class="muted">On-plan you <b class="mono">M${g.p.toFixed(1)}</b> · ${g.gEta ? drFmt(g.gEta) : '—'}</span><span class="${behind ? 'dr-bad' : 'dr-okc'}">${behind ? g.behindD + ' d behind' : g.behindD < -3 ? -g.behindD + ' d ahead' : 'on pace'}</span></div><div class="dr-track" title="Modules: you vs the plan"><i class="dr-fill ${behind ? 'bad' : ''}" style="width:${pa}%"></i><b class="dr-ghostm" style="left:${pp}%"></b></div></div>
   ${d ? `<div class="dr-debt"><div class="dr-grow"><b class="dr-bad">Debt</b> <small>${d.days.length} missed day${d.days.length > 1 ? 's' : ''}${typeof dueCards === 'function' ? ' · ' + dueCards().length + ' overdue cards' : ''}</small></div><button class="primary dr-go" onclick="drPay()">Pay it back</button></div>` : ''}

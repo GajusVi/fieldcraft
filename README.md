@@ -48,6 +48,19 @@ Add your own Anthropic API key in Profile to have written answers, explain-it wr
 - `node tools/build-items.js` rebuilds `items.js`. `node tools/build-roles.js` rebuilds `data/roles.js`. `node tools/gen-curriculum.js` regenerates `CURRICULUM.md`.
 - `tools/ITEMS.md` is the item-authoring guide. `tools/MODULES.md` is the contract for feature modules.
 
-Progress is stored in your browser only. Use Profile → Export progress for backups and when switching devices. Do not commit progress exports or keys.
+## Design and feel
+- **Look:** a training instrument, not a dashboard. Graphite surfaces, with volt green used only for the primary action, progress and gains, red for losses and danger, and amber for caution and rewards.
+- **Type:** Archivo for headings and figures, JetBrains Mono for labels, and Source Serif 4 for reading text. All are self-hosted in `fonts/` under the SIL Open Font License.
+- **Exams and practice** run in a distraction-free mode, with instant feedback and the rating change shown against the junior bar.
+- **Feel:**
+  - Synthesised sound (WebAudio, no audio files), haptics on Android, a daily XP target and levels.
+  - Streak shields: one is earned per 7-day streak, up to 2 banked.
+  - Sound and haptics can be switched off in Profile (the avatar in the top bar). Animations respect the reduced-motion setting.
+- **Accountability:**
+  - Sign the pact (your reasons, in your own words).
+  - Download calendar reminders for your sessions and daily recall.
+  - Choose a tone: Brutal, Firm or Gentle.
+  - After a missed day you get a reckoning screen and a "Pay it back" session.
+  - A weekly A–F report card can be sent to an accountability partner.
 
-Fonts are self-hosted in `fonts/` (SIL Open Font License).
+Progress is stored in your browser only. Use Profile → Export progress for backups and when switching devices. Do not commit progress exports or keys.
