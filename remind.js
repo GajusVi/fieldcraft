@@ -97,6 +97,21 @@ function rmPub(topic, seq, m, keepalive) { // JSON to the root URL as text/plain
   if (seq) body.sequence_id = seq; if (m.t) body.delay = String(m.t); if (m.click) body.click = m.click; if (m.actions) body.actions = m.actions;
   return rmReq(RM_HOST + '/', { method: 'POST', body: JSON.stringify(body), keepalive: !!keepalive });
 }
+/* Status for the gate. iPhone Shortcuts opens links in Safari, whose storage is separate from a Home Screen app, so the gate
+   link carries a private status topic: when today's line is held, this device posts "held YYYY-MM-DD" there and the gate reads it.
+   ntfy keeps a message 12 h, so copies are scheduled at 11:00 and 17:00 to cover the rest of the day. */
+function rmSTopic() { const s = rmStore(); if (!s.stopic) { s.stopic = rmTopic('fcs'); rmSave(s); rmSoon(1500); } return s.stopic; }
+async function rmStatus(keepalive) {
+  try {
+    const st = rmStore(), today = localDay(); if (!st.on || !st.stopic || st.stDay === today || !rmMet(today)) return;
+    st.stDay = today; rmSave(st);
+    try {
+      const m = { title: 'FIELDCRAFT status', message: 'held ' + today, priority: 1 };
+      await rmPub(st.stopic, null, m, keepalive);
+      for (const hh of [11, 17]) { const t = new Date(); t.setHours(hh, 0, 0, 0); if (t - Date.now() > 60e3) await rmPub(st.stopic, null, Object.assign({ t: Math.floor(t / 1000) }, m), keepalive); }
+    } catch (e) { const s2 = rmStore(); if (s2.stDay === today) { delete s2.stDay; rmSave(s2); } }
+  } catch (e) { }
+}
 const rmDel = (topic, seq, keepalive) => rmReq(`${RM_HOST}/${encodeURIComponent(topic)}/${encodeURIComponent(seq)}/delete`, { keepalive: !!keepalive });
 const rmMsgHash = m => rmHash(JSON.stringify([m.to, m.t, m.title, m.message, m.priority, m.tags, m.click || '', m.actions ? 1 : 0]));
 
@@ -104,8 +119,10 @@ const rmMsgHash = m => rmHash(JSON.stringify([m.to, m.t, m.title, m.message, m.p
 function rmSoon(ms = 4000) { clearTimeout(rmTimer); rmTimer = setTimeout(() => rmSync(), ms); }
 async function rmSync(keepalive) {
   if (rmBusy) { rmSoon(5000); return; }
-  const st = rmStore(); if (!st.on || !st.topic) return;
+  if (!rmOn()) return;
   rmBusy = true;
+  await rmStatus(keepalive); // first: the gate may be checking any second
+  const st = rmStore();
   const today = localDay(), dk = today.replace(/-/g, ''), now = Date.now();
   st.led = st.led || {}; st.cnt = st.cnt && st.cnt.d === today ? st.cnt : { d: today, n: 0 }; st.corr = st.corr || {};
   const topicOf = to => to === 'p' ? st.ptopic : st.topic, led = st.led;
@@ -140,6 +157,7 @@ async function rmSync(keepalive) {
   } catch (e) { st.err = (e && e.message) || 'Offline'; st.errAt = st.errAt || Date.now(); }
   finally {
     if (!st.err) delete st.errAt;
+    const cur = rmStore(); if (cur.stopic) st.stopic = cur.stopic; if (cur.stDay) st.stDay = cur.stDay;
     rmSave(st); rmBusy = false;
     if (defer && !keepalive) rmSoon(RM_GUARD + 1500);
     if (tab === 'remind') render();
@@ -221,23 +239,40 @@ function rmView() {
   app.innerHTML = h;
 }
 
+let rmGateCode = '', rmGateRemote = null; // gate opened through a status link in a browser without this device's reminders (iPhone: Shortcuts → Safari)
+function rmGateCheck() {
+  const code = rmGateCode, d = localDay(); rmGateRemote = { state: 'loading' };
+  fetch(`${RM_HOST}/${encodeURIComponent(code)}/json?poll=1&since=all`, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(t => { const met = t.split('\n').some(l => { try { const m = JSON.parse(l); return m.event === 'message' && m.message === 'held ' + d; } catch (e) { return false; } }); rmGateRemote = { state: met ? 'met' : 'open' }; })
+    .catch(() => { rmGateRemote = { state: 'err' }; })
+    .finally(() => { if (tab === 'gate' && code === rmGateCode) render(); });
+}
 function rmGateView() {
   clearInterval(rmGateT);
-  const met = rmMet(localDay()), s = rmStore(), wk = Object.entries(s.skips || {}).filter(([d]) => d > (typeof drAdd === 'function' ? drAdd(localDay(), -7) : '')).reduce((a, [, n]) => a + n, 0);
-  const streak = typeof drStreak === 'function' ? drStreak() : 0, url = rmBase() + '#gate';
+  const s = rmStore(), remote = !!rmGateCode && s.stopic !== rmGateCode;
+  if (remote && !rmGateRemote) rmGateCheck();
+  const rs = remote ? rmGateRemote.state : '', met = remote ? rs === 'met' : rmMet(localDay());
+  const wk = Object.entries(s.skips || {}).filter(([d]) => d > (typeof drAdd === 'function' ? drAdd(localDay(), -7) : '')).reduce((a, [, n]) => a + n, 0);
+  const streak = !remote && typeof drStreak === 'function' ? drStreak() : 0, home = 'Open FIELDCRAFT from your Home Screen and do 10 cards (about 8 minutes).';
+  if (s.on && !s.stopic) rmSTopic();
+  const url = rmBase() + '#gate' + (s.on ? '=' + rmStore().stopic : '');
   let h = `<section class="panel rm-gate">`;
-  if (met) h += `<div class="rm-big">✓</div><h1>Done today</h1><p>Today’s line is held${streak ? ` · ${streak}-day streak` : ''}. Go ahead, you earned it.</p><button class="wide" onclick="nav('home')">Open FIELDCRAFT</button>`;
-  else if (rmMsg === 'skipped') h += `<div class="rm-big">·</div><h1>Skipped</h1><p>That’s ${wk} skip${wk === 1 ? '' : 's'} this week. The reminders keep coming until the line is done.</p><button class="primary wide" onclick="rmMsg='';rmLine()">Fine, 10 cards</button>`;
-  else h += `<div class="eyebrow">The gate</div><h1>Not yet.</h1><p>${esc(typeof drStakes === 'function' && typeof drLine === 'function' && typeof drReady === 'function' ? (() => { try { return drStakes(drLine(), streak, drReady(drT())); } catch (e) { return 'Today’s line is still open.'; } })() : 'Today’s line is still open.')}</p>
-    <button class="primary wide" onclick="rmLine()">10 cards now (about 8 minutes)</button>
+  if (rs === 'loading') h += `<div class="eyebrow">The gate</div><h1>Checking…</h1><p>Looking up today’s progress.</p>`;
+  else if (met) h += `<div class="rm-big">✓</div><h1>Done today</h1><p>Today’s line is held${streak ? ` · ${streak}-day streak` : ''}. Go ahead, you earned it.</p>${remote ? '' : `<button class="wide" onclick="nav('home')">Open FIELDCRAFT</button>`}`;
+  else if (rmMsg === 'skipped') h += `<div class="rm-big">·</div><h1>Skipped</h1><p>That’s ${wk} skip${wk === 1 ? '' : 's'} this week. The reminders keep coming until the line is done.</p>${remote ? `<p>${home}</p>` : `<button class="primary wide" onclick="rmMsg='';rmLine()">Fine, 10 cards</button>`}`;
+  else h += `<div class="eyebrow">The gate</div><h1>${rs === 'err' ? 'Couldn’t check.' : 'Not yet.'}</h1><p>${remote ? (rs === 'err' ? 'No connection to the status check. If you haven’t studied today: ' : 'Today’s line is still open. ') + home : esc(typeof drStakes === 'function' && typeof drLine === 'function' && typeof drReady === 'function' ? (() => { try { return drStakes(drLine(), streak, drReady(drT())); } catch (e) { return 'Today’s line is still open.'; } })() : 'Today’s line is still open.')}</p>
+    ${remote ? `<button class="wide" onclick="rmGateRemote=null;render()">Just did it · check again</button>` : '<button class="primary wide" onclick="rmLine()">10 cards now (about 8 minutes)</button>'}
     <button class="wide" id="rm-skip" style="margin-top:10px" disabled onclick="rmSkip()">Let me through (20)</button>${wk ? `<p class="small muted" style="margin-top:10px">${wk} skip${wk === 1 ? '' : 's'} this week.</p>` : ''}`;
-  h += `</section><details class="panel"><summary>Set up the gate on your phone</summary>
+  h += `</section>`;
+  if (remote) h += `<p class="small muted center">Checked through your private gate link. Your progress stays in the FIELDCRAFT app on your Home Screen.</p>`;
+  else h += `<details class="panel"><summary>Set up the gate on your phone</summary>
+  ${s.on ? '' : '<p class="small"><strong>Switch phone reminders on first.</strong> The gate link then carries a private status code, so it works even though Shortcuts opens Safari.</p>'}
   <p class="small"><strong>iPhone (Shortcuts app):</strong> Automation → New Automation → App → pick Instagram, TikTok, YouTube and anything else you lose time in → <b>Is Opened</b> → <b>Run Immediately</b> → New Blank Automation → add <b>Open URLs</b> with:</p><div class="rm-topic"><code>${esc(url)}</code><button class="job-sm" onclick="rmCopy('${esc(url)}')">Copy</button></div>
-  <p class="small muted">Shortcuts opens links in Safari, so use FIELDCRAFT in Safari for the gate to see today’s progress. A Home Screen app keeps separate storage.</p>
+  ${s.on ? '<p class="small muted">Keep using FIELDCRAFT from your Home Screen. Shortcuts opens the link in Safari, which can’t see the app’s progress, so the link carries a private status code: when you hit the line, FIELDCRAFT posts “done today” to it through ntfy and the gate checks that. Nothing else is sent. Keep the link to yourself.</p>' : ''}
   <p class="small"><strong>Android:</strong> there’s no built-in equivalent. A free automation app such as MacroDroid does it: trigger <b>Application Launched</b> (pick the apps), action <b>Open Website</b> with the link above. Digital Wellbeing’s app timers are a blunter alternative.</p></details>
   <p class="center"><button class="jl-link" onclick="nav('remind')">Reminders & enforcement</button></p>`;
   app.innerHTML = h;
-  if (!met && rmMsg !== 'skipped') { let n = 20; rmGateT = setInterval(() => { const b = document.getElementById('rm-skip'); if (!b || tab !== 'gate') { clearInterval(rmGateT); return; } n--; if (n <= 0) { clearInterval(rmGateT); b.disabled = false; b.textContent = 'Let me through (counts as a skip)'; } else b.textContent = `Let me through (${n})`; }, 1000); }
+  if (!met && rmMsg !== 'skipped' && rs !== 'loading') { let n = 20; rmGateT = setInterval(() => { const b = document.getElementById('rm-skip'); if (!b || tab !== 'gate') { clearInterval(rmGateT); return; } n--; if (n <= 0) { clearInterval(rmGateT); b.disabled = false; b.textContent = 'Let me through (counts as a skip)'; } else b.textContent = `Let me through (${n})`; }, 1000); }
 }
 function rmSkip() { const s = rmStore(), d = localDay(); s.skips = s.skips || {}; s.skips[d] = (s.skips[d] || 0) + 1; for (const k of Object.keys(s.skips)) if (k < (typeof drAdd === 'function' ? drAdd(d, -30) : '')) delete s.skips[k]; rmSave(s); rmMsg = 'skipped'; render(); }
 
@@ -259,13 +294,14 @@ function rmRoute() {
   const h = decodeURIComponent(location.hash || '').replace(/^#/, ''); if (!h) return;
   const clear = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } };
   if (h === 'line') { clear(); rmLine(); }
-  else if (h === 'gate' || h === 'remind') { clear(); rmMsg = ''; nav(h); }
+  else if (h === 'gate' || h === 'remind') { clear(); rmMsg = ''; rmGateCode = ''; nav(h); }
+  else if (/^gate=fcs-[a-z2-9]{20}$/.test(h)) { clear(); rmMsg = ''; rmGateCode = h.slice(5); rmGateRemote = null; if (rmStore().stopic !== rmGateCode && typeof drCloseAll === 'function') drCloseAll(); nav('gate'); }
   else if (h.startsWith('ev=') && typeof evOpen === 'function') { clear(); evOpen(h.slice(3)); }
 }
 (function rmBoot() {
   if (typeof save === 'function' && !save.__rm) { const orig = save; const w = function () { const r = orig.apply(this, arguments); try { if (rmOn()) rmSoon(); } catch (e) { } return r; }; w.__rm = true; save = w; } // any progress change → re-plan
   window.addEventListener('hashchange', rmRoute);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && rmOn()) rmSync(true); else if (document.visibilityState === 'visible' && rmOn()) rmSoon(1500); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && rmOn()) { if (rmBusy) rmStatus(true); rmSync(true); } else if (document.visibilityState === 'visible' && rmOn()) rmSoon(1500); });
   setInterval(() => { if (rmOn() && document.visibilityState === 'visible') rmSync(); }, 10 * 60e3);
   setTimeout(() => { rmRoute(); if (rmOn()) rmSync(); }, 600);
 })();

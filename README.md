@@ -75,7 +75,7 @@ Sources live in `tools/event-sources.json`. To run the scan locally: `node tools
 ## Phone reminders and enforcement
 Reminders go through [ntfy](https://ntfy.sh), a free, open-source push app for iPhone and Android. FIELDCRAFT has no server of its own: the device you study on schedules its own notifications on the public ntfy.sh server.
 
-**Set-up (Home → Phone reminders):**
+**Set-up (the HQ tab → the Phone reminders card):**
 1. Install ntfy ([iPhone](https://apps.apple.com/us/app/ntfy/id1625396347), [Android](https://play.google.com/store/apps/details?id=io.heckel.ntfy) or [F-Droid](https://f-droid.org/en/packages/io.heckel.ntfy/)).
 2. Subscribe to the private topic the app generates for you.
 3. Send a test, then tap "I got it".
@@ -95,14 +95,14 @@ Reminders go through [ntfy](https://ntfy.sh), a free, open-source push app for i
 
 **Making skipping cost something:**
 - **Partner alerts:** someone you'd hate to disappoint subscribes to a second topic. A "missed yesterday" alert is scheduled for 00:15 every night, and only studying cancels it. If you studied but the cancel didn't get through, they get a correction the next time you open the app. They also hear if you go quiet for three days or switch alerts off, and they get your weekly grade.
-- **The gate:** an iPhone Shortcuts automation, or MacroDroid on Android, opens `…/#gate` whenever you open Instagram, TikTok or YouTube. If today's line isn't done, it offers 10 cards. Skipping takes a 20-second wait and is counted.
+- **The gate:** an iPhone Shortcuts automation, or MacroDroid on Android, opens your gate link whenever you open Instagram, TikTok or YouTube. If today's line isn't done, it sends you to do 10 cards. Skipping takes a 20-second wait and is counted. Shortcuts opens links in Safari, which can't see a Home Screen app's progress. So the gate link carries a private status topic: when you hit the line, the app posts "held" plus the date there, and the gate checks it.
 - **Tone and calendar:** choose Brutal, Firm or Gentle wording. The `.ics` calendar file is an offline backup: its alarms fire whether or not you've studied.
 
 **Limits and privacy:**
 - Reminders follow the device and browser where you study. Open FIELDCRAFT at least every 3 days to keep them scheduled.
-- On an iPhone Home Screen app, a tapped notification opens Safari, which has separate storage. So those notifications carry no link: open the app yourself.
+- On iPhone, keep using the Home Screen app: everything works from there. Tapping a notification would open Safari, which has separate storage, so those notifications carry no link. Open the app yourself.
 - Messages contain only the reminder text: no name, email or progress.
-- Topic names work like passwords. They're kept in their own local storage key, outside progress exports.
+- Topic names, and the gate link, work like passwords. They're kept in their own local storage key, outside progress exports. The status topic only ever says that a given day's line was held.
 - ntfy.sh allows about 250 messages a day per device. A normal day uses fewer than 20.
 
 ## Files
