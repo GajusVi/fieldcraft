@@ -1,0 +1,146 @@
+[
+ {
+  "id": "m11-01",
+  "m": 10,
+  "sk": "strat",
+  "d": 1100,
+  "type": "num",
+  "q": "12 analysts each spend 6 hours a week building covenant compliance packs. A new tool cuts that time by 70% for anyone who uses it, and you expect 75% of the analysts to adopt it. Over a 46-week working year, how many analyst-hours does it save? (nearest whole hour)",
+  "a": 1739,
+  "tol": 1,
+  "calc": "round(12*0.75*6*0.7*46)",
+  "why": "Saved hours = users × hours per week × reduction × weeks = (12 × 0.75) × 6 × 0.7 × 46 ≈ 1,739. Multiplying by adoption is what separates a credible estimate from the 'everyone uses it perfectly' number (2,318 h)."
+ },
+ {
+  "id": "m11-02",
+  "m": 10,
+  "sk": "strat",
+  "d": 1150,
+  "type": "mcq",
+  "q": "A PE operating partner asks you to 'build an AI dashboard for the portfolio'. What is the most valuable thing to pin down in your first meeting?",
+  "opts": [
+   "Which specific decision the dashboard should change, who makes it, and how it's made today",
+   "Which BI tool and LLM vendor the firm prefers, so the build can start this week",
+   "A complete inventory of every data source across all portfolio companies, so nothing is missed",
+   "Their reaction to a mock-up of the dashboard layout, to lock down the requirements"
+  ],
+  "a": 0,
+  "why": "Start from the user and the decision, not the requested artifact. Knowing the decision, its owner and today's baseline tells you which data matters, what the MVP is and how to measure success; tools, full data inventories and mock-ups come after."
+ },
+ {
+  "id": "m11-03",
+  "m": 10,
+  "sk": "strat",
+  "d": 1250,
+  "type": "num",
+  "q": "An AP team handles 4,000 invoice exceptions a month. When its suggestion is accepted, a new tool saves 30 minutes per exception. Usage logs show the tool is opened on 35% of exceptions, and on 20% of those the team overrides the suggestion and redoes the work manually (no time saved). How many hours a month does the tool actually save?",
+  "a": 560,
+  "tol": 0.5,
+  "calc": "4000*0.35*0.8*0.5",
+  "why": "Realised impact = volume × adoption × acceptance × saving = 4,000 × 0.35 × 0.8 × 0.5 h = 560 h, versus 2,000 h on paper. Adoption and override rates are where projected value leaks away, so measure both."
+ },
+ {
+  "id": "m11-04",
+  "m": 10,
+  "sk": "strat",
+  "d": 1300,
+  "type": "mcq",
+  "q": "An energy operator pilots a model that ranks wind turbines by failure risk so maintenance crews inspect the riskiest first. The primary success metric is unplanned downtime hours. Which is the best guardrail metric for the pilot?",
+  "opts": [
+   "The number of crew leads using the ranking app each week",
+   "The model's AUC on last year's held-out failure data",
+   "Total unplanned downtime hours across the pilot turbines",
+   "Failures on turbines the model ranked low-risk, plus crew safety incidents"
+  ],
+  "a": 3,
+  "why": "A guardrail is something that must not get worse while you push the primary metric. Re-prioritising crews risks missing failures the model under-rates and rushing safety. Weekly usage is an adoption metric, AUC is offline model quality, and downtime is the primary metric itself."
+ },
+ {
+  "id": "m11-05",
+  "m": 10,
+  "sk": "strat",
+  "d": 1300,
+  "type": "text",
+  "q": "During discovery, a plant manager tells you: 'We tried an analytics tool two years ago. It was wrong half the time and my team stopped using it. Why would this be any different?' Write what you'd say back (about 100 words).",
+  "rubric": [
+   "Acknowledges the concern and asks what specifically went wrong last time, rather than dismissing it or pitching",
+   "Proposes a small, low-risk proof on their own line and data, measured against today's baseline",
+   "Keeps the team in control: they can override outputs and their feedback changes the tool",
+   "Agrees concrete success criteria up front, and an honest exit if they aren't met"
+  ],
+  "model": "That's fair, and I'd rather learn from it than repeat it. What exactly went wrong: bad data, predictions that didn't match how the line runs, or extra work for your team? Here's what I'd suggest: we pick one line, take your current numbers as the baseline, and run for six weeks. Your supervisors see every recommendation and can override it, and we review the misses with them weekly and fix what they flag. Before we start, you tell me what result would make it worth your team's time. If we don't hit it, we stop.",
+  "why": "Skeptics are usually right about something. Ask about the specific past failure (Mom Test: past behaviour, not opinions), then lower the risk: a small scoped pilot, a baseline, user control and pre-agreed criteria with a real exit."
+ },
+ {
+  "id": "m11-06",
+  "m": 10,
+  "sk": "strat",
+  "d": 1350,
+  "type": "num",
+  "q": "A tool costs €120,000 to build, which you amortise evenly over 24 months, plus €10,000 a month to run. Each use saves 0.75 analyst-hours, valued at €80 an hour. There are 1,000 eligible tasks a month. What minimum adoption rate (percent of eligible tasks where the tool is used) makes it break even each month?",
+  "a": 25,
+  "tol": 0.1,
+  "calc": "100*(120000/24 + 10000)/(1000*0.75*80)",
+  "why": "Monthly cost = 120,000 / 24 + 10,000 = €15,000. Value at full adoption = 1,000 × 0.75 × €80 = €60,000, so break-even is 15,000 / 60,000 = 25%. Framing ROI as a break-even adoption rate turns a debate about assumptions into one number the pilot can test."
+ },
+ {
+  "id": "m11-07",
+  "m": 10,
+  "sk": "strat",
+  "d": 1400,
+  "type": "num",
+  "q": "During a 3-month pilot, average unplanned downtime at the pilot plants fell from 40 to 28 hours per plant per month. Over the same period, comparable plants without the tool fell from 38 to 34 hours. How many hours of downtime per plant per month can reasonably be attributed to the tool?",
+  "a": 8,
+  "tol": 0.01,
+  "calc": "(40-28)-(38-34)",
+  "why": "Difference-in-differences: pilot change (−12) minus comparison change (−4) = −8 hours. Claiming the full 12 would credit the tool with whatever improved every plant over the period (season, staffing, a new contract), which is why a pilot needs a baseline and a comparison group."
+ },
+ {
+  "id": "m11-08",
+  "m": 10,
+  "sk": "strat",
+  "d": 1450,
+  "type": "mcq",
+  "q": "A clinic group's COO wants to roll a nurse-scheduling tool out to all 40 clinics at once 'to maximise impact'. You have one quarter to show whether it reduces overtime hours. What pilot design should you propose?",
+  "opts": [
+   "Roll out to all 40 clinics as the COO asks, then compare this quarter's overtime with the same quarter last year to control for seasonality",
+   "Pilot in the 6 clinics with the worst overtime last quarter, where the savings are largest, and measure how much their overtime falls",
+   "Among clinics whose managers volunteer, randomly give the tool to half, baseline both groups first, and agree go/no-go thresholds up front",
+   "Run it in one flagship clinic with a strong manager for the full quarter and survey staff satisfaction at the end"
+  ],
+  "a": 2,
+  "why": "Random assignment among willing clinics gives a fair comparison while keeping champions on board; a baseline and pre-agreed thresholds make the result decisive. Year-over-year comparisons absorb everything else that changed, the worst clinics would likely improve anyway (regression to the mean), and one clinic's satisfaction survey measures sentiment, not impact."
+ },
+ {
+  "id": "m11-09",
+  "m": 10,
+  "sk": "strat",
+  "d": 1450,
+  "type": "text",
+  "q": "A PE firm wants to know which portfolio companies will miss covenant thresholds next quarter. In about 150 words, decompose it: users and decisions, data, MVP, metrics, and the main risk.",
+  "rubric": [
+   "Names the users and the decisions the output changes (e.g. deal team or CFO deciding whether to engage lenders early, seek a waiver, plan an equity cure or cut costs)",
+   "Identifies the data, including covenant definitions from each credit agreement, monthly management accounts and forecasts, and notes quality or timeliness issues",
+   "Scopes a small MVP (e.g. a covenant headroom tracker for a few companies, projecting each covenant one quarter out with flags) rather than a full predictive platform",
+   "Proposes measurable success (warning lead time, flags vs actual tight or missed covenants, hours saved) and a real risk (covenant definitions differ per agreement, stale data, false reassurance)"
+  ],
+  "model": "Users: deal partners and portfolio CFOs. Decision: which companies need early lender talks, a waiver request, an equity cure or cost action, and when. Today: CFOs compute compliance after quarter-end, too late to act. Data: covenant definitions and EBITDA add-backs from each credit agreement, monthly management accounts, cash and debt balances, the budget and reforecast; definitions vary by deal and management data arrives 2–4 weeks late. MVP: for 5 companies, recompute each covenant monthly from management accounts, project next quarter from the reforecast plus a downside case, and flag headroom under 15%. Metrics: weeks of advance warning versus today, flags against covenants that actually came within 10% or breached, and analyst hours saved. Risks: misread definitions giving false comfort, so have the CFO sign off each definition; optimistic forecasts. Rollout: monthly review with the deal team, then extend to the full portfolio.",
+  "why": "Lead with users and the decision, not the model. Here the hardest part is usually definitions (every credit agreement calculates EBITDA differently) and data timeliness, so a transparent headroom tracker beats a black-box breach predictor as an MVP."
+ },
+ {
+  "id": "m11-10",
+  "m": 10,
+  "sk": "strat",
+  "d": 1500,
+  "type": "mcq",
+  "q": "Six weeks into a pilot of a credit early-warning tool, 90% of the credit team use it weekly, but the impact metric agreed up front (how many weeks earlier problem loans are flagged than at baseline) hasn't moved. The sponsor wants to announce success to the board next week. What do you do?",
+  "opts": [
+   "Support the announcement: 90% weekly usage after six weeks shows the team values the tool, and impact metrics usually lag adoption",
+   "Present adoption as a promising leading indicator, not success; dig into how alerts are used (acted on, ignored, overridden) and keep the agreed go/no-go date",
+   "Recommend stopping the pilot now: six weeks without any movement on the impact metric shows the tool doesn't work for this team",
+   "Agree to make weekly active usage the headline success metric for the board, since it's moving and it's easier for directors to understand"
+  ],
+  "a": 1,
+  "why": "Adoption measures usage; impact measures the outcome against the baseline. High usage with flat impact usually means outputs aren't changing decisions, which is diagnosable. Overselling burns credibility, quitting early ignores lag, and swapping metrics after the fact undermines the pre-agreed go/no-go."
+ }
+]

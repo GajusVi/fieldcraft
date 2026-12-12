@@ -1,12 +1,15 @@
-# FIELDCRAFT: a 26-week path to junior FDE / Deployment Strategist
+# FIELDCRAFT: a 12-month path to junior Deployment Strategist / FDE
 
-_Generated from `curriculum.js`, the same data the app uses. Edit that file, not this one._
+_Generated from `curriculum.js` and `items/`, the same data the app uses. Edit those, not this file._
 
-**Assumes about 25 focused hours a week (about 650 hours total).** With fewer hours, keep the same order over a longer timeline. Weeks are mastery-gated: a week passes only when you score at least 80% on its closed-book checkpoint, and when its project has shipped, if one is due.
+**About 6 focused hours a week (~310 hours in total).** There are 26 modules of two weeks each. A module is six sessions of about two hours, three a week, plus about 10 minutes of phone recall on most days. Modules 1–12 make you job-ready for analyst-engineer and junior deployment roles by month 6. Modules 13–26 add CS depth, ML, applied AI, system design and the interview loop. Every area is covered at about half depth; each module lists optional deeper resources.
 
-## Honest framing
+## How progress is measured
 
-Six months won't give you four years of CS breadth. This path aims at the job-relevant core (Python, SQL, algorithms to the junior interview bar, APIs, shipping software, ML/LLM engineering, deployment strategy) and makes you prove each part with shipped projects. Your advantages over CS graduates are domain knowledge, structured thinking and communication. External review (engineers, FDEs, mock interviewers) is what confirms readiness.
+- **Auto-graded checkpoint exams.** Each module ends with an exam drawn from a bank of rated items (210 items in total). Python runs against hidden tests in the browser, SQL is compared with a reference query, and other answers are checked exactly. You need 80% to pass (75% on mixed review modules). A failed attempt locks retakes for 8 hours.
+- **Glicko-2 skill ratings.** Every graded answer updates a rating with an uncertainty band for one of eight skills (Python, SQL, data analysis, algorithms, engineering, ML, applied AI, deployment strategy). These blend into Deployment Strategist and FDE readiness scores, measured against a junior bar of 1500.
+- **Arena.** Adaptive rated practice that picks items just above your level, weighted toward weak skills. An item only counts toward your rating once every 30 days.
+- **Verified projects.** A project ships only when its public GitHub repo passes an automated check: commits, README, test count, CI and Docker where relevant, and no committed secrets.
 
 ## Method
 
@@ -21,42 +24,36 @@ Six months won't give you four years of CS breadth. This path aims at the job-re
 - **Building.** Eight projects with rubrics turn knowledge into evidence. Every project needs a public repo, tests, a README and an interview story.
 - **AI as a tutor, not a crutch.** Weeks 1–12: no AI code generation for katas or problem sets. Ask for hints and explanations only, after 15 minutes stuck. From week 13 use AI tools as you would on the job, but you must be able to explain and rewrite every line yourself.
 - **Sleep and recovery.** Memory consolidates during sleep. Seven or more hours beats a late-night cram, and a rest day each week keeps 26 weeks sustainable.
+- **Real ratings, not self-ratings.** Checkpoints are auto-graded exams: code runs against hidden tests, SQL is compared with a reference query, answers are checked exactly. Each skill carries a Glicko-2 rating (the system used in competitive chess) with an uncertainty band, so the app knows how good you are and picks practice just above your level.
 
-## Daily session (share of your study time)
+## The six sessions of a module
 
-- **Recall cards** (~8%): Spaced, interleaved review. Do this first, before anything else.
-- **Kata** (~14%): Timed deliberate practice: a new problem or a cold re-solve.
-- **Learn** (~36%): Lectures and readings with PRIMM: pause, predict, then run.
-- **Build** (~36%): Problem sets and projects. Most of the learning happens here.
-- **Log and plan** (~6%): What clicked, what confused you, tomorrow's first task.
+- **Session 1 · Cold start:** Rated cold probe on this module (a pretest: getting things wrong first makes the lesson stick), then the first learning block.
+- **Session 2 · Learn:** Finish the core material with PRIMM: predict, run, investigate, modify, make.
+- **Session 3 · Build:** Practice set and kata. Most learning happens here.
+- **Session 4 · Build:** Field ops, project work or more practice.
+- **Session 5 · Explain:** Feynman write-up (and decomposition rep), then rated Arena practice on weak spots.
+- **Session 6 · Checkpoint:** Auto-graded exam. 80% to pass and unlock the next module.
 
-## Weekly loop
+## Phase 1: Foundations (Modules 1–6)
 
-1. **Pretest:** attempt the checkpoint cold and predict your score.
-2. **Learn:** university material, using predict, run, investigate, modify, make.
-3. **Practice:** problem sets and building.
-4. **Kata:** timed deliberate practice, plus cold re-solves of older problems.
-5. **Field ops:** the in-app scenario missions.
-6. **Decomposition rep** (some weeks): 20 minutes out loud, recorded.
-7. **Explain it:** a plain-language write-up (Feynman technique).
-8. **Checkpoint:** closed-book, 80% or higher to pass.
-9. **Recall:** the week's cards join your spaced-repetition deck.
+_Python, Git and SQL from zero_
 
-
-## Phase 1: Foundations (Weeks 1–6)
-
-_Python, Git, SQL from zero_
-
-### Week 1: Python from zero: values, functions, control flow
+### Module 1: Python from zero: values, functions, control flow
 
 **Goal:** Write and run small Python programs from a terminal, and set up the tools you'll use for 26 weeks.  
 **Why it matters:** Every FDE task starts in a terminal and an editor. Being fluent with the basics frees your attention for the client's problem.
 
-**Learn**
+**Core learning**
 
 - [Harvard CS50P · Lectures 0–2 (Functions, Conditionals, Loops)](https://cs50.harvard.edu/python/): Pause before every demo and predict the output out loud, then run it (PRIMM: predict, run, investigate, modify, make).
 - [MIT Missing Semester 2026 · Course overview and the shell](https://missing.csail.mit.edu/2026/): Follow along in your own terminal. Don't just watch.
+
+**Go deeper (optional)**
+
 - [Python tutorial · Chapters 3–4](https://docs.python.org/3/tutorial/): Reference reading. Type every example rather than copying it.
+- [MIT 6.100L (OCW) · Introduction to CS and Programming using Python](https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/): The full MIT intro course, for more depth and harder problem sets.
+- [Automate the Boring Stuff with Python](https://automatetheboringstuff.com/): Practical scripts for office work. Good for extra reps.
 
 **Practice**
 
@@ -68,26 +65,30 @@ _Python, Git, SQL from zero_
 
 **Explain it:** Explain to a finance colleague what a function is, using an Excel formula as the analogy. Then describe one way the analogy breaks.
 
-**Checkpoint (closed-book, 80% or higher)**
+**Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
 
-- [ ] Write a function that returns the future value of principal, rate and years, and call it with three inputs.
-- [ ] Write a loop that prints a 12-month amortization schedule.
-- [ ] Explain the difference between = and ==, and between print and return.
-- [ ] Create a folder, write a .py file and run it from the terminal without a GUI.
+- Write a function that returns the future value of principal, rate and years, and call it with three inputs.
+- Write a loop that prints a 12-month amortization schedule.
+- Explain the difference between = and ==, and between print and return.
+- Create a folder, write a .py file and run it from the terminal without a GUI.
 
 _8 recall cards in the app._
 
-### Week 2: Data structures, exceptions and Git
+### Module 2: Data structures, exceptions and Git
 
 **Goal:** Pick the right container for the job, handle errors deliberately and version every piece of work with Git.  
 **Why it matters:** Client data is messy and code changes constantly. Dictionaries, error handling and Git are your daily tools.
 
-**Learn**
+**Core learning**
 
 - [Harvard CS50P · Lectures 3–4 (Exceptions, Libraries)](https://cs50.harvard.edu/python/): Before each lecture, write down what you think happens when the code fails. Then compare.
 - [Python tutorial · Chapter 5 (Data Structures)](https://docs.python.org/3/tutorial/): For each structure, write one finance example in your log.
+
+**Go deeper (optional)**
+
 - [MIT Missing Semester · Version Control (Git)](https://missing.csail.mit.edu/2020/version-control/): This lecture explains Git's data model, which makes the commands make sense.
 - [Pro Git · Chapters 1–3](https://git-scm.com/book/en/v2): Free book. Chapter 3 on branching is the essential one.
+- [Learn Git Branching](https://learngitbranching.js.org/): Visual, interactive branching and rebasing drills.
 
 **Practice**
 
@@ -99,25 +100,29 @@ _8 recall cards in the app._
 
 **Explain it:** Explain why looking up a key in a dict is fast but searching a list is slow. Do it without the words 'hash table' first, then with them.
 
-**Checkpoint (closed-book, 80% or higher)**
+**Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
 
-- [ ] Count word frequencies in a paragraph with a dict and print the top 3.
-- [ ] Catch a ValueError when converting user input to a number, and ask again.
-- [ ] From memory: initialise a repo, commit, create a branch, merge it and push to GitHub.
-- [ ] For four scenarios, choose list, dict, set or tuple and justify each choice.
+- Count word frequencies in a paragraph with a dict and print the top 3.
+- Catch a ValueError when converting user input to a number, and ask again.
+- From memory: initialise a repo, commit, create a branch, merge it and push to GitHub.
+- For four scenarios, choose list, dict, set or tuple and justify each choice.
 
 _9 recall cards in the app._
 
-### Week 3: Abstraction, testing and files
+### Module 3: Functions, testing and files
 
 **Goal:** Write functions that are easy to test, test them with pytest, and read and write real files.  
 **Why it matters:** FDEs ship code that other people depend on. Tests prove it works and let you change it without fear.
 
-**Learn**
+**Core learning**
 
 - [Harvard CS50P · Lectures 5–6 (Unit Tests, File I/O)](https://cs50.harvard.edu/python/): Write the test before watching the solution.
 - [Berkeley CS61A text · Composing Programs, Chapter 1.6 (Higher-Order Functions)](https://www.composingprograms.com/): Berkeley's intro CS text. Do the examples by hand on paper first.
+
+**Go deeper (optional)**
+
 - [pytest · Getting started](https://docs.pytest.org/en/stable/getting-started.html): Learn assert, fixtures and pytest.raises.
+- [pytest · How to use fixtures](https://docs.pytest.org/en/stable/how-to/fixtures.html): Fixtures and parametrisation, for cleaner test suites.
 
 **Practice**
 
@@ -131,55 +136,62 @@ _9 recall cards in the app._
 
 **Project 1 opens:** Clean Ledger
 
-**Checkpoint (closed-book, 80% or higher)**
+**Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
 
-- [ ] Write a function and 4 pytest tests, including an edge case and an expected exception.
-- [ ] Read a CSV with csv.DictReader, filter the rows and write the result to a new CSV.
-- [ ] Pass a function as an argument (e.g. sorted with key=lambda ...) and explain what happens.
-- [ ] Explain scope: what happens when a function assigns to a variable with the same name as a global?
+- Write a function and 4 pytest tests, including an edge case and an expected exception.
+- Read a CSV with csv.DictReader, filter the rows and write the result to a new CSV.
+- Pass a function as an argument (e.g. sorted with key=lambda ...) and explain what happens.
+- Explain scope: what happens when a function assigns to a variable with the same name as a global?
 
 _8 recall cards in the app._
 
-### Week 4: Objects, regex, CLIs and Project 1
+### Module 4: Objects, regex, CLIs and Project 1
 
 **Goal:** Model records with classes, validate text with regular expressions, and ship your first real tool.  
 **Why it matters:** Your first portfolio piece: a tool that turns messy exports into reliable numbers, which is the core of FDE work.
 
-**Learn**
+**Core learning**
 
 - [Harvard CS50P · Lectures 7–9 (Regular Expressions, OOP, Et Cetera)](https://cs50.harvard.edu/python/): For OOP, predict what each method call prints before running it.
 - [MIT 6.100L (OCW, Fall 2022) · The object-oriented programming lectures](https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/): MIT's intro course. Do the finger exercises for those lectures.
 
+**Go deeper (optional)**
+
+- [Python · Regular Expression HOWTO](https://docs.python.org/3/howto/regex.html): The official regex guide.
+
 **Practice**
 
 - CS50P Problem Sets 7–8.
-- Build and ship Project 1, Clean Ledger, in the Build tab.
 - Optional: send one solution to an Exercism Python mentor for free human code review (exercism.org/tracks/python).
 
 **Kata:** NeetCode Two Pointers: 3 problems (Valid Palindrome, Two Sum II, 3Sum) plus 1 cold re-solve.
 
 **Explain it:** When should you use a class instead of a dict plus functions? Argue both sides.
 
-**Project 1 due:** Clean Ledger (the week can't pass until it ships)
+**Project 1 due:** Clean Ledger (the module can't pass until it ships)
 
-**Checkpoint (closed-book, 80% or higher)**
+**Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
 
-- [ ] Define a class with __init__, a method, a property and __str__, then create two instances.
-- [ ] Write a regex that validates an ISO date (YYYY-MM-DD) and explain each part.
-- [ ] Read a command-line argument with argparse and exit with a non-zero code on bad input.
+- Define a class with __init__, a method, a property and __str__, then create two instances.
+- Write a regex that validates an ISO date (YYYY-MM-DD) and explain each part.
+- Read a command-line argument with argparse and exit with a non-zero code on bad input.
 
 _8 recall cards in the app._
 
-### Week 5: SQL foundations
+### Module 5: SQL foundations
 
 **Goal:** Query, join and aggregate relational data, and design a small normalised schema.  
 **Why it matters:** SQL is the most-used skill for FDEs and deployment strategists alike, and Palantir's DS technical rounds reportedly test SQL-like reasoning.
 
-**Learn**
+**Core learning**
 
 - [Harvard CS50 SQL · Weeks 0–2 (Querying, Relating, Designing)](https://cs50.harvard.edu/sql/): Harvard's databases course. After each lecture, re-type the queries from memory the next morning.
 - [SQLBolt · Interactive lessons 1–12](https://sqlbolt.com/): Quick reps in the browser. Do them without hints.
+
+**Go deeper (optional)**
+
 - [SQLite · Language reference](https://www.sqlite.org/lang.html): Reference only.
+- [SQLZoo](https://sqlzoo.net/): Extra graded SQL exercises.
 
 **Practice**
 
@@ -193,61 +205,68 @@ _8 recall cards in the app._
 
 **Project 2 opens:** Portfolio KPI Warehouse
 
-**Checkpoint (closed-book, 80% or higher)**
+**Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
 
-- [ ] Write a query using WHERE, GROUP BY, HAVING and ORDER BY on a given table.
-- [ ] Explain primary vs foreign keys and design a 3-table schema for funds, companies and KPIs.
-- [ ] Predict COUNT(*) vs COUNT(col) when col contains NULLs.
+- Write a query using WHERE, GROUP BY, HAVING and ORDER BY on a given table.
+- Explain primary vs foreign keys and design a 3-table schema for funds, companies and KPIs.
+- Predict COUNT(*) vs COUNT(col) when col contains NULLs.
 
 _8 recall cards in the app._
 
-### Week 6: Advanced SQL and Project 2
+### Module 6: Advanced SQL and Project 2
 
 **Goal:** Use joins, CTEs, window functions and indexes correctly, and prove your totals reconcile.  
 **Why it matters:** Investment-committee questions such as 'top performers by sector, LTM growth, covenant breaches' are window-function problems. Your finance background is an edge here.
 
-**Learn**
+**Core learning**
 
 - [Harvard CS50 SQL · Weeks 3–5 (Writing, Viewing, Optimizing)](https://cs50.harvard.edu/sql/): Pay attention to indexes and EXPLAIN QUERY PLAN in week 5.
 - [SQLite · Window functions](https://www.sqlite.org/windowfunctions.html): Work the examples, changing PARTITION BY each time.
+
+**Go deeper (optional)**
+
 - [CMU 15-445 (Fall 2025) · Lecture on Modern SQL](https://15445.courses.cs.cmu.edu/fall2025/): CMU's database course. Watch the Modern SQL lecture and skim its slides.
+- [Use The Index, Luke](https://use-the-index-luke.com/): How indexes really work, by database.
 
 **Practice**
 
 - CS50 SQL Problem Sets 3–5.
-- Build and ship Project 2, Portfolio KPI Warehouse.
 - Write one query that double counts through a join on purpose, then fix it two ways.
 
 **Kata:** LeetCode SQL 50: the next 12 problems (Aggregation, Sorting & Grouping, Subqueries).
 
 **Explain it:** Explain how a LEFT JOIN can silently inflate a SUM, and two ways to prevent it.
 
-**Project 2 due:** Portfolio KPI Warehouse (the week can't pass until it ships)
+**Project 2 due:** Portfolio KPI Warehouse (the module can't pass until it ships)
 
-**Checkpoint (closed-book, 80% or higher)**
+**Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
 
-- [ ] With a CTE and a window function, return the top 3 companies by revenue growth per quarter, handling ties.
-- [ ] Find customers with no orders two ways: LEFT JOIN ... IS NULL, and NOT EXISTS.
-- [ ] Explain what an index is, when it helps and what it costs.
-- [ ] Explain what a transaction is and what ACID stands for.
+- With a CTE and a window function, return the top 3 companies by revenue growth per quarter, handling ties.
+- Find customers with no orders two ways: LEFT JOIN ... IS NULL, and NOT EXISTS.
+- Explain what an index is, when it helps and what it costs.
+- Explain what a transaction is and what ACID stands for.
 
 _9 recall cards in the app._
 
 
-## Phase 2: Data and CS core (Weeks 7–12)
+## Phase 2: Job-ready core (Modules 7–12)
 
-_pandas, statistics, algorithms, APIs_
+_pandas, statistics, APIs, the LLM API and strategy. Apply by month 6_
 
-### Week 7: pandas and data wrangling
+### Module 7: pandas and data wrangling
 
 **Goal:** Clean, reshape, merge and aggregate tabular data in pandas, and reconcile it to the cent.  
 **Why it matters:** Most of the time at a new customer goes into getting the data right. This week turns your Excel skill into code.
 
-**Learn**
+**Core learning**
 
 - [Berkeley Data 100 · Course notes: Pandas I–III, Data Cleaning and EDA](https://ds100.org/course-notes/): Berkeley's data science course. Before each code cell, write down what you expect the output to be.
 - [pandas · Comparison with spreadsheets](https://pandas.pydata.org/docs/getting_started/comparison/comparison_with_spreadsheets.html): Map every Excel move you know (VLOOKUP, pivot, SUMIFS) to its pandas equivalent.
+
+**Go deeper (optional)**
+
 - [pandas · Getting started tutorials](https://pandas.pydata.org/docs/getting_started/): Reference.
+- [Python for Data Analysis, 3rd ed. (Wes McKinney, open access)](https://wesmckinney.com/book/): By the creator of pandas.
 
 **Practice**
 
@@ -259,24 +278,30 @@ _pandas, statistics, algorithms, APIs_
 
 **Explain it:** What is tidy data, and why do merges break when the grain is wrong?
 
-**Checkpoint (closed-book, 80% or higher)**
+**Project 3 opens:** Decision Memo
 
-- [ ] Load a CSV, fix dtypes and handle missing values and duplicates, justifying each choice.
-- [ ] Use groupby + agg + merge to build a monthly KPI table, verifying row counts before and after the merge.
-- [ ] Explain loc vs iloc and boolean masks.
+**Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
+
+- Load a CSV, fix dtypes and handle missing values and duplicates, justifying each choice.
+- Use groupby + agg + merge to build a monthly KPI table, verifying row counts before and after the merge.
+- Explain loc vs iloc and boolean masks.
 
 _8 recall cards in the app._
 
-### Week 8: Probability, statistics and visualisation
+### Module 8: Statistics, visualisation and Project 3
 
 **Goal:** Reason about uncertainty, base rates and causality, and make charts that drive a decision.  
 **Why it matters:** Clients ask 'is this real?'. Base rates, confidence intervals and confounders keep you from shipping false insights.
 
-**Learn**
+**Core learning**
 
 - [Brown University · Seeing Theory, Chapters 1–4](https://seeing-theory.brown.edu/): An interactive visual introduction to probability. Play with every widget.
 - [Harvard Stat 110 · Lectures 1–6 (counting, conditional probability, Bayes)](https://stat110.hsites.harvard.edu/): Harvard's probability course. Do the strategic practice problems for these topics.
+
+**Go deeper (optional)**
+
 - [Berkeley Data 100 · Course notes: Visualisation and Sampling](https://ds100.org/course-notes/): Focus on choosing the right chart and on sampling bias.
+- [Think Stats (Allen Downey)](https://allendowney.github.io/ThinkStats/): Statistics through Python code.
 
 **Practice**
 
@@ -288,57 +313,203 @@ _8 recall cards in the app._
 
 **Explain it:** Explain base-rate neglect using fraud detection: a 99%-accurate test with a 0.1% fraud rate.
 
-**Project 3 opens:** Decision Memo
+**Project 3 due:** Decision Memo (the module can't pass until it ships)
 
-**Checkpoint (closed-book, 80% or higher)**
+**Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
 
-- [ ] Apply Bayes' rule to a 99%-accurate test with 0.1% prevalence and compute the posterior.
-- [ ] Bootstrap a 95% confidence interval for a mean in Python.
-- [ ] Pick the right chart for a trend, a distribution, a comparison and a relationship.
-- [ ] Explain correlation vs causation using a business example with a confounder.
+- Apply Bayes' rule to a 99%-accurate test with 0.1% prevalence and compute the posterior.
+- Bootstrap a 95% confidence interval for a mean in Python.
+- Pick the right chart for a trend, a distribution, a comparison and a relationship.
+- Explain correlation vs causation using a business example with a confounder.
 
 _8 recall cards in the app._
 
-### Week 9: Algorithms I: complexity, hashing, sorting, searching and Project 3
+### Module 9: HTTP, APIs and integration; Project 4 opens
+
+**Goal:** Consume and build HTTP APIs robustly: timeouts, retries, validation, secrets.  
+**Why it matters:** FDEs connect customer systems to each other. Integration is the job, and it's where most projects break.
+
+**Core learning**
+
+- [MDN · An overview of HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview): Then trace one request in your browser's network tab.
+- [Requests · Quickstart](https://requests.readthedocs.io/en/latest/user/quickstart/): Timeouts, status codes, JSON.
+- [FastAPI · Tutorial (First Steps → Request Body → Handling Errors → SQL Databases)](https://fastapi.tiangolo.com/tutorial/): Type it, don't paste it.
+
+**Go deeper (optional)**
+
+- [FRED API (St. Louis Fed) · Documentation](https://fred.stlouisfed.org/docs/api/fred/): Free macro data for your project.
+- [SEC EDGAR APIs · Documentation](https://www.sec.gov/search-filings/edgar-application-programming-interfaces): Free company filings and XBRL financials, no key needed. Set a descriptive User-Agent and respect the fair-access rate limits.
+- [FastAPI · Advanced user guide](https://fastapi.tiangolo.com/advanced/): Dependencies, background tasks and testing.
+
+**Practice**
+
+- Call two public APIs, handling pagination, rate limits (429), retries with backoff and error responses.
+
+**Kata:** NeetCode Trees: 2 problems. Heap: 2 problems. Plus 5 LeetCode SQL 50 problems.
+
+**Explain it:** What happens, step by step, when your Python script calls an HTTPS API? Cover DNS, the TCP/TLS connection, the request, the status code and the JSON body.
+
+**Project 4 opens:** Integration Service
+
+**Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
+
+- Build a FastAPI endpoint with a typed request body, validation, and 404 and 422 error paths.
+- Write an API client with a timeout and retry with backoff that treats 429 and 5xx differently from 4xx.
+- Explain GET, POST, PUT and DELETE, the status-code classes, and idempotency.
+
+_8 recall cards in the app._
+
+### Module 10: The LLM API for analysts
+
+**Goal:** Use an LLM API from Python like an analyst-engineer: structured output, validation, retries, cost estimates and a small eval.  
+**Why it matters:** Almost every deployment role now touches LLM features. Being able to wire one in safely by month 6 is a differentiator for a junior hire.
+
+**Core learning**
+
+- [Anthropic · Courses (API fundamentals, prompt engineering)](https://github.com/anthropics/courses): Free notebooks. Swap in a current model name where older ones are used.
+- [Claude Developer Platform docs · Messages API and structured outputs](https://platform.claude.com/docs): Read the Messages API, structured outputs and prompt engineering pages. Build as you read.
+
+**Go deeper (optional)**
+
+- [Hugging Face · LLM Course, Chapters 1–2](https://huggingface.co/learn/llm-course/chapter1/1): Transformers, tokenizers, pipelines.
+- [Anthropic · Claude cookbooks](https://github.com/anthropics/anthropic-cookbook): Recipes for extraction, classification and tool use.
+
+**Practice**
+
+- Call an LLM API, force JSON output against a schema, validate it with Pydantic, and retry once when it fails.
+- Extract 5 fields from 20 synthetic deal memos into a CSV, then hand-check 10 and report the accuracy.
+- Work out the token cost of processing 10,000 documents of 3,000 tokens each at a given price per million tokens.
+
+**Kata:** 5 LeetCode SQL 50 problems plus 2 cold Python re-solves.
+
+**Explain it:** Explain tokens, the context window, temperature and why LLMs hallucinate, to a portfolio-company CEO.
+
+**Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
+
+- Call an LLM API, force JSON output, validate it and retry on schema failure.
+- Estimate the cost of a batch job from token counts and prices.
+- Measure extraction accuracy on a small hand-labelled set and name two failure modes.
+
+_8 recall cards in the app._
+
+### Module 11: Deployment strategy and decomposition
+
+**Goal:** Run discovery, structure ambiguous problems, design pilots and drive adoption. Start your capstone with a real user.  
+**Why it matters:** This is the deployment strategist's core job, and your finance and PE background is a genuine advantage here.
+
+**Core learning**
+
+- [The Mom Test (Rob Fitzpatrick) · How to run discovery conversations](https://www.momtestbook.com/): Short book. Its rules make customer interviews useful.
+- [Exponent · Palantir Deployment Strategist interview guide](https://www.tryexponent.com/guides/palantir-deployment-strategist-interview): Rehearse the decomposition format.
+
+**Go deeper (optional)**
+
+- [Palantir · Students and early talent](https://www.palantir.com/careers/students-and-early-talent/): Check the current roles, dates and requirements.
+- [Shape Up (Basecamp)](https://basecamp.com/shapeup): Scoping and appetite: how to cut a project down to something shippable.
+
+**Practice**
+
+- Three recorded decomposition reps of 20 minutes each, plus two written one-page deployment plans.
+- Interview a real operator (e.g. a portfolio-company manager) about a workflow pain, following Mom Test rules. This starts your capstone.
+- Learn an unfamiliar query language in 15 minutes (e.g. DuckDB's SQL extensions or PRQL), then solve 3 problems in it. DS technical rounds reportedly test exactly this.
+
+**Kata:** Timed SQL: 5 medium problems in 60 minutes.
+
+**Decomposition rep:** A PE firm wants to know which portfolio companies will miss covenant thresholds next quarter. Decompose it: users, decisions, data, MVP, metrics, risks, rollout.
+
+**Explain it:** How would you measure whether a deployed tool actually changed decisions? Adoption is not the same as impact.
+
+**Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
+
+- Run a full decomposition in 20 minutes: users, decisions, data, MVP, metrics, risks, rollout.
+- Write a pilot plan with a baseline, success metric, guardrail metric, duration and go/no-go criteria.
+- Handle three skeptical stakeholder objections without notes.
+
+_8 recall cards in the app._
+
+### Module 12: Job-ready sprint: portfolio, CV and first applications
+
+**Goal:** Turn the first six months into job applications: a sharp CV, a portfolio that proves it, and a first round of applications and mock interviews.  
+**Why it matters:** You are hireable for analyst-engineer and junior deployment roles now. Applying early creates feedback loops that months 7–12 can fix.
+
+**Core learning**
+
+- [Tech Interview Handbook · Resume and behavioural sections](https://www.techinterviewhandbook.org/): Rewrite every CV bullet as action → result → number. Prepare 6 STAR stories.
+- [Exponent · Palantir Deployment Strategist interview guide](https://www.tryexponent.com/guides/palantir-deployment-strategist-interview): Note the decomposition and behavioural formats. Rehearse out loud.
+
+**Practice**
+
+- Polish Projects 1–4: READMEs with a 2-minute summary, a demo GIF or screenshot, and a clear "how to run".
+- Write a one-page CV and a LinkedIn headline aimed at Deployment Strategist and analyst-engineer roles. Get two people to critique it.
+- Apply to 10 roles, ask 3 people for referrals, and do 2 mock interviews (1 decomposition, 1 SQL/Python).
+
+**Kata:** Timed mixed set: 2 SQL mediums and 1 Python medium in 60 minutes.
+
+**Decomposition rep:** A logistics company says its dispatchers ignore the routing tool. Decompose it in 20 minutes: users, decisions, data, MVP, metrics, risks, rollout.
+
+**Explain it:** Tell your career-change story in 90 seconds: why PE gives you an edge in deployment work, and what you can already build.
+
+**Project 4 due:** Integration Service (the module can't pass until it ships)
+
+**Checkpoint exam** (mixed review, 75%). Can-do objectives:
+
+- Pass a mixed closed-book exam across Python, SQL, pandas and APIs.
+- Have a CV, LinkedIn and 4 shipped projects that a stranger can understand in 2 minutes.
+- Deliver a 20-minute decomposition and a 90-second story without notes.
+
+_6 recall cards in the app._
+
+
+## Phase 3: CS and engineering (Modules 13–18)
+
+_Algorithms, craft, shipping, data engineering_
+
+### Module 13: Algorithms I: complexity, hashing, sorting and searching
 
 **Goal:** Analyse time and space complexity, and implement binary search and merge sort without bugs.  
 **Why it matters:** This is where CS majors have the head start. FDE coding rounds test exactly these fundamentals under time pressure.
 
-**Learn**
+**Core learning**
 
 - [MIT 6.006 Introduction to Algorithms (Spring 2020) · Lectures 1–4](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/): MIT's core algorithms course: algorithms and computation, data structures, sorting, hashing. Read the lecture notes, then try the recitation problems.
 - [Tech Interview Handbook · Algorithm study cheatsheets](https://www.techinterviewhandbook.org/): A per-topic checklist of what interviewers expect.
+
+**Go deeper (optional)**
+
 - [NeetCode · Roadmap](https://neetcode.io/roadmap): Your problem list for the next 18 weeks. Watch an explanation only after a real attempt.
+- [Jeff Erickson · Algorithms (free textbook, UIUC)](http://jeffe.cs.illinois.edu/teaching/algorithms/): Rigorous and readable.
 
 **Practice**
 
 - Write the Big-O of every function you wrote this month in a comment.
 - Implement binary search and merge sort from scratch, with tests for empty, single-element and duplicate inputs.
-- Build and ship Project 3, Decision Memo.
+- Solve 6 hash-map problems and explain the trade-off in each.
 
 **Kata:** NeetCode Binary Search: 3 problems plus 2 cold re-solves. Start timing yourself: 30 minutes per medium.
 
 **Explain it:** Explain why a hash map turns an O(n²) 'two sum' into O(n), and what you give up in return.
 
-**Project 3 due:** Decision Memo (the week can't pass until it ships)
+**Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
 
-**Checkpoint (closed-book, 80% or higher)**
-
-- [ ] Implement binary search correctly on the first run, tested on empty, one-element and not-found cases.
-- [ ] State the time and space complexity of 5 code snippets.
-- [ ] Implement merge sort and explain why it's O(n log n).
+- Implement binary search correctly on the first run, tested on empty, one-element and not-found cases.
+- State the time and space complexity of 5 code snippets.
+- Implement merge sort and explain why it's O(n log n).
 
 _8 recall cards in the app._
 
-### Week 10: Algorithms II: recursion, linked lists, trees and heaps
+### Module 14: Algorithms II: recursion, linked lists, trees and heaps
 
 **Goal:** Think recursively, and manipulate linked lists, binary trees and heaps.  
 **Why it matters:** Trees and recursion appear in a large share of coding interviews, and they train the decomposition habit itself.
 
-**Learn**
+**Core learning**
 
 - [MIT 6.006 (Spring 2020) · Lectures 5–8 (linear sorting, binary trees I–II, binary heaps)](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/): Draw every tree operation by hand before coding it.
 - [Berkeley CS61A text · Composing Programs, Chapter 1.7 (Recursive Functions)](https://www.composingprograms.com/): Trace each example on paper.
+
+**Go deeper (optional)**
+
+- [Princeton · Algorithms, Part I (Coursera)](https://www.coursera.org/learn/algorithms-part1): Sedgewick and Wayne, with Java assignments.
 
 **Practice**
 
@@ -349,23 +520,26 @@ _8 recall cards in the app._
 
 **Explain it:** Explain recursion using the 'trust the recursive call' leap of faith, then trace factorial(4) by hand.
 
-**Checkpoint (closed-book, 80% or higher)**
+**Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
 
-- [ ] Reverse a linked list both iteratively and recursively.
-- [ ] Write a BFS level-order traversal and a DFS in-order traversal of a binary tree.
-- [ ] Explain the heap operations and their complexity, and use heapq for top-k.
+- Reverse a linked list both iteratively and recursively.
+- Write a BFS level-order traversal and a DFS in-order traversal of a binary tree.
+- Explain the heap operations and their complexity, and use heapq for top-k.
 
 _8 recall cards in the app._
 
-### Week 11: Algorithms III: graphs and dynamic programming; decomposition begins
+### Module 15: Algorithms III: graphs and dynamic programming
 
 **Goal:** Model problems as graphs, solve them with BFS, DFS and Dijkstra, use dynamic programming, and start decomposition practice.  
 **Why it matters:** Supply chains, org charts and dependency graphs are real FDE work. Decomposition is the deployment strategist's signature interview.
 
-**Learn**
+**Core learning**
 
 - [MIT 6.006 (Spring 2020) · Lectures 9–11 (BFS, DFS, weighted shortest paths) and the dynamic programming lectures](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/): For DP, write the recurrence before writing any code.
 - [Tech Interview Handbook · Coding interview techniques](https://www.techinterviewhandbook.org/): How to communicate while coding.
+
+**Go deeper (optional)**
+
 - [Exponent · Palantir Deployment Strategist interview guide](https://www.tryexponent.com/guides/palantir-deployment-strategist-interview): Learn the decomposition format before your first rep.
 
 **Practice**
@@ -380,68 +554,32 @@ _8 recall cards in the app._
 
 **Explain it:** Explain dynamic programming as 'recursion plus memory' using climbing stairs, then convert it to bottom-up.
 
-**Project 4 opens:** Integration Service
+**Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
 
-**Checkpoint (closed-book, 80% or higher)**
-
-- [ ] Implement BFS on a grid and return the shortest path length.
-- [ ] Solve coin change top-down with memoisation and bottom-up with a table.
-- [ ] Detect a cycle in a directed graph (course schedule).
+- Implement BFS on a grid and return the shortest path length.
+- Solve coin change top-down with memoisation and bottom-up with a table.
+- Detect a cycle in a directed graph (course schedule).
 
 _8 recall cards in the app._
 
-### Week 12: HTTP, APIs and integration, and Project 4
-
-**Goal:** Consume and build HTTP APIs robustly: timeouts, retries, validation, secrets.  
-**Why it matters:** FDEs connect customer systems to each other. Integration is the job, and it's where most projects break.
-
-**Learn**
-
-- [MDN · An overview of HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview): Then trace one request in your browser's network tab.
-- [Requests · Quickstart](https://requests.readthedocs.io/en/latest/user/quickstart/): Timeouts, status codes, JSON.
-- [FastAPI · Tutorial (First Steps → Request Body → Handling Errors → SQL Databases)](https://fastapi.tiangolo.com/tutorial/): Type it, don't paste it.
-- [FRED API (St. Louis Fed) · Documentation](https://fred.stlouisfed.org/docs/api/fred/): Free macro data for your project.
-- [SEC EDGAR APIs · Documentation](https://www.sec.gov/search-filings/edgar-application-programming-interfaces): Free company filings and XBRL financials, no key needed. Set a descriptive User-Agent and respect the fair-access rate limits.
-
-**Practice**
-
-- Call two public APIs, handling pagination, rate limits (429), retries with backoff and error responses.
-- Build and ship Project 4, Integration Service.
-
-**Kata:** NeetCode Trees: 2 problems. Heap: 2 problems. Plus 5 LeetCode SQL 50 problems.
-
-**Explain it:** What happens, step by step, when your Python script calls an HTTPS API? Cover DNS, the TCP/TLS connection, the request, the status code and the JSON body.
-
-**Project 4 due:** Integration Service (the week can't pass until it ships)
-
-**Checkpoint (closed-book, 80% or higher)**
-
-- [ ] Build a FastAPI endpoint with a typed request body, validation, and 404 and 422 error paths.
-- [ ] Write an API client with a timeout and retry with backoff that treats 429 and 5xx differently from 4xx.
-- [ ] Explain GET, POST, PUT and DELETE, the status-code classes, and idempotency.
-
-_8 recall cards in the app._
-
-
-## Phase 3: Engineering and ML (Weeks 13–18)
-
-_Ship software, build models, design systems_
-
-### Week 13: Software engineering craft and OS basics
+### Module 16: Software engineering craft and OS basics
 
 **Goal:** Package, type, lint, log and debug like a professional, and understand processes, threads and concurrency.  
 **Why it matters:** Clean, observable code is what lets a customer trust you with production. OS basics close a gap you have with CS graduates.
 
-**Learn**
+**Core learning**
 
 - [MIT Missing Semester 2026 · Packaging and shipping code; Code quality](https://missing.csail.mit.edu/2026/): Apply each tool to Project 4 as you watch.
 - [Python Packaging User Guide · Packaging projects tutorial](https://packaging.python.org/en/latest/tutorials/packaging-projects/): pyproject.toml from scratch.
+
+**Go deeper (optional)**
+
 - [OSTEP (University of Wisconsin) · Intro, Processes, Concurrency intro chapters](https://pages.cs.wisc.edu/~remzi/OSTEP/): Free OS textbook. Read for concepts, not for the C code.
 - [Python · Logging HOWTO](https://docs.python.org/3/howto/logging.html): Replace print() with logging in your projects.
+- [Google · Engineering practices (code review)](https://google.github.io/eng-practices/): How Google reviews code.
 
 **Practice**
 
-- Refactor Project 4: type hints with mypy, ruff linting, logging, config from environment variables, pyproject.toml, and tests on the core logic.
 - Fix one real bug using a debugger breakpoint instead of print statements, and write it up as a short post-mortem.
 
 **Kata:** NeetCode Backtracking: 2 problems, plus 3 cold re-solves from weeks 2–11 (interleaved).
@@ -450,56 +588,98 @@ _Ship software, build models, design systems_
 
 **Project 5 opens:** Ship It
 
-**Checkpoint (closed-book, 80% or higher)**
+**Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
 
-- [ ] Package a module with pyproject.toml and install it in a fresh virtual environment.
-- [ ] Find a bug using a breakpoint and step through the code.
-- [ ] Explain process vs thread, and why Python async helps I/O-bound but not CPU-bound work.
+- Package a module with pyproject.toml and install it in a fresh virtual environment.
+- Find a bug using a breakpoint and step through the code.
+- Explain process vs thread, and why Python async helps I/O-bound but not CPU-bound work.
 
 _8 recall cards in the app._
 
-### Week 14: Containers, CI/CD and cloud, and Project 5
+### Module 17: Containers, CI/CD and cloud, and Project 5
 
 **Goal:** Containerise, test automatically on every push, deploy publicly and observe a running service.  
 **Why it matters:** 'It works on my laptop' is worthless to a customer. Shipping and operating is what makes you forward-deployed.
 
-**Learn**
+**Core learning**
 
 - [Docker · Get started](https://docs.docker.com/get-started/): Build an image for your Project 4 service as you go.
 - [GitHub Actions · Documentation (building and testing Python)](https://docs.github.com/en/actions): Make a workflow that runs lint and tests.
+
+**Go deeper (optional)**
+
 - [Google SRE Book · Monitoring Distributed Systems (chapter 6)](https://sre.google/sre-book/monitoring-distributed-systems/): The four golden signals.
+- [The Twelve-Factor App](https://12factor.net/): Config, logs, processes: deployable-app principles.
 
 **Practice**
 
-- Containerise Project 4 (slim image, non-root user), add docker compose for the database, and add CI that runs lint, type checks and tests.
 - Deploy it to a free or cheap host with HTTPS and a /health endpoint, and add structured logs.
-- Build and ship Project 5, Ship It.
 
 **Kata:** NeetCode Tries: 1 problem. Intervals: 2 problems. Plus 2 cold re-solves.
 
 **Explain it:** Explain image vs container vs volume to a CFO in three sentences, and why containers prevent 'works on my machine'.
 
-**Project 5 due:** Ship It (the week can't pass until it ships)
+**Project 5 due:** Ship It (the module can't pass until it ships)
 
-**Checkpoint (closed-book, 80% or higher)**
+**Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
 
-- [ ] Write a Dockerfile for a FastAPI app from memory, and explain how layer order affects caching.
-- [ ] Write a CI workflow that installs dependencies, lints and runs the tests.
-- [ ] Define two SLIs and one alert for your deployed service.
+- Write a Dockerfile for a FastAPI app from memory, and explain how layer order affects caching.
+- Write a CI workflow that installs dependencies, lints and runs the tests.
+- Define two SLIs and one alert for your deployed service.
 
 _8 recall cards in the app._
 
-### Week 15: Machine learning I: supervised learning
+### Module 18: Data engineering and data modelling
+
+**Goal:** Design analytical schemas, build idempotent pipelines and understand how databases store and index data.  
+**Why it matters:** Palantir-style FDE work is mostly pipelines and an ontology over messy source systems.
+
+**Core learning**
+
+- [CMU 15-445 (Fall 2025) · Lectures on the relational model, storage and indexes (selected)](https://15445.courses.cs.cmu.edu/fall2025/): CMU's database course. Watch for intuition, skip the implementation projects.
+- [Designing Data-Intensive Applications (2nd ed., 2026) · Chapters on data models and storage](https://dataintensive.net/): The standard book. Your library or O'Reilly access may have it.
+
+**Go deeper (optional)**
+
+- [dbt · Introduction](https://docs.getdbt.com/docs/introduction): SQL transformations as tested, versioned code.
+
+**Practice**
+
+- Design a star schema (facts and dimensions) for portfolio KPIs and state the fact grain.
+- Write an idempotent ETL job (extract, validate, load) with incremental loads and a data-quality report.
+
+**Kata:** 3 cold re-solves, plus NeetCode Greedy: 2 problems.
+
+**Explain it:** Explain OLTP vs OLAP, and why analytics warehouses store data by column.
+
+**Checkpoint exam** (0 rated items in the bank, 80%). Can-do objectives:
+
+- Design fact and dimension tables for a business process and state the grain.
+- Make an ETL job idempotent (safe to re-run) and explain how.
+- Explain how a B-tree index speeds up lookups.
+
+_8 recall cards in the app._
+
+
+## Phase 4: ML and applied AI (Modules 19–23)
+
+_Models, LLM apps, evals, security, system design_
+
+### Module 19: Machine learning I: supervised learning
 
 **Goal:** Understand regression, classification, gradient descent and overfitting, and always beat a baseline.  
 **Why it matters:** FDEs are often asked to build an AI model. The first job is to know whether a model is warranted at all.
 
-**Learn**
+**Core learning**
 
 - [Stanford / DeepLearning.AI · Machine Learning Specialization, Course 1 (Andrew Ng)](https://www.coursera.org/specializations/machine-learning-introduction): The modern version of Ng's Stanford course. Audit it, or apply for financial aid.
 - [Google · Machine Learning Crash Course (linear and logistic regression, classification)](https://developers.google.com/machine-learning/crash-course): Do the interactive exercises.
+
+**Go deeper (optional)**
+
 - [scikit-learn · Getting started](https://scikit-learn.org/stable/getting_started.html): fit, predict, pipelines.
 - [Stanford CS229 · Lecture notes (optional, maths depth)](https://cs229.stanford.edu/): Only if you want the derivations.
+- [An Introduction to Statistical Learning (free book)](https://www.statlearning.com/): The classic applied ML text, with Python labs.
 
 **Practice**
 
@@ -510,24 +690,30 @@ _8 recall cards in the app._
 
 **Explain it:** Explain overfitting vs underfitting with a diagram you draw. How do training and validation curves reveal each?
 
-**Checkpoint (closed-book, 80% or higher)**
+**Project 6 opens:** Decision Model
 
-- [ ] Split data into train, validation and test sets, and explain why the test set is used only once.
-- [ ] Fit logistic regression and report precision, recall and ROC-AUC against a baseline.
-- [ ] Explain gradient descent and the learning rate, in words and in one equation.
+**Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
+
+- Split data into train, validation and test sets, and explain why the test set is used only once.
+- Fit logistic regression and report precision, recall and ROC-AUC against a baseline.
+- Explain gradient descent and the learning rate, in words and in one equation.
 
 _8 recall cards in the app._
 
-### Week 16: Machine learning II: evaluation for real decisions
+### Module 20: Machine learning II: evaluation for real decisions, and Project 6
 
 **Goal:** Avoid leakage, use time-based splits, compare tree ensembles and pick thresholds from business costs.  
 **Why it matters:** Offline accuracy means nothing if it leaks or optimises the wrong cost. This is what separates a deployer from a Kaggler.
 
-**Learn**
+**Core learning**
 
 - [Stanford / DeepLearning.AI · ML Specialization, Course 2 (advice for applying ML, decision trees, ensembles)](https://www.coursera.org/specializations/machine-learning-introduction): The 'advice for applying ML' week is the most important.
 - [Google · Rules of Machine Learning](https://developers.google.com/machine-learning/guides/rules-of-ml): Read rules 1–20 slowly. They're deployment wisdom.
+
+**Go deeper (optional)**
+
 - [scikit-learn · Model evaluation and Cross-validation](https://scikit-learn.org/stable/modules/model_evaluation.html): Includes TimeSeriesSplit and threshold tuning.
+- [fast.ai · Practical Deep Learning for Coders](https://course.fast.ai/): Top-down deep learning, if you want to go further.
 
 **Practice**
 
@@ -538,128 +724,35 @@ _8 recall cards in the app._
 
 **Explain it:** Explain data leakage with two finance examples: look-ahead bias, and features derived from the target.
 
-**Project 6 opens:** Decision Model
+**Project 6 due:** Decision Model (the module can't pass until it ships)
 
-**Checkpoint (closed-book, 80% or higher)**
+**Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
 
-- [ ] Do a time-based split, and explain why random splits leak on time series.
-- [ ] Pick the threshold that minimises expected cost, given false-positive and false-negative costs.
-- [ ] Explain how gradient boosting differs from a random forest.
-
-_8 recall cards in the app._
-
-### Week 17: Data engineering and data modelling
-
-**Goal:** Design analytical schemas, build idempotent pipelines and understand how databases store and index data.  
-**Why it matters:** Palantir-style FDE work is mostly pipelines and an ontology over messy source systems.
-
-**Learn**
-
-- [CMU 15-445 (Fall 2025) · Lectures on the relational model, storage and indexes (selected)](https://15445.courses.cs.cmu.edu/fall2025/): CMU's database course. Watch for intuition, skip the implementation projects.
-- [Designing Data-Intensive Applications (2nd ed., 2026) · Chapters on data models and storage](https://dataintensive.net/): The standard book. Your library or O'Reilly access may have it.
-
-**Practice**
-
-- Design a star schema (facts and dimensions) for portfolio KPIs and state the fact grain.
-- Write an idempotent ETL job (extract, validate, load) with incremental loads and a data-quality report.
-- Model an ontology for your Project 2 domain: objects, properties, links and the actions users take on them.
-
-**Kata:** 3 cold re-solves, plus NeetCode Greedy: 2 problems.
-
-**Explain it:** Explain OLTP vs OLAP, and why analytics warehouses store data by column.
-
-**Checkpoint (closed-book, 80% or higher)**
-
-- [ ] Design fact and dimension tables for a business process and state the grain.
-- [ ] Make an ETL job idempotent (safe to re-run) and explain how.
-- [ ] Explain how a B-tree index speeds up lookups.
+- Do a time-based split, and explain why random splits leak on time series.
+- Pick the threshold that minimises expected cost, given false-positive and false-negative costs.
+- Explain how gradient boosting differs from a random forest.
 
 _8 recall cards in the app._
 
-### Week 18: System design and Project 6
-
-**Goal:** Design scalable, reliable systems out loud, including ML systems, and ship your decision model.  
-**Why it matters:** Junior FDE loops often include a light system-design round, and real deployments need these trade-offs.
-
-**Learn**
-
-- [System Design Primer · How to approach a system design interview, plus the core topics](https://github.com/donnemartin/system-design-primer): Do the worked examples by hand before reading the answers.
-- [Stanford CS329S · Machine Learning Systems Design (lecture notes)](https://stanford-cs329s.github.io/): Stanford's ML systems course. Read the deployment and monitoring notes.
-- [Designing Data-Intensive Applications · Replication and partitioning overview](https://dataintensive.net/): Concepts only.
-
-**Practice**
-
-- Write up two system designs: a URL shortener, and a daily ML scoring pipeline for 10,000 assets.
-- Mock coding interview #2: 45 minutes, timed, with a peer.
-- Decomposition rep #2 (see below).
-- Build and ship Project 6, Decision Model.
-
-**Kata:** Mock interview plus 3 cold re-solves.
-
-**Decomposition rep:** A logistics firm loses 3% of shipments to delays. What would you build first? 20 minutes, recorded.
-
-**Explain it:** Explain caching, queues and replication with one real example each, and the failure mode each one introduces.
-
-**Project 6 due:** Decision Model (the week can't pass until it ships)
-
-**Checkpoint (closed-book, 80% or higher)**
-
-- [ ] Run a 35-minute system design out loud: requirements, API, data model, scale estimate, bottlenecks.
-- [ ] Explain horizontal vs vertical scaling, and where state lives.
-- [ ] Explain the CAP trade-off in practical terms.
-
-_8 recall cards in the app._
-
-
-## Phase 4: Applied AI and deployment (Weeks 19–23)
-
-_LLM apps, evals, security, strategy_
-
-### Week 19: LLM foundations and the API
-
-**Goal:** Understand how neural nets and transformers work at an intuitive level, and call LLM APIs reliably with structured output.  
-**Why it matters:** Most FDE and DS roles in 2027 involve deploying LLM applications. Understanding the mechanism makes your judgement trustworthy.
-
-**Learn**
-
-- [Andrej Karpathy · Neural Networks: Zero to Hero (micrograd, then Let's build GPT)](https://karpathy.ai/zero-to-hero.html): Karpathy taught Stanford's CS231n. Type along. Don't copy the repo.
-- [Hugging Face · LLM Course, Chapters 1–2](https://huggingface.co/learn/llm-course/chapter1/1): Transformers, tokenizers, pipelines.
-- [Anthropic · Courses (API fundamentals, prompt engineering)](https://github.com/anthropics/courses): Free notebooks. Swap in a current model name where older ones are used.
-
-**Practice**
-
-- Build micrograd alongside the video, then extend it with one new operation and a test.
-- Call an LLM API, force JSON output, validate it with Pydantic, and retry when it doesn't match the schema.
-- Work out the token cost of processing 10,000 documents of 3,000 tokens each at a given price per million tokens.
-
-**Kata:** 3 cold re-solves to keep pattern memory alive.
-
-**Explain it:** Explain tokens, the context window, temperature and why LLMs hallucinate, to a portfolio-company CEO.
-
-**Checkpoint (closed-book, 80% or higher)**
-
-- [ ] Explain backpropagation on a tiny expression graph, by hand.
-- [ ] Call an LLM API, force JSON output, validate it and retry on schema failure.
-- [ ] Estimate the cost of processing 10,000 documents from token counts and prices.
-
-_8 recall cards in the app._
-
-### Week 20: Retrieval (RAG) and tool use
+### Module 21: LLM internals, retrieval (RAG) and tool use
 
 **Goal:** Ground LLM answers in documents with citations, and let models call your own tools safely.  
 **Why it matters:** 'Chat with our documents and systems' is the most common enterprise AI deployment. You'll be expected to build it well.
 
-**Learn**
+**Core learning**
 
 - [Anthropic · Courses (real-world prompting, tool use)](https://github.com/anthropics/courses): Do the tool-use notebooks end to end.
 - [Hugging Face · LLM Course (semantic search with embeddings)](https://huggingface.co/learn/llm-course/chapter1/1): Find the semantic search section in the Datasets chapter.
+
+**Go deeper (optional)**
+
 - [Anthropic · Building effective agents](https://www.anthropic.com/engineering/building-effective-agents): Workflows vs agents. Start simple.
+- [Andrej Karpathy · Neural Networks: Zero to Hero (micrograd, then Let's build GPT)](https://karpathy.ai/zero-to-hero.html): Karpathy taught Stanford's CS231n. Type along. Don't copy the repo.
+- [Hugging Face · LLM Course, Chapters 1–2](https://huggingface.co/learn/llm-course/chapter1/1): Transformers, tokenizers, pipelines.
 
 **Practice**
 
 - Build retrieval over a few 10-K filings: chunking, embeddings, vector search and cited answers.
-- Add one tool, such as a read-only SQL query tool over your Project 2 database, with input validation.
-- Start Project 7, Grounded Copilot.
 
 **Kata:** 2 cold re-solves plus 1 new medium.
 
@@ -667,121 +760,102 @@ _8 recall cards in the app._
 
 **Project 7 opens:** Grounded Copilot
 
-**Checkpoint (closed-book, 80% or higher)**
+**Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
 
-- [ ] Chunk documents with overlap and justify your chunk size with retrieval results.
-- [ ] Return answers with citations, and say 'not found' when retrieval is weak.
-- [ ] Implement one tool-call loop: the model requests a tool, your code runs it and returns the result.
+- Chunk documents with overlap and justify your chunk size with retrieval results.
+- Return answers with citations, and say 'not found' when retrieval is weak.
+- Implement one tool-call loop: the model requests a tool, your code runs it and returns the result.
 
-_8 recall cards in the app._
+_11 recall cards in the app._
 
-### Week 21: Evals, guardrails and LLM security
+### Module 22: Evals, guardrails, security and agents, and Project 7
 
-**Goal:** Measure LLM application quality systematically and defend against prompt injection and data leakage.  
+**Goal:** Measure LLM application quality systematically and defend against prompt injection and data leakage. Then make it safe to roll out: least privilege, logging and a kill switch.  
 **Why it matters:** A customer will only scale an AI tool that's measured and safe. Evals are how you earn that trust.
 
-**Learn**
+**Core learning**
 
-- [Anthropic · Courses (prompt evaluations)](https://github.com/anthropics/courses): Build an eval harness while you go through it.
 - [Hamel Husain · Your AI Product Needs Evals](https://hamel.dev/blog/posts/evals/): A practical framework from a practitioner.
 - [OWASP · Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/): Map each risk to your Project 7.
 
+**Go deeper (optional)**
+
+- [Anthropic · Courses (prompt evaluations)](https://github.com/anthropics/courses): Build an eval harness while you go through it.
+- [Anthropic · Building effective agents (re-read the patterns section)](https://www.anthropic.com/engineering/building-effective-agents): Map Project 7 onto one of the patterns.
+- [Full Stack Deep Learning · LLM Bootcamp (deployment, UX, LLMOps lectures)](https://fullstackdeeplearning.com/llm-bootcamp/): Founded by UC Berkeley PhD alumni. Some tooling is dated; the principles still hold.
+- [Eugene Yan · Patterns for building LLM-based systems](https://eugeneyan.com/writing/llm-patterns/): Evals, RAG, guardrails and caching, with examples.
+
 **Practice**
 
-- Write 50 or more labelled eval questions for Project 7, including adversarial, prompt-injection and 'not in the documents' cases.
 - Measure retrieval recall@k, answer correctness and refusal behaviour, and run the evals on every prompt change.
-- Mock coding interview #3.
+- Draw your architecture diagram and mark every trust boundary.
 
 **Kata:** Mock interview plus 2 cold re-solves.
 
 **Explain it:** Explain prompt injection to a security officer, along with three layered defences.
 
-**Checkpoint (closed-book, 80% or higher)**
+**Project 7 due:** Grounded Copilot (the module can't pass until it ships)
 
-- [ ] Build an eval harness that runs on every change and reports pass rates.
-- [ ] Demonstrate a prompt injection against your app, then show the mitigation working.
-- [ ] Explain LLM-as-judge and how you would validate the judge.
+**Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
 
-_8 recall cards in the app._
+- Build an eval harness that runs on every change and reports pass rates.
+- Demonstrate a prompt injection against your app, then show the mitigation working.
+- Explain how you would roll out an AI assistant to 50 analysts safely: pilot, training, feedback, kill switch.
 
-### Week 22: Agents, workflows, privacy and Project 7
+_12 recall cards in the app._
 
-**Goal:** Choose between workflows and agents, design for least privilege and human oversight, and ship the copilot.  
-**Why it matters:** Rolling out AI to real analysts means trust boundaries, fallbacks and a kill switch, which is exactly what deployment interviews probe.
+### Module 23: System design
 
-**Learn**
+**Goal:** Design scalable, reliable systems out loud, including ML systems, and ship your decision model.  
+**Why it matters:** Junior FDE loops often include a light system-design round, and real deployments need these trade-offs.
 
-- [Anthropic · Building effective agents (re-read the patterns section)](https://www.anthropic.com/engineering/building-effective-agents): Map Project 7 onto one of the patterns.
-- [Full Stack Deep Learning · LLM Bootcamp (deployment, UX, LLMOps lectures)](https://fullstackdeeplearning.com/llm-bootcamp/): Founded by UC Berkeley PhD alumni. Some tooling is dated; the principles still hold.
-- [OWASP · Top 10 for LLM Applications (sensitive information disclosure, excessive agency)](https://genai.owasp.org/llm-top-10/): Check your design against these risks.
+**Core learning**
 
-**Practice**
+- [System Design Primer · How to approach a system design interview, plus the core topics](https://github.com/donnemartin/system-design-primer): Do the worked examples by hand before reading the answers.
+- [Stanford CS329S · Machine Learning Systems Design (lecture notes)](https://stanford-cs329s.github.io/): Stanford's ML systems course. Read the deployment and monitoring notes.
 
-- Ship Project 7: authentication, rate limiting, redacted prompt and output logs, a cost dashboard, and a fallback when the model fails.
-- Draw your architecture diagram and mark every trust boundary.
+**Go deeper (optional)**
 
-**Kata:** 3 cold re-solves (interleaved).
-
-**Explain it:** Workflow vs agent: when is a fixed pipeline better than an autonomous agent?
-
-**Project 7 due:** Grounded Copilot (the week can't pass until it ships)
-
-**Checkpoint (closed-book, 80% or higher)**
-
-- [ ] Draw the Project 7 architecture and identify every trust boundary.
-- [ ] Explain how you would roll out an AI assistant to 50 analysts safely: pilot, training, feedback, kill switch.
-- [ ] Define least privilege for your app's tools and data.
-
-_8 recall cards in the app._
-
-### Week 23: Deployment strategy and decomposition
-
-**Goal:** Run discovery, structure ambiguous problems, design pilots and drive adoption. Start your capstone with a real user.  
-**Why it matters:** This is the deployment strategist's core job, and your finance and PE background is a genuine advantage here.
-
-**Learn**
-
-- [The Mom Test (Rob Fitzpatrick) · How to run discovery conversations](https://www.momtestbook.com/): Short book. Its rules make customer interviews useful.
-- [Exponent · Palantir Deployment Strategist interview guide](https://www.tryexponent.com/guides/palantir-deployment-strategist-interview): Rehearse the decomposition format.
-- [Palantir · Students and early talent](https://www.palantir.com/careers/students-and-early-talent/): Check the current roles, dates and requirements.
+- [Designing Data-Intensive Applications · Replication and partitioning overview](https://dataintensive.net/): Concepts only.
 
 **Practice**
 
-- Three recorded decomposition reps of 20 minutes each, plus two written one-page deployment plans.
-- Interview a real operator (e.g. a portfolio-company manager) about a workflow pain, following Mom Test rules. This starts your capstone.
-- Learn an unfamiliar query language in 15 minutes (e.g. DuckDB's SQL extensions or PRQL), then solve 3 problems in it. DS technical rounds reportedly test exactly this.
+- Write up two system designs: a URL shortener, and a daily ML scoring pipeline for 10,000 assets.
+- Mock coding interview #2: 45 minutes, timed, with a peer.
+- Decomposition rep #2 (see below).
 
-**Kata:** Timed SQL: 5 medium problems in 60 minutes.
+**Kata:** Mock interview plus 3 cold re-solves.
 
-**Decomposition rep:** A PE firm wants to know which portfolio companies will miss covenant thresholds next quarter. Decompose it: users, decisions, data, MVP, metrics, risks, rollout.
+**Decomposition rep:** A logistics firm loses 3% of shipments to delays. What would you build first? 20 minutes, recorded.
 
-**Explain it:** How would you measure whether a deployed tool actually changed decisions? Adoption is not the same as impact.
+**Explain it:** Explain caching, queues and replication with one real example each, and the failure mode each one introduces.
 
-**Project 8 opens:** Capstone: Real Deployment
+**Checkpoint exam** (10 rated items in the bank, 80%). Can-do objectives:
 
-**Checkpoint (closed-book, 80% or higher)**
-
-- [ ] Run a full decomposition in 20 minutes: users, decisions, data, MVP, metrics, risks, rollout.
-- [ ] Write a pilot plan with a baseline, success metric, guardrail metric, duration and go/no-go criteria.
-- [ ] Handle three skeptical stakeholder objections without notes.
+- Run a 35-minute system design out loud: requirements, API, data model, scale estimate, bottlenecks.
+- Explain horizontal vs vertical scaling, and where state lives.
+- Explain the CAP trade-off in practical terms.
 
 _8 recall cards in the app._
 
 
-## Phase 5: Capstone and interviews (Weeks 24–26)
+## Phase 5: Capstone and interviews (Modules 24–26)
 
 _A real deployment, then the interview loop_
 
-### Week 24: Capstone build
+### Module 24: Capstone build
 
 **Goal:** Build a thin, end-to-end slice of a real deployment for a real user.  
 **Why it matters:** One real deployment with measured impact beats ten tutorial projects. This is the centrepiece of your story.
 
-**Learn**
+**Core learning**
 
 - [Made With ML · Design, develop, deploy, iterate](https://madewithml.com/): Use it as a checklist for production readiness.
 - [Stanford CS329S · Deployment and monitoring notes](https://stanford-cs329s.github.io/): Re-read the deployment and monitoring material.
-- **Your own Review stats**: Re-study your 3 weakest topics, using the flagged cards in Review.
+
+**Go deeper (optional)**
+
+- [Full Stack Deep Learning · LLM Bootcamp](https://fullstackdeeplearning.com/llm-bootcamp/): Deployment, UX and LLMOps lectures.
 
 **Practice**
 
@@ -792,52 +866,55 @@ _A real deployment, then the interview loop_
 
 **Explain it:** Write a one-paragraph problem statement for your capstone, naming the actor, the decision, the metric and the deadline.
 
-**Checkpoint (closed-book, 80% or higher)**
+**Project 8 opens:** Capstone: Real Deployment
 
-- [ ] Your capstone has a real user who has seen it and given feedback.
-- [ ] The end-to-end slice works, from raw data to a decision the user can act on.
-- [ ] You can explain every component without notes.
+**Checkpoint exam** (mixed review, 75%). Can-do objectives:
+
+- Your capstone has a real user who has seen it and given feedback.
+- The end-to-end slice works, from raw data to a decision the user can act on.
+- You can explain every component without notes.
 
 _6 recall cards in the app._
 
-### Week 25: Ship the capstone and practise the full interview loop
+### Module 25: Ship the capstone and run the interview loop
 
 **Goal:** Ship the capstone with measured results, and rehearse the full interview loop.  
 **Why it matters:** Your proof and your story have to come together: a live product, a memo, a demo and confident answers.
 
-**Learn**
+**Core learning**
 
 - [Tech Interview Handbook · Behavioural interview section](https://www.techinterviewhandbook.org/): Prepare your STAR stories from it.
 - [System Design Primer · Practice questions](https://github.com/donnemartin/system-design-primer): Do one per day, out loud.
+
+**Go deeper (optional)**
+
 - [Exponent · Palantir DS guide (revisit)](https://www.tryexponent.com/guides/palantir-deployment-strategist-interview): Final format check.
 
 **Practice**
 
-- Ship the capstone (Project 8): tests, CI, deployment, monitoring, a demo video and a go/no-go memo.
 - A full mock loop: coding, decomposition, system design and behavioural. Ask engineers, FDEs or alumni, and record it.
 
 **Kata:** Two timed medium problems a day, mixing patterns (interleaved).
 
 **Explain it:** Record a 5-minute demo, watch it back, and write down three things you'd change.
 
-**Project 8 due:** Capstone: Real Deployment (the week can't pass until it ships)
+**Project 8 due:** Capstone: Real Deployment (the module can't pass until it ships)
 
-**Checkpoint (closed-book, 80% or higher)**
+**Checkpoint exam** (mixed review, 75%). Can-do objectives:
 
-- [ ] The capstone is live, documented, tested and reviewed by someone else.
-- [ ] Six STAR stories ready: conflict, failure, ownership, ambiguity, impact, learning fast.
-- [ ] You can explain your capstone's architecture and trade-offs in 3 minutes.
+- The capstone is live, documented, tested and reviewed by someone else.
+- Six STAR stories ready: conflict, failure, ownership, ambiguity, impact, learning fast.
+- You can explain your capstone's architecture and trade-offs in 3 minutes.
 
 _5 recall cards in the app._
 
-### Week 26: Interview sprint and final review
+### Module 26: Interview sprint and final review
 
 **Goal:** Pass a closed-book final exam across all skills, polish the portfolio and run applications at volume.  
 **Why it matters:** Readiness is demonstrated under time pressure and confirmed by external review, not by finishing a course.
 
-**Learn**
+**Core learning**
 
-- **Your review data**: Redo every checkpoint item you rated below 2, and every card marked 'flagged' in Review.
 - [NeetCode · Roadmap (review by pattern)](https://neetcode.io/roadmap): Re-solve one problem from each pattern cold.
 
 **Practice**
@@ -849,21 +926,21 @@ _5 recall cards in the app._
 
 **Explain it:** Write a letter to yourself in week 1: what worked, what you'd change, and what you still need to learn on the job.
 
-**Checkpoint (closed-book, 80% or higher)**
+**Checkpoint exam** (mixed review, 75%). Can-do objectives:
 
-- [ ] Score at least 80% on every component of the final exam.
-- [ ] Portfolio: 8 projects (or 5 strong ones) public, with READMEs and demos.
-- [ ] An external reviewer (an engineer or FDE) has reviewed your capstone and given you a mock interview.
+- Score at least 80% on every component of the final exam.
+- Portfolio: 8 projects (or 5 strong ones) public, with READMEs and demos.
+- An external reviewer (an engineer or FDE) has reviewed your capstone and given you a mock interview.
 
 _4 recall cards in the app._
 
 
 ## Projects
 
-Every project needs a public repo, tests, a README and an interview story. Self-review rubric: **Correctness and tests** (Works on new inputs; edge cases are tested; nothing is copied blindly.); **Engineering quality** (Clear structure, README, reproducible setup, no secrets committed.); **Decision impact** (Clear framing: owner, decision, metric, baseline and limitations.); **Communication** (A memo, demo or README that a busy stakeholder understands in 2 minutes.). Each is scored Not yet, Meets or Strong, and every dimension must reach Meets.
+Every project ships as a public GitHub repo with an interview story, and the app verifies the repo automatically. The first projects are PE-flavoured, the later ones deliberately broader.
 
 ### Project 1: Clean Ledger
-_Python · testing · Git · opens Week 3, due Week 4_
+_Python · testing · Git · opens Module 3, due Module 4_
 
 A fund's back office gets monthly transaction exports from five portfolio companies, each in a slightly different format. Build a command-line tool that validates, normalises and summarises them.
 
@@ -883,10 +960,11 @@ A fund's back office gets monthly transaction exports from five portfolio compan
 - Property-based tests with Hypothesis
 - Process 1 million rows in under 10 seconds (profile it)
 
+**Automated check:** 15+ commits, README 1200+ characters, 10+ tests, no committed secrets.  
 **Interview story:** A time you turned messy inputs into reliable numbers: which failure modes you found and how tests caught them.
 
 ### Project 2: Portfolio KPI Warehouse
-_SQL · data modelling · opens Week 5, due Week 6_
+_SQL · data modelling · opens Module 5, due Module 6_
 
 Design a database for a PE fund: funds, portfolio companies, sectors, monthly KPIs (revenue, EBITDA, cash, headcount) and covenants. Answer the questions an investment committee actually asks.
 
@@ -905,10 +983,11 @@ Design a database for a PE fund: funds, portfolio companies, sectors, monthly KP
 - Port to PostgreSQL and compare
 - Data-quality checks written as SQL tests
 
+**Automated check:** 10+ commits, README 1200+ characters, 3+ tests, no committed secrets.  
 **Interview story:** How you'd give an investment committee numbers it can trust, and how you proved the totals reconcile.
 
 ### Project 3: Decision Memo
-_pandas · statistics · communication · opens Week 8, due Week 9_
+_pandas · statistics · communication · opens Module 7, due Module 8_
 
 Pick a public dataset tied to a real decision (e.g. FRED macro series with SEC financials for a sector, city service-request data, or a public loan dataset). Deliver an analysis an executive would act on.
 
@@ -926,12 +1005,13 @@ Pick a public dataset tied to a real decision (e.g. FRED macro series with SEC f
 - A simple interactive dashboard (e.g. Streamlit)
 - Sensitivity analysis on the key assumptions
 
+**Automated check:** 10+ commits, README 1500+ characters, dependency file, no committed secrets.  
 **Interview story:** A recommendation you made from imperfect data, and how you communicated the uncertainty.
 
 ### Project 4: Integration Service
-_APIs · FastAPI · data pipelines · opens Week 11, due Week 12_
+_APIs · FastAPI · data pipelines · opens Module 9, due Module 12_
 
-Build a service that pulls data from a public API (FRED or SEC EDGAR), stores it incrementally and exposes a FastAPI endpoint that answers a decision question, e.g. 'latest leverage and 4-quarter trend for ticker X'.
+Build a service that pulls data from a public API (FRED or SEC EDGAR, or any public API you care about), stores it incrementally and exposes a FastAPI endpoint that answers a decision question, e.g. 'latest leverage and 4-quarter trend for ticker X'.
 
 **Must-haves**
 
@@ -948,10 +1028,11 @@ Build a service that pulls data from a public API (FRED or SEC EDGAR), stores it
 - A caching layer
 - A simple front-end page
 
+**Automated check:** 15+ commits, README 1500+ characters, 8+ tests, dependency file, .env.example, no committed secrets.  
 **Interview story:** Integrating an unreliable external system: what broke and how you made it robust.
 
 ### Project 5: Ship It
-_Docker · CI/CD · cloud · observability · opens Week 13, due Week 14_
+_Docker · CI/CD · cloud · observability · opens Module 16, due Module 17_
 
 Make Project 4 production-shaped: containerised, tested in CI, deployed publicly, observable and recoverable.
 
@@ -970,12 +1051,13 @@ Make Project 4 production-shaped: containerised, tested in CI, deployed publicly
 - Automatic deploy on tag (CD)
 - A load test with a p95 latency report
 
+**Automated check:** 15+ commits, README 1500+ characters, 8+ tests, CI workflow, Dockerfile, no committed secrets.  
 **Interview story:** How you'd keep a customer's service running, and how you'd recover when it failed.
 
 ### Project 6: Decision Model
-_ML · evaluation · deployment · opens Week 16, due Week 18_
+_ML · evaluation · deployment · opens Module 19, due Module 20_
 
-Predict something that drives a costly decision (which loans default, which customers churn, which machines fail next week) and serve it so an operator can act on it.
+Predict something that drives a costly decision (which loans default, which customers churn, which machines fail next week) and serve it so an operator can act on it. Pick a domain outside private equity this time (health, energy, retail, logistics, public services) to show range.
 
 **Must-haves**
 
@@ -992,12 +1074,13 @@ Predict something that drives a costly decision (which loans default, which cust
 - SHAP explanations of the top features
 - Experiment tracking (e.g. MLflow)
 
+**Automated check:** 15+ commits, README 1500+ characters, 5+ tests, dependency file, no committed secrets.  
 **Interview story:** A model you deliberately didn't over-trust: the baseline, the leakage you avoided, and how the threshold fitted the business.
 
 ### Project 7: Grounded Copilot
-_LLMs · RAG · evals · security · opens Week 20, due Week 22_
+_LLMs · RAG · evals · security · opens Module 21, due Module 22_
 
-An analyst copilot over real documents (e.g. 10-K filings or credit agreements) that answers with citations, extracts structured fields and knows when to say 'not found'.
+An analyst copilot over real documents (e.g. 10-K filings or credit agreements) that answers with citations, extracts structured fields and knows when to say 'not found'. Use a corpus outside finance if you can (public health guidance, building codes, a product manual set) to show range.
 
 **Must-haves**
 
@@ -1014,10 +1097,11 @@ An analyst copilot over real documents (e.g. 10-K filings or credit agreements) 
 - A tool that queries your Project 2 database
 - A human review queue for low-confidence answers
 
+**Automated check:** 20+ commits, README 1500+ characters, 8+ tests, CI workflow, .env.example, no committed secrets.  
 **Interview story:** How you measured and secured an AI system before putting it in front of users.
 
 ### Project 8: Capstone: Real Deployment
-_Everything · opens Week 23, due Week 25_
+_Everything · opens Module 24, due Module 25_
 
 Find a real user with a real workflow problem (a portfolio company, a family business, a student organisation, a former colleague) and deploy something that changes a decision or saves time. Then measure it.
 
@@ -1035,4 +1119,5 @@ Find a real user with a real workflow problem (a portfolio company, a family bus
 - A rollout to a second user or site
 - A cost model and the ROI case for scaling
 
+**Automated check:** 30+ commits, README 2000+ characters, 10+ tests, CI workflow, no committed secrets.  
 **Interview story:** Your headline interview story: from discovery to measured impact at a real user.

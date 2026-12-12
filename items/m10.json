@@ -1,0 +1,162 @@
+[
+ {
+  "id": "m10-01",
+  "m": 9,
+  "sk": "ai",
+  "d": 1100,
+  "type": "mcq",
+  "q": "You run the same extraction prompt twice on the same deal memo and get two different EBITDA figures. Which single change most directly makes the output more consistent?",
+  "opts": [
+   "Raise the maximum number of output tokens",
+   "Add 'Be very accurate' to the prompt",
+   "Move the memo text from the user message into the system prompt",
+   "Lower the sampling temperature (e.g. to 0)"
+  ],
+  "a": 3,
+  "why": "Temperature controls how random token sampling is; at or near 0 the model picks the most likely tokens, so repeated runs agree. Consistency is not correctness, though: you still need to check the figure against the source."
+ },
+ {
+  "id": "m10-02",
+  "m": 9,
+  "sk": "ai",
+  "d": 1150,
+  "type": "num",
+  "q": "You'll process 10,000 documents. Each call sends 3,000 input tokens and returns 300 output tokens. Prices: $3 per million input tokens and $15 per million output tokens. What is the total cost in dollars? (Ignore retries.)",
+  "a": 135,
+  "tol": 0.01,
+  "calc": "10000*(3000*3 + 300*15)/1e6",
+  "why": "Cost = documents × (input tokens × input price + output tokens × output price) / 1,000,000 = 10,000 × (9,000 + 4,500) / 10⁶ = $135. Output tokens are priced higher, so a verbose output format can dominate the bill."
+ },
+ {
+  "id": "m10-03",
+  "m": 9,
+  "sk": "ai",
+  "d": 1200,
+  "type": "py",
+  "q": "An LLM returns a parsed JSON dict for each company. Write `schema_errors(d)` returning a sorted list of the field names that break these rules (an empty list if the record is valid):\n- `company`: a string that isn't empty or only whitespace\n- `sector`: exactly one of `\"software\"`, `\"healthcare\"`, `\"industrials\"`, `\"consumer\"`\n- `revenue_m`: a number (int or float, but not a bool) ≥ 0\n- `confidence`: a number (int or float, not a bool) between 0 and 1 inclusive\nA missing key counts as an error. Extra keys are ignored.",
+  "starter": "def schema_errors(d):\n    pass\n",
+  "ref": "SECTORS = {\"software\", \"healthcare\", \"industrials\", \"consumer\"}\n\ndef _num(x):\n    return isinstance(x, (int, float)) and not isinstance(x, bool)\n\ndef schema_errors(d):\n    errs = []\n    c = d.get(\"company\")\n    if not (isinstance(c, str) and c.strip()):\n        errs.append(\"company\")\n    if d.get(\"sector\") not in SECTORS:\n        errs.append(\"sector\")\n    r = d.get(\"revenue_m\")\n    if not (_num(r) and r >= 0):\n        errs.append(\"revenue_m\")\n    p = d.get(\"confidence\")\n    if not (_num(p) and 0 <= p <= 1):\n        errs.append(\"confidence\")\n    return sorted(errs)\n",
+  "setup": "OK = {\"company\": \"Acme\", \"sector\": \"software\", \"revenue_m\": 12.5, \"confidence\": 0.9, \"note\": \"extra keys are fine\"}\n",
+  "tests": [
+   "schema_errors(OK) == []",
+   "schema_errors({}) == [\"company\", \"confidence\", \"revenue_m\", \"sector\"]",
+   "schema_errors({**OK, \"revenue_m\": \"12.5\"}) == [\"revenue_m\"]",
+   "schema_errors({**OK, \"company\": \"   \", \"confidence\": 1.2}) == [\"company\", \"confidence\"]",
+   "schema_errors({**OK, \"revenue_m\": True, \"sector\": \"Software\"}) == [\"revenue_m\", \"sector\"]",
+   "schema_errors({**OK, \"revenue_m\": 0, \"confidence\": 1}) == []"
+  ],
+  "why": "Valid JSON is not valid data: check types, allowed values and ranges explicitly. Note that `True` is an `int` in Python, so exclude bools on purpose, and return field names so the errors can be fed back to the model on retry."
+ },
+ {
+  "id": "m10-04",
+  "m": 9,
+  "sk": "ai",
+  "d": 1250,
+  "type": "out",
+  "q": "Each set holds the financial fields a memo actually mentions (`labels`) or that the model claimed it mentions (`preds`). What does this print?\n```python\nlabels = [{\"ev\", \"debt\"}, {\"ev\"}, {\"debt\", \"capex\"}]\npreds  = [{\"ev\"}, {\"ev\", \"capex\"}, {\"debt\"}]\ntp = sum(len(p & l) for p, l in zip(preds, labels))\nfp = sum(len(p - l) for p, l in zip(preds, labels))\nfn = sum(len(l - p) for p, l in zip(preds, labels))\nprint(tp, fp, fn, round(tp / (tp + fp), 2), round(tp / (tp + fn), 2))\n```",
+  "code": "labels = [{\"ev\", \"debt\"}, {\"ev\"}, {\"debt\", \"capex\"}]\npreds  = [{\"ev\"}, {\"ev\", \"capex\"}, {\"debt\"}]\ntp = sum(len(p & l) for p, l in zip(preds, labels))\nfp = sum(len(p - l) for p, l in zip(preds, labels))\nfn = sum(len(l - p) for p, l in zip(preds, labels))\nprint(tp, fp, fn, round(tp / (tp + fp), 2), round(tp / (tp + fn), 2))",
+  "a": "3 1 2 0.75 0.6",
+  "why": "True positives 3 (ev, ev, debt); one invented field (capex in memo 2); two missed (debt in memo 1, capex in memo 3). Precision = 3/4 asks 'when it claims a field, is it right?'; recall = 3/5 asks 'how much of what's there does it find?'."
+ },
+ {
+  "id": "m10-05",
+  "m": 9,
+  "sk": "ai",
+  "d": 1250,
+  "type": "mcq",
+  "q": "Your extraction schema requires a numeric `net_debt` field. On a memo that never mentions net debt, the model confidently returns `net_debt: 45.2`. What is the best fix?",
+  "opts": [
+   "Keep the field required but add 'never guess or hallucinate numbers' to the system prompt in capitals",
+   "Raise the temperature so the model considers alternative readings of the memo before committing to a number",
+   "Make `net_debt` nullable, tell the model to return null when it isn't stated, and require a source quote you verify",
+   "Nothing needed: structured output guarantees the JSON matches the schema, so the extracted value can be trusted"
+  ],
+  "a": 2,
+  "why": "A required numeric field forces the model to produce a number, so it invents one. Give it a legitimate 'not stated' option and ground answers in quoted evidence you can verify. Schemas guarantee shape, not truth."
+ },
+ {
+  "id": "m10-06",
+  "m": 9,
+  "sk": "ai",
+  "d": 1300,
+  "type": "num",
+  "q": "You extract fields from 2,000 memos. Each call sends a 500-token system prompt plus a 4,500-token memo and returns 400 tokens. 10% of memos fail validation and are retried once with the full input again. Prices: $2.50 per million input tokens, $10 per million output tokens. What is the total cost in dollars? (2 decimals)",
+  "a": 36.3,
+  "tol": 0.01,
+  "calc": "round(2000*1.1*((500+4500)*2.5 + 400*10)/1e6, 2)",
+  "why": "Per call: 5,000 × 2.5 / 10⁶ + 400 × 10 / 10⁶ = $0.0165. Calls = 2,000 × 1.1 = 2,200, so $36.30. The system prompt is paid on every call and retries are paid in full: include both in any estimate."
+ },
+ {
+  "id": "m10-07",
+  "m": 9,
+  "sk": "ai",
+  "d": 1300,
+  "type": "py",
+  "q": "`preds` and `labels` are equal-length, non-empty lists of dicts (model output vs hand labels, aligned by position). Write `field_accuracy(preds, labels, fields)` returning `{field: accuracy}` for each field in `fields`, rounded to 3 decimals. A missing key counts as `None`. A prediction matches its label if:\n- both are `None`; or\n- both are strings and equal after stripping whitespace and lower-casing; or\n- both are numbers (int or float, not bool) and differ by at most 0.5% of the label.\nAnything else (e.g. the string `\"1200\"` vs the number `1200.0`) is a mismatch.",
+  "starter": "def field_accuracy(preds, labels, fields):\n    pass\n",
+  "ref": "def _norm_match(p, l):\n    if p is None or l is None:\n        return p is None and l is None\n    if isinstance(p, str) and isinstance(l, str):\n        return p.strip().lower() == l.strip().lower()\n    num = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool)\n    if num(p) and num(l):\n        return abs(p - l) <= 0.005 * abs(l)\n    return False\n\ndef field_accuracy(preds, labels, fields):\n    out = {}\n    for f in fields:\n        hits = sum(_norm_match(p.get(f), l.get(f)) for p, l in zip(preds, labels))\n        out[f] = round(hits / len(labels), 3)\n    return out\n",
+  "setup": "LABELS = [\n    {\"company\": \"Acme GmbH\", \"ev_m\": 250.0, \"currency\": \"EUR\"},\n    {\"company\": \"Beta Ltd\", \"ev_m\": 80.0, \"currency\": \"GBP\"},\n    {\"company\": \"Cobalt SA\", \"ev_m\": None, \"currency\": \"EUR\"},\n    {\"company\": \"Delta Inc\", \"ev_m\": 1200.0, \"currency\": \"USD\"},\n]\nPREDS = [\n    {\"company\": \" acme gmbh\", \"ev_m\": 251.0, \"currency\": \"EUR\"},\n    {\"company\": \"Beta Limited\", \"ev_m\": 80, \"currency\": \"gbp\"},\n    {\"company\": \"Cobalt SA\", \"ev_m\": 45.0},\n    {\"company\": \"Delta Inc\", \"ev_m\": \"1200\", \"currency\": \"USD\"},\n]\nA = field_accuracy(PREDS, LABELS, [\"company\", \"ev_m\", \"currency\"])\n",
+  "tests": [
+   "A[\"company\"] == 0.75",
+   "A[\"ev_m\"] == 0.5",
+   "A[\"currency\"] == 0.75",
+   "field_accuracy([{}], [{\"x\": None}], [\"x\"]) == {\"x\": 1.0}",
+   "field_accuracy([{\"v\": 1207}, {\"v\": 99.9}, {\"v\": None}], [{\"v\": 1200}, {\"v\": 100}, {\"v\": 5}], [\"v\"]) == {\"v\": 0.333}"
+  ],
+  "why": "Per-field accuracy shows where an extractor fails (names vs numbers vs currencies), which a single overall score hides. Decide the matching rules (case, whitespace, numeric tolerance, nulls) before you look at results, or you'll unconsciously grade in the model's favour."
+ },
+ {
+  "id": "m10-08",
+  "m": 9,
+  "sk": "ai",
+  "d": 1350,
+  "type": "py",
+  "q": "Model output for deal records is messy. Write `clean_record(d)` returning a new dict with exactly the keys `company`, `ev_m`, `currency` (drop any others; a missing key becomes `None`):\n- `company`: the string stripped of surrounding whitespace; `None` if it isn't a string or is empty after stripping.\n- `ev_m`: an int or float becomes a float (bools are not numbers → `None`). A string is cleaned by: stripping whitespace, removing commas, removing one leading `EUR`, `USD`, `GBP`, `€`, `$` or `£` (case-insensitive) plus any following spaces, and removing one trailing `m` or `M`; then `float()` it. If that fails (e.g. `'n/a'`, `'1.2bn'`), use `None`. Anything else → `None`.\n- `currency`: stripped and upper-cased; `None` unless it is then `EUR`, `USD` or `GBP`.",
+  "starter": "def clean_record(d):\n    pass\n",
+  "ref": "PREFIXES = (\"EUR\", \"USD\", \"GBP\", \"€\", \"$\", \"£\")\n\ndef _ev(x):\n    if isinstance(x, bool):\n        return None\n    if isinstance(x, (int, float)):\n        return float(x)\n    if not isinstance(x, str):\n        return None\n    s = x.strip().replace(\",\", \"\")\n    for p in PREFIXES:\n        if s.upper().startswith(p):\n            s = s[len(p):].strip()\n            break\n    if s[-1:] in (\"m\", \"M\"):\n        s = s[:-1].strip()\n    try:\n        return float(s)\n    except ValueError:\n        return None\n\ndef clean_record(d):\n    c = d.get(\"company\")\n    c = c.strip() if isinstance(c, str) and c.strip() else None\n    cur = d.get(\"currency\")\n    cur = cur.strip().upper() if isinstance(cur, str) else None\n    if cur not in (\"EUR\", \"USD\", \"GBP\"):\n        cur = None\n    return {\"company\": c, \"ev_m\": _ev(d.get(\"ev_m\")), \"currency\": cur}\n",
+  "tests": [
+   "clean_record({\"company\": \" Acme GmbH \", \"ev_m\": \"€1,250.5m\", \"currency\": \"eur\", \"notes\": \"x\"}) == {\"company\": \"Acme GmbH\", \"ev_m\": 1250.5, \"currency\": \"EUR\"}",
+   "clean_record({\"ev_m\": 300}) == {\"company\": None, \"ev_m\": 300.0, \"currency\": None}",
+   "clean_record({\"company\": \"Beta\", \"ev_m\": \"usd 85\", \"currency\": \" usd \"}) == {\"company\": \"Beta\", \"ev_m\": 85.0, \"currency\": \"USD\"}",
+   "clean_record({\"company\": \"\", \"ev_m\": \"1.2bn\", \"currency\": \"yen\"}) == {\"company\": None, \"ev_m\": None, \"currency\": None}",
+   "clean_record({\"company\": 42, \"ev_m\": True, \"currency\": \"GBP\"}) == {\"company\": None, \"ev_m\": None, \"currency\": \"GBP\"}",
+   "clean_record({\"company\": \"Cobalt\", \"ev_m\": \"n/a\"})[\"ev_m\"] is None"
+  ],
+  "why": "Repair what you can deterministically (whitespace, case, thousands separators, known prefixes) and turn everything else into an explicit `None` rather than a guess: `'1.2bn'` silently parsed as 1.2 would be off by a factor of 1,000."
+ },
+ {
+  "id": "m10-09",
+  "m": 9,
+  "sk": "ai",
+  "d": 1400,
+  "type": "mcq",
+  "q": "You iterated on an extraction prompt for a week, each time reading the errors on the same 20 hand-labelled memos, and it now scores 95% field accuracy on them. You're about to quote 95% to the client. What's the strongest objection?",
+  "opts": [
+   "Accuracy is the wrong measure; report the model's own confidence score for each field instead",
+   "It's measured on the memos you tuned against, so it's optimistic; score a fresh held-out set and report its size",
+   "Every output passed JSON-schema validation, so the real accuracy is likely even higher than 95%",
+   "The model may change; re-run the same 20 memos with a larger model and quote whichever score is higher"
+  ],
+  "a": 1,
+  "why": "Tuning on your test set overfits the prompt to those 20 memos, exactly like fitting a model on its test data. Keep a held-out set for the number you report, and with only 20 memos one error moves accuracy by 5 points. Self-reported confidence and schema validity don't measure correctness."
+ },
+ {
+  "id": "m10-10",
+  "m": 9,
+  "sk": "ai",
+  "d": 1450,
+  "type": "py",
+  "q": "Write `extract_with_retry(call_model, validate, max_tries=3)`. `call_model(feedback)` returns the model's raw text; `validate(obj)` returns a list of error strings (empty when valid). Your function should:\n- make the first call with `feedback=None`;\n- parse the text with `json.loads`; if parsing fails, the errors are `[\"invalid json\"]`, otherwise they are `validate(obj)`;\n- return the parsed object as soon as there are no errors;\n- otherwise call again, passing the previous attempt's error list as `feedback`, for at most `max_tries` calls in total;\n- return `None` if every attempt fails.",
+  "starter": "import json\n\ndef extract_with_retry(call_model, validate, max_tries=3):\n    pass\n",
+  "ref": "import json\n\ndef extract_with_retry(call_model, validate, max_tries=3):\n    feedback = None\n    for _ in range(max_tries):\n        raw = call_model(feedback)\n        try:\n            obj = json.loads(raw)\n        except json.JSONDecodeError:\n            feedback = [\"invalid json\"]\n            continue\n        errs = validate(obj)\n        if not errs:\n            return obj\n        feedback = errs\n    return None\n",
+  "setup": "def validate(d):\n    if not isinstance(d, dict):\n        return [\"not an object\"]\n    errs = []\n    if not isinstance(d.get(\"company\"), str):\n        errs.append(\"company\")\n    if not isinstance(d.get(\"ev_m\"), (int, float)):\n        errs.append(\"ev_m\")\n    return errs\n\ndef run(outputs, max_tries=3):\n    fb = []\n    it = iter(outputs)\n    def call_model(feedback):\n        fb.append(feedback)\n        return next(it)\n    return extract_with_retry(call_model, validate, max_tries), fb\n",
+  "tests": [
+   "run(['{\"company\": \"Acme\", \"ev_m\": 12}']) == ({\"company\": \"Acme\", \"ev_m\": 12}, [None])",
+   "run(['Sure! Here it is: {\"company\": \"Acme\"}', '{\"company\": \"Acme\", \"ev_m\": 12}']) == ({\"company\": \"Acme\", \"ev_m\": 12}, [None, [\"invalid json\"]])",
+   "run(['{\"company\": \"Acme\"}', '{\"company\": \"Acme\", \"ev_m\": \"12\"}', '{\"company\": \"Acme\", \"ev_m\": 12.0}']) == ({\"company\": \"Acme\", \"ev_m\": 12.0}, [None, [\"ev_m\"], [\"ev_m\"]])",
+   "run([\"oops\", \"oops\", \"oops\", '{\"company\": \"A\", \"ev_m\": 1}']) == (None, [None, [\"invalid json\"], [\"invalid json\"]])",
+   "run(['[1, 2]', '{\"company\": \"B\", \"ev_m\": 3}'], max_tries=2) == ({\"company\": \"B\", \"ev_m\": 3}, [None, [\"not an object\"]])"
+  ],
+  "why": "Parse, validate, and on failure retry with the specific errors as feedback, under a hard cap on attempts so cost and latency stay bounded. Returning `None` (rather than the last bad output) forces the caller to route failures to a human or a fallback."
+ }
+]

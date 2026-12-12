@@ -1,0 +1,165 @@
+[
+ {
+  "id": "m09-01",
+  "m": 8,
+  "sk": "eng",
+  "d": 1100,
+  "type": "mcq",
+  "q": "Your request to a fund-data API carries a valid, unexpired token, but your user's role isn't allowed to read LP capital-account data. Which status code should the API return?",
+  "opts": [
+   "401 Unauthorized",
+   "404 Not Found",
+   "400 Bad Request",
+   "403 Forbidden"
+  ],
+  "a": 3,
+  "why": "401 means the server doesn't know who you are (missing or invalid credentials). 403 means it knows who you are and you're not allowed. Re-sending the same token won't fix a 403."
+ },
+ {
+  "id": "m09-02",
+  "m": 8,
+  "sk": "eng",
+  "d": 1150,
+  "type": "mcq",
+  "q": "Your client receives these error codes from an API. Which set should it retry automatically with exponential backoff?",
+  "opts": [
+   "400, 422, 429",
+   "401, 403, 404",
+   "429, 502, 503",
+   "Every non-2xx response, up to 5 times"
+  ],
+  "a": 2,
+  "why": "Retry transient failures: rate limiting (429, honouring any Retry-After header) and server-side errors (5xx). A 400, 422, 401, 403 or 404 will fail the same way every time until you change the request or credentials."
+ },
+ {
+  "id": "m09-03",
+  "m": 8,
+  "sk": "eng",
+  "d": 1200,
+  "type": "num",
+  "q": "A client retries a failing request up to 5 times. It waits 0.5 s before the first retry and doubles the wait each time, but never waits more than 4 s (no jitter). If all attempts fail, how many seconds does it spend waiting in total?",
+  "a": 11.5,
+  "tol": 0.01,
+  "calc": "sum(min(0.5*2**k, 4) for k in range(5))",
+  "why": "Waits are 0.5, 1, 2, 4, then 4 (capped) = 11.5 s. Capping the delay keeps worst-case latency bounded; in production you'd add random jitter so many clients don't retry in lockstep."
+ },
+ {
+  "id": "m09-04",
+  "m": 8,
+  "sk": "eng",
+  "d": 1250,
+  "type": "mcq",
+  "q": "Your request times out and you can't tell whether the server processed it. Which request is safe to simply send again?",
+  "opts": [
+   "`POST /payments` creating a €2m capital-call transfer",
+   "`PUT /deals/42` with the deal's full updated record",
+   "`POST /emails` sending the quarterly LP letter",
+   "`PATCH /accounts/7` with body `{\"balance_delta\": -100}`"
+  ],
+  "a": 1,
+  "why": "PUT replaces the resource with the same state each time, so repeating it is idempotent. POSTs that create things and relative updates like 'subtract 100' double up when repeated; protect those with an idempotency key the server can deduplicate on."
+ },
+ {
+  "id": "m09-05",
+  "m": 8,
+  "sk": "py",
+  "d": 1250,
+  "type": "out",
+  "q": "What does this print?\n```python\nimport json\npayload = {1: \"a\", \"ev\": 1500.0, \"closed\": None, \"tags\": (\"x\", \"y\")}\nd = json.loads(json.dumps(payload))\nprint(list(d.keys()), d[\"closed\"], d[\"tags\"])\n```",
+  "code": "import json\npayload = {1: \"a\", \"ev\": 1500.0, \"closed\": None, \"tags\": (\"x\", \"y\")}\nd = json.loads(json.dumps(payload))\nprint(list(d.keys()), d[\"closed\"], d[\"tags\"])",
+  "a": "['1', 'ev', 'closed', 'tags'] None ['x', 'y']",
+  "why": "JSON object keys are always strings, so the int key 1 comes back as '1'. JSON has no tuple, so tuples serialise as arrays and load as lists; `null` maps back to `None`. Round-tripping through JSON is not lossless for Python types."
+ },
+ {
+  "id": "m09-06",
+  "m": 8,
+  "sk": "eng",
+  "d": 1250,
+  "type": "py",
+  "q": "An API pages its results with cursors. `get_page(cursor)` returns a dict `{\"items\": [...], \"next\": <cursor or None>}`; each item is a dict with an `\"id\"`. Write `fetch_all(get_page)` that:\n- starts with `get_page(None)` and follows `next` until it is `None`;\n- returns all items in order, skipping any item whose `id` was already collected (keep the first one);\n- stops if the API hands back a cursor it has already requested, so a buggy API can't loop forever.",
+  "starter": "def fetch_all(get_page):\n    pass\n",
+  "ref": "def fetch_all(get_page):\n    out, seen_ids, seen_cursors = [], set(), set()\n    cursor = None\n    while True:\n        seen_cursors.add(cursor)\n        page = get_page(cursor)\n        for item in page[\"items\"]:\n            if item[\"id\"] not in seen_ids:\n                seen_ids.add(item[\"id\"])\n                out.append(item)\n        cursor = page[\"next\"]\n        if cursor is None or cursor in seen_cursors:\n            return out\n",
+  "setup": "def run(pages):\n    log = []\n    def get_page(cursor):\n        log.append(cursor)\n        return pages[cursor]\n    items = fetch_all(get_page)\n    return items, log\n\nP1 = {None: {\"items\": [{\"id\": 1}, {\"id\": 2, \"v\": \"first\"}], \"next\": \"c2\"},\n      \"c2\": {\"items\": [{\"id\": 2, \"v\": \"again\"}, {\"id\": 3}], \"next\": \"c3\"},\n      \"c3\": {\"items\": [{\"id\": 4}], \"next\": None}}\nP_LOOP = {None: {\"items\": [{\"id\": 1}], \"next\": \"a\"},\n          \"a\": {\"items\": [{\"id\": 2}], \"next\": \"a\"}}\nP_EMPTY = {None: {\"items\": [], \"next\": None}}\n",
+  "tests": [
+   "[i[\"id\"] for i in run(P1)[0]] == [1, 2, 3, 4]",
+   "run(P1)[1] == [None, \"c2\", \"c3\"]",
+   "run(P1)[0][1] == {\"id\": 2, \"v\": \"first\"}",
+   "run(P_LOOP) == ([{\"id\": 1}, {\"id\": 2}], [None, \"a\"])",
+   "run(P_EMPTY) == ([], [None])"
+  ],
+  "why": "Follow the cursor until there is none, de-duplicate by a stable key (pages can overlap when data changes mid-crawl), and guard against repeated cursors so a misbehaving API can't hang your job."
+ },
+ {
+  "id": "m09-07",
+  "m": 8,
+  "sk": "py",
+  "d": 1300,
+  "type": "py",
+  "q": "A webhook log is newline-delimited JSON: one JSON value per line. Write `parse_events(text)` returning `(records, bad)`:\n- `records`: the parsed dicts, in order, for lines that are a JSON object with an `\"event\"` string and a `\"ts\"` integer (extra keys are fine);\n- `bad`: the 1-based line numbers of every other non-blank line (invalid JSON, not an object, missing or wrongly typed fields).\nBlank or whitespace-only lines are skipped and are not bad. Don't let one bad line crash the whole parse.",
+  "starter": "import json\n\ndef parse_events(text):\n    pass\n",
+  "ref": "import json\n\ndef parse_events(text):\n    records, bad = [], []\n    for n, line in enumerate(text.split(\"\\n\"), start=1):\n        if not line.strip():\n            continue\n        try:\n            obj = json.loads(line)\n        except json.JSONDecodeError:\n            bad.append(n)\n            continue\n        if (isinstance(obj, dict) and isinstance(obj.get(\"event\"), str)\n                and isinstance(obj.get(\"ts\"), int) and not isinstance(obj.get(\"ts\"), bool)):\n            records.append(obj)\n        else:\n            bad.append(n)\n    return records, bad\n",
+  "setup": "TEXT = \"\\n\".join([\n    '{\"event\": \"login\", \"ts\": 100}',\n    '{\"event\": \"export\", \"ts\": 105, \"rows\": 20}',\n    '',\n    '{\"event\": \"login\", \"ts\": \"110\"}',\n    '{\"event\": \"logout\" \"ts\": 120}',\n    '[\"event\", \"ts\"]',\n    '{\"ts\": 130}',\n    '   ',\n    '{\"event\": \"logout\", \"ts\": 140}',\n])\nRECS, BAD = parse_events(TEXT)\n",
+  "tests": [
+   "[r[\"ts\"] for r in RECS] == [100, 105, 140]",
+   "RECS[1] == {\"event\": \"export\", \"ts\": 105, \"rows\": 20}",
+   "BAD == [4, 5, 6, 7]",
+   "parse_events(\"\") == ([], [])",
+   "parse_events('{\"event\": \"x\", \"ts\": 1}\\nnot json') == ([{\"event\": \"x\", \"ts\": 1}], [2])"
+  ],
+  "why": "Parse each line inside its own try/except so one malformed record is quarantined (with its line number for follow-up) instead of killing the batch. Valid JSON is not valid data: check the type and required fields too, e.g. `\"110\"` is a string, not an int."
+ },
+ {
+  "id": "m09-08",
+  "m": 8,
+  "sk": "eng",
+  "d": 1300,
+  "type": "mcq",
+  "q": "You export 50,000 transactions with `?offset=…&limit=500`, sorted newest first, while new transactions keep arriving. Reconciliation shows a few transactions appear twice in your export. What's the cause and the best fix?",
+  "opts": [
+   "Rows inserted at the top shift later pages down, so some rows reappear on the next page; switch to cursor pagination and de-duplicate by ID",
+   "The API is serving stale cached pages for some offsets; add a random query parameter to every request so each page bypasses the cache",
+   "Pages of 500 exceed the gateway's response limit and come back truncated; reduce the limit to 100 so every page arrives complete",
+   "The export is too slow and overlaps the inserts; fetch all pages in parallel threads so it finishes before any new rows can arrive"
+  ],
+  "a": 0,
+  "why": "Offsets count from the top at the moment of each request, so inserts during a crawl duplicate rows (and deletes skip them). A cursor anchors each page to the last item seen, and de-duplicating by a stable ID makes the export safe to reconcile."
+ },
+ {
+  "id": "m09-09",
+  "m": 8,
+  "sk": "eng",
+  "d": 1400,
+  "type": "py",
+  "q": "Write `call_with_retry(fn, max_attempts, base_delay, sleep)`. `fn()` takes no arguments and returns a response dict such as `{\"status\": 503}`. Call `fn` at most `max_attempts` times:\n- if the status is 429 or any 5xx, it's transient: if attempts remain, call `sleep(delay)` and try again, where the delay before the k-th retry is `base_delay * 2**(k-1)`;\n- any other status (2xx, other 4xx…): return the response immediately;\n- if every attempt is transient, return the last response without sleeping after it.\nCall the `sleep` argument, not `time.sleep`, so the wrapper can be tested without waiting.",
+  "starter": "def call_with_retry(fn, max_attempts, base_delay, sleep):\n    pass\n",
+  "ref": "def call_with_retry(fn, max_attempts, base_delay, sleep):\n    for attempt in range(1, max_attempts + 1):\n        resp = fn()\n        s = resp[\"status\"]\n        if not (s == 429 or 500 <= s <= 599):\n            return resp\n        if attempt < max_attempts:\n            sleep(base_delay * 2 ** (attempt - 1))\n    return resp\n",
+  "setup": "class Flaky:\n    def __init__(self, statuses):\n        self.statuses = list(statuses)\n        self.calls = 0\n    def __call__(self):\n        s = self.statuses[min(self.calls, len(self.statuses) - 1)]\n        self.calls += 1\n        return {\"status\": s}\n\ndef run(statuses, max_attempts=4, base_delay=1):\n    f = Flaky(statuses)\n    slept = []\n    r = call_with_retry(f, max_attempts=max_attempts, base_delay=base_delay, sleep=slept.append)\n    return r[\"status\"], f.calls, slept\n",
+  "tests": [
+   "run([503, 503, 200]) == (200, 3, [1, 2])",
+   "run([404, 200]) == (404, 1, [])",
+   "run([429] * 10) == (429, 4, [1, 2, 4])",
+   "run([500, 422, 200]) == (422, 2, [1])",
+   "run([502, 200], base_delay=0.5) == (200, 2, [0.5])",
+   "run([200]) == (200, 1, [])"
+  ],
+  "why": "Retry only what can succeed on a second try (429, 5xx), grow the wait exponentially, and give up after a bounded number of attempts. Injecting `sleep` (and the HTTP call) is what makes retry logic testable without real waits or a real server."
+ },
+ {
+  "id": "m09-10",
+  "m": 8,
+  "sk": "eng",
+  "d": 1450,
+  "type": "py",
+  "q": "An API allows at most `limit` requests in any rolling `window` seconds. Given request times `timestamps` (seconds, sorted ascending), write `rejected(timestamps, limit, window)` returning the indices of requests the server rejects with 429. A request at time `t` is accepted if fewer than `limit` *accepted* requests have times strictly greater than `t - window`. Rejected requests don't count toward the limit.",
+  "starter": "def rejected(timestamps, limit, window):\n    pass\n",
+  "ref": "from collections import deque\n\ndef rejected(timestamps, limit, window):\n    accepted, out = deque(), []\n    for i, t in enumerate(timestamps):\n        while accepted and accepted[0] <= t - window:\n            accepted.popleft()\n        if len(accepted) < limit:\n            accepted.append(t)\n        else:\n            out.append(i)\n    return out\n",
+  "tests": [
+   "rejected([0, 1, 2, 3], 3, 10) == [3]",
+   "rejected([0, 1, 2, 10, 11], 3, 10) == []",
+   "rejected([0, 0, 0, 0, 5, 10, 10], 2, 10) == [2, 3, 4]",
+   "rejected([0, 6, 12, 13], 1, 10) == [1, 3]",
+   "rejected([], 5, 60) == []"
+  ],
+  "why": "Keep a queue of accepted timestamps, drop those that have aged out of the window, and admit a request only while the queue is under the limit. Knowing how a server counts lets your client pace requests instead of hammering it into 429s."
+ }
+]

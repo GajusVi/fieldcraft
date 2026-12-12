@@ -1,0 +1,166 @@
+[
+ {
+  "id": "m07-01",
+  "m": 6,
+  "sk": "data",
+  "d": 1050,
+  "type": "mcq",
+  "q": "`df` has 10 rows and the default index 0, 1, …, 9. How many rows do `df.loc[2:5]` and `df.iloc[2:5]` return?",
+  "opts": [
+   "3 and 3",
+   "4 and 3",
+   "4 and 4",
+   "3 and 4"
+  ],
+  "a": 1,
+  "why": "`loc` slices by label and includes the end label (2, 3, 4, 5). `iloc` slices by position like a Python list and excludes the end (2, 3, 4)."
+ },
+ {
+  "id": "m07-02",
+  "m": 6,
+  "sk": "data",
+  "d": 1100,
+  "type": "out",
+  "q": "What does this print?\n```python\nimport pandas as pd\ndf = pd.DataFrame({\"co\": [\"A\", \"B\", \"A\", \"C\", \"B\", \"A\"],\n                   \"rev\": [10, 5, 20, 7, 15, 30]})\nkpi = df.groupby(\"co\")[\"rev\"].agg([\"sum\", \"count\"])\nprint(kpi.loc[\"B\"].tolist(), kpi[\"sum\"].idxmax())\n```",
+  "code": "import pandas as pd\ndf = pd.DataFrame({\"co\": [\"A\", \"B\", \"A\", \"C\", \"B\", \"A\"],\n                   \"rev\": [10, 5, 20, 7, 15, 30]})\nkpi = df.groupby(\"co\")[\"rev\"].agg([\"sum\", \"count\"])\nprint(kpi.loc[\"B\"].tolist(), kpi[\"sum\"].idxmax())",
+  "a": "[20, 2] A",
+  "why": "`groupby('co')['rev'].agg(['sum','count'])` gives one row per company with a sum and a count column. B has 5 + 15 = 20 over 2 rows; A has the largest sum (60), and `idxmax` returns its index label."
+ },
+ {
+  "id": "m07-03",
+  "m": 6,
+  "sk": "data",
+  "d": 1150,
+  "type": "mcq",
+  "q": "A portfolio company's customer table has `churn_date` empty for 60% of rows. You are building a retention KPI pack. What is the best way to handle it?",
+  "opts": [
+   "Confirm why it's empty, then keep the rows and flag them as still-active customers",
+   "Drop the rows with a missing `churn_date` so the KPI is computed only on complete, reliable records",
+   "Fill the missing dates with the median `churn_date` so the column has no gaps and averages still work",
+   "Sort by sign-up date and forward-fill `churn_date`, the usual fix for gaps in time-ordered data"
+  ],
+  "a": 0,
+  "why": "Always ask why data is missing. Here, missing most likely means 'has not churned', which is information. Dropping keeps only churned customers, and imputing or forward-filling invents churn events for active customers."
+ },
+ {
+  "id": "m07-04",
+  "m": 6,
+  "sk": "data",
+  "d": 1200,
+  "type": "py",
+  "q": "`df` has columns `company`, `quarter` (e.g. `'Q1'`) and `revenue`, with possibly several rows per company and quarter. Write `quarter_pivot(df)` returning a DataFrame with one row per company (index = company names, sorted), one column per quarter that appears in the data (sorted), holding total revenue. Company–quarter combinations with no rows must show 0.",
+  "starter": "import pandas as pd\n\ndef quarter_pivot(df):\n    pass\n",
+  "ref": "import pandas as pd\n\ndef quarter_pivot(df):\n    return df.pivot_table(index=\"company\", columns=\"quarter\", values=\"revenue\",\n                          aggfunc=\"sum\", fill_value=0)\n",
+  "setup": "import pandas as pd\n_raw = pd.DataFrame({\n    \"company\": [\"Acme\", \"Acme\", \"Beta\", \"Acme\", \"Cobalt\", \"Beta\", \"Cobalt\"],\n    \"quarter\": [\"Q1\", \"Q1\", \"Q1\", \"Q3\", \"Q2\", \"Q3\", \"Q2\"],\n    \"revenue\": [10, 20, 5, 7, 4, 6, 1],\n})\nP = quarter_pivot(_raw)\n",
+  "tests": [
+   "list(P.index) == [\"Acme\", \"Beta\", \"Cobalt\"]",
+   "list(P.columns) == [\"Q1\", \"Q2\", \"Q3\"]",
+   "P.loc[\"Acme\", \"Q1\"] == 30 and P.loc[\"Cobalt\", \"Q2\"] == 5",
+   "P.loc[\"Beta\", \"Q2\"] == 0 and P.loc[\"Acme\", \"Q2\"] == 0",
+   "P.to_numpy().sum() == 53"
+  ],
+  "why": "`pivot_table(index=..., columns=..., values=..., aggfunc='sum', fill_value=0)` aggregates duplicates and fills gaps. Plain `pivot` would fail here because company–quarter pairs repeat."
+ },
+ {
+  "id": "m07-05",
+  "m": 6,
+  "sk": "data",
+  "d": 1250,
+  "type": "out",
+  "q": "What does this print?\n```python\nimport pandas as pd\ndeals = pd.DataFrame({\"co\": [\"A\", \"A\", \"B\", \"C\"], \"amt\": [10, 20, 30, 40]})\nmgrs = pd.DataFrame({\"co\": [\"A\", \"A\", \"B\", \"D\"], \"mgr\": [\"Ana\", \"Ben\", \"Cal\", \"Dee\"]})\ninner = deals.merge(mgrs, on=\"co\")\nleft = deals.merge(mgrs, on=\"co\", how=\"left\")\nprint(len(inner), len(left), left[\"amt\"].sum())\n```",
+  "code": "import pandas as pd\ndeals = pd.DataFrame({\"co\": [\"A\", \"A\", \"B\", \"C\"], \"amt\": [10, 20, 30, 40]})\nmgrs = pd.DataFrame({\"co\": [\"A\", \"A\", \"B\", \"D\"], \"mgr\": [\"Ana\", \"Ben\", \"Cal\", \"Dee\"]})\ninner = deals.merge(mgrs, on=\"co\")\nleft = deals.merge(mgrs, on=\"co\", how=\"left\")\nprint(len(inner), len(left), left[\"amt\"].sum())",
+  "a": "5 6 130",
+  "why": "Company A has 2 deals and 2 managers, so the join pairs them into 2 × 2 = 4 rows. Inner adds B (5 rows); left also keeps C with no manager (6 rows). The `amt` total jumps from 100 to 130 because A's deals are counted twice: always check row counts and key uniqueness around a merge."
+ },
+ {
+  "id": "m07-06",
+  "m": 6,
+  "sk": "data",
+  "d": 1250,
+  "type": "py",
+  "q": "An invoice export contains several versions of some invoices. `df` has columns `invoice_id`, `updated_at` (strings like `'2024-03-05 08:30'`, no ties within an invoice) and `amount`, in no particular order. Write `dedupe_latest(df)` that keeps only the most recently updated row for each invoice, sorted by `invoice_id`, with a fresh 0-based index and the same columns as `df`. Don't modify `df`.",
+  "starter": "import pandas as pd\n\ndef dedupe_latest(df):\n    pass\n",
+  "ref": "import pandas as pd\n\ndef dedupe_latest(df):\n    out = (df.assign(_t=pd.to_datetime(df[\"updated_at\"]))\n             .sort_values(\"_t\")\n             .drop_duplicates(\"invoice_id\", keep=\"last\")\n             .drop(columns=\"_t\")\n             .sort_values(\"invoice_id\")\n             .reset_index(drop=True))\n    return out\n",
+  "setup": "import pandas as pd\nraw = pd.DataFrame({\n    \"invoice_id\": [102, 101, 102, 103, 101, 102],\n    \"updated_at\": [\"2024-03-02 09:00\", \"2024-03-01 10:00\", \"2024-03-05 08:30\",\n                   \"2024-03-03 12:00\", \"2024-02-28 16:00\", \"2024-03-04 17:45\"],\n    \"amount\": [500.0, 120.0, 550.0, 80.0, 100.0, 540.0],\n})\nR = dedupe_latest(raw)\n",
+  "tests": [
+   "R[\"invoice_id\"].tolist() == [101, 102, 103]",
+   "R[\"amount\"].tolist() == [120.0, 550.0, 80.0]",
+   "list(R.index) == [0, 1, 2]",
+   "list(R.columns) == [\"invoice_id\", \"updated_at\", \"amount\"]",
+   "len(raw) == 6 and raw[\"amount\"].tolist()[0] == 500.0"
+  ],
+  "why": "Sort by the parsed timestamp, then `drop_duplicates('invoice_id', keep='last')`. `drop_duplicates` alone keeps whichever row comes first in the file, which is not necessarily the latest version."
+ },
+ {
+  "id": "m07-07",
+  "m": 6,
+  "sk": "data",
+  "d": 1300,
+  "type": "py",
+  "q": "`df` has columns `date` (strings in `YYYY-MM-DD` form, but some are missing or invalid, like `'n/a'` or `'2024-13-01'`) and `amount`. Write `monthly_revenue(df)` returning a dict mapping `'YYYY-MM'` strings to the total amount for that month, rounded to 2 decimals. Rows whose date is missing or can't be parsed are excluded.",
+  "starter": "import pandas as pd\n\ndef monthly_revenue(df):\n    pass\n",
+  "ref": "import pandas as pd\n\ndef monthly_revenue(df):\n    d = df.assign(date=pd.to_datetime(df[\"date\"], errors=\"coerce\")).dropna(subset=[\"date\"])\n    tot = d.groupby(d[\"date\"].dt.strftime(\"%Y-%m\"))[\"amount\"].sum()\n    return {k: round(float(v), 2) for k, v in tot.items()}\n",
+  "setup": "import pandas as pd\ntx = pd.DataFrame({\n    \"date\": [\"2024-01-15\", \"2024-01-31\", \"n/a\", \"2024-02-01\", None, \"2024-03-10\", \"2024-02-29\", \"2024-13-01\"],\n    \"amount\": [100.0, 50.5, 999.0, 20.0, 999.0, 30.0, 10.25, 999.0],\n})\nM = monthly_revenue(tx)\n",
+  "tests": [
+   "sorted(M) == [\"2024-01\", \"2024-02\", \"2024-03\"]",
+   "round(M[\"2024-01\"], 2) == 150.5",
+   "round(M[\"2024-02\"], 2) == 30.25 and round(M[\"2024-03\"], 2) == 30.0",
+   "round(sum(M.values()), 2) == 210.75",
+   "monthly_revenue(pd.DataFrame({\"date\": [\"2023-12-01\", \"bad\"], \"amount\": [5.0, 7.0]})) == {\"2023-12\": 5.0}"
+  ],
+  "why": "`pd.to_datetime(..., errors='coerce')` turns unparseable strings into NaT so you can drop (and count) them instead of crashing. Then group on a month key such as `dt.strftime('%Y-%m')` or `dt.to_period('M')`."
+ },
+ {
+  "id": "m07-08",
+  "m": 6,
+  "sk": "data",
+  "d": 1300,
+  "type": "mcq",
+  "q": "`orders.merge(customers, on='cust_id', how='left', validate='many_to_one')` raises a `MergeError`. What does that tell you?",
+  "opts": [
+   "Some `cust_id` values appear more than once in `orders`",
+   "Some orders have a `cust_id` that is not in `customers`",
+   "`cust_id` has a different dtype in the two tables",
+   "Some `cust_id` values appear more than once in `customers`"
+  ],
+  "a": 3,
+  "why": "`many_to_one` asserts that the right-hand keys are unique, so each order matches at most one customer. Repeated keys in `orders` are allowed (that's the 'many'), and unmatched keys are not checked; they just produce NaNs in a left join."
+ },
+ {
+  "id": "m07-09",
+  "m": 6,
+  "sk": "data",
+  "d": 1400,
+  "type": "py",
+  "q": "`sales` has columns `company`, `currency`, `amount`. `fx` has columns `currency`, `rate_to_eur` and may contain exact duplicate rows (the same currency and rate twice); every currency in `sales` appears in `fx`. Write `eur_revenue(sales, fx)` returning a dict `{company: total revenue in EUR}`, each total rounded to 2 decimals. Totals must reconcile to the cent: duplicates must not inflate them.",
+  "starter": "import pandas as pd\n\ndef eur_revenue(sales, fx):\n    pass\n",
+  "ref": "import pandas as pd\n\ndef eur_revenue(sales, fx):\n    m = sales.merge(fx.drop_duplicates(), on=\"currency\", how=\"left\", validate=\"many_to_one\")\n    m[\"eur\"] = m[\"amount\"] * m[\"rate_to_eur\"]\n    tot = m.groupby(\"company\")[\"eur\"].sum()\n    return {k: round(float(v), 2) for k, v in tot.items()}\n",
+  "setup": "import pandas as pd\nsales = pd.DataFrame({\n    \"company\": [\"Acme\", \"Acme\", \"Beta\", \"Beta\", \"Cobalt\"],\n    \"currency\": [\"EUR\", \"USD\", \"GBP\", \"USD\", \"EUR\"],\n    \"amount\": [100.0, 200.0, 50.0, 10.0, 40.0],\n})\nfx_clean = pd.DataFrame({\"currency\": [\"EUR\", \"USD\", \"GBP\"], \"rate_to_eur\": [1.0, 0.9, 1.2]})\nfx_dupes = pd.DataFrame({\"currency\": [\"EUR\", \"USD\", \"GBP\", \"USD\", \"EUR\"],\n                         \"rate_to_eur\": [1.0, 0.9, 1.2, 0.9, 1.0]})\nA = eur_revenue(sales, fx_clean)\nB = eur_revenue(sales, fx_dupes)\n",
+  "tests": [
+   "A == {\"Acme\": 280.0, \"Beta\": 69.0, \"Cobalt\": 40.0}",
+   "B == {\"Acme\": 280.0, \"Beta\": 69.0, \"Cobalt\": 40.0}",
+   "round(sum(B.values()), 2) == round((sales[\"amount\"] * sales[\"currency\"].map({\"EUR\": 1.0, \"USD\": 0.9, \"GBP\": 1.2})).sum(), 2)",
+   "len(sales) == 5 and list(sales.columns) == [\"company\", \"currency\", \"amount\"]"
+  ],
+  "why": "A lookup table with repeated keys fans the merge out and silently doubles amounts. De-duplicate the lookup first and pass `validate='many_to_one'` so a genuinely conflicting duplicate raises instead of corrupting totals."
+ },
+ {
+  "id": "m07-10",
+  "m": 6,
+  "sk": "data",
+  "d": 1450,
+  "type": "py",
+  "q": "`df` has columns `co`, `sector`, `ebitda` (float, some NaN). Write `fill_ebitda(df)` returning a copy where:\n- each missing `ebitda` is filled with the median of the known `ebitda` values in the same sector;\n- if a sector has no known values at all, use the median of all known `ebitda` values instead;\n- a new boolean column `ebitda_imputed` is `True` exactly for rows that were filled.\nDon't modify `df`; keep the row order.",
+  "starter": "import pandas as pd\n\ndef fill_ebitda(df):\n    pass\n",
+  "ref": "import pandas as pd\n\ndef fill_ebitda(df):\n    out = df.copy()\n    out[\"ebitda_imputed\"] = out[\"ebitda\"].isna()\n    sector_median = out.groupby(\"sector\")[\"ebitda\"].transform(\"median\")\n    out[\"ebitda\"] = out[\"ebitda\"].fillna(sector_median).fillna(df[\"ebitda\"].median())\n    return out\n",
+  "setup": "import pandas as pd\nnan = float(\"nan\")\nraw = pd.DataFrame({\n    \"co\": list(\"abcdefghij\"),\n    \"sector\": [\"SaaS\"] * 4 + [\"Retail\"] * 4 + [\"Energy\"] * 2,\n    \"ebitda\": [40.0, nan, nan, 60.0, 2.0, 4.0, 6.0, nan, nan, nan],\n})\nF = fill_ebitda(raw)\n",
+  "tests": [
+   "F[\"ebitda\"].tolist()[:8] == [40.0, 50.0, 50.0, 60.0, 2.0, 4.0, 6.0, 4.0]",
+   "F[\"ebitda\"].tolist()[8:] == [6.0, 6.0]",
+   "F[\"ebitda_imputed\"].tolist() == [False, True, True, False, False, False, False, True, True, True]",
+   "F[\"co\"].tolist() == list(\"abcdefghij\")",
+   "int(raw[\"ebitda\"].isna().sum()) == 5 and \"ebitda_imputed\" not in raw.columns"
+  ],
+  "why": "`groupby('sector')['ebitda'].transform('median')` returns a value aligned to every row, so it can feed `fillna` directly. Chain a second `fillna` for sectors with no data, and keep a flag column so imputed values stay visible downstream."
+ }
+]
