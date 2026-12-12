@@ -1,0 +1,174 @@
+[
+ {
+  "id": "m24-01",
+  "m": 23,
+  "sk": "py",
+  "d": 1300,
+  "type": "out",
+  "q": "A nightly job is meant to report the average of the valid sensor readings. What does it print?\n```python\nreadings = [12.0, None, 15.5, 9.0, None, 20.0]\nvalid = (r for r in readings if r is not None)\ntotal = sum(valid)\ncount = len(list(valid))\nprint(total, count)\nprint(total / count if count else \"no data\")\n```",
+  "code": "readings = [12.0, None, 15.5, 9.0, None, 20.0]\nvalid = (r for r in readings if r is not None)\ntotal = sum(valid)\ncount = len(list(valid))\nprint(total, count)\nprint(total / count if count else \"no data\")\n",
+  "a": "56.5 0\nno data",
+  "why": "A generator can be consumed only once. `sum(valid)` exhausts it, so `list(valid)` is empty and the count is 0. Materialise it first (`valid = [r for r in readings if r is not None]`) when you need to pass over the data twice."
+ },
+ {
+  "id": "m24-02",
+  "m": 23,
+  "sk": "eng",
+  "d": 1350,
+  "type": "py",
+  "q": "This helper sends CRM records to a partner API in batches. Totals in the partner's system always come out slightly short. Fix `make_batches(records, size)` so it returns consecutive batches of at most `size` records that cover every record, in order, with no empty batches.",
+  "starter": "def make_batches(records, size):\n    batches = []\n    for i in range(len(records) // size):\n        batches.append(records[i * size:(i + 1) * size])\n    return batches\n",
+  "ref": "def make_batches(records, size):\n    return [records[i:i + size] for i in range(0, len(records), size)]\n",
+  "tests": [
+   "[len(b) for b in make_batches(list(range(250)), 100)] == [100, 100, 50]",
+   "make_batches(list(range(250)), 100)[-1][-1] == 249",
+   "make_batches([], 100) == []",
+   "make_batches(list(range(200)), 100) == [list(range(100)), list(range(100, 200))]",
+   "make_batches([\"a\", \"b\"], 5) == [[\"a\", \"b\"]]",
+   "sum(len(b) for b in make_batches(list(range(1001)), 7)) == 1001"
+  ],
+  "why": "`len(records) // size` drops the final partial batch. Step through start offsets instead: `range(0, len(records), size)`. The quick patch `// size + 1` adds an empty batch whenever the length is an exact multiple, so test the boundaries: empty input, an exact multiple and a remainder."
+ },
+ {
+  "id": "m24-03",
+  "m": 23,
+  "sk": "py",
+  "d": 1400,
+  "type": "py",
+  "q": "A validation step collects error messages for each record. In the pipeline, clean records are reported with errors that belong to earlier records. Fix `validate(record, errors=...)` so that, called without `errors`, it returns a new list holding only that record's errors; if the caller passes their own list, append to it and return that same list.",
+  "starter": "def validate(record, errors=[]):\n    if not record.get(\"id\"):\n        errors.append(\"missing id\")\n    amount = record.get(\"amount\")\n    if amount is None or amount < 0:\n        errors.append(\"bad amount\")\n    return errors\n",
+  "ref": "def validate(record, errors=None):\n    if errors is None:\n        errors = []\n    if not record.get(\"id\"):\n        errors.append(\"missing id\")\n    amount = record.get(\"amount\")\n    if amount is None or amount < 0:\n        errors.append(\"bad amount\")\n    return errors\n",
+  "tests": [
+   "validate({\"id\": 1, \"amount\": -5}) == [\"bad amount\"] and validate({\"id\": 2, \"amount\": 10}) == []",
+   "validate({\"amount\": 3}) == [\"missing id\"]",
+   "validate({}) == [\"missing id\", \"bad amount\"]",
+   "validate({\"id\": 4, \"amount\": 0}) == []",
+   "(lambda mine: validate({\"id\": 3}, mine) is mine and mine == [\"x\", \"bad amount\"])([\"x\"])"
+  ],
+  "why": "A default value is evaluated once, when the function is defined, so every call without `errors` shares and keeps growing the same list. Use `errors=None` and create a fresh list inside the function."
+ },
+ {
+  "id": "m24-04",
+  "m": 23,
+  "sk": "eng",
+  "d": 1450,
+  "type": "mcq",
+  "q": "You've built a new demand-forecast model for a grocery chain's 120 stores; store managers use its output to place daily orders. Offline, it beats the current model on last year's data. How should you roll it out?",
+  "opts": [
+   "Run it in shadow mode next to the current model for a couple of weeks, then switch a few stores over behind a feature flag, with guardrail metrics (waste, stock-outs) and rollback criteria agreed in advance, before widening",
+   "Switch all 120 stores over one weekend, when volumes are lowest, so every store benefits at once and results aren't muddied by a mixed estate",
+   "Start with the 10 stores where the current model is least accurate, since that's where the new model's upside is largest",
+   "Ship it to all stores, since it already won offline, and monitor forecast error daily so you can retrain quickly if it drifts"
+  ],
+  "a": 0,
+  "why": "An offline win doesn't guarantee a live one: live data, pipelines and how managers react all differ. Shadow mode tests the live pipeline without risk, a flagged canary limits the blast radius, and guardrails and rollback criteria agreed beforehand make the go/no-go call objective. The worst stores aren't representative, and a big-bang switch leaves nothing to compare against."
+ },
+ {
+  "id": "m24-05",
+  "m": 23,
+  "sk": "eng",
+  "d": 1500,
+  "type": "py",
+  "q": "A property-management platform splits a shared utility bill between `n` tenants. Finance found that the shares often don't add up to the bill. Fix `split_bill(total, n)`: `total` is a euro amount given as a float with at most 2 decimals. Return a list of `n` **integer amounts in cents** that sum exactly to the total and differ from each other by at most 1 cent, with any larger shares first.",
+  "starter": "def split_bill(total, n):\n    share = round(total / n, 2)\n    return [int(share * 100)] * n\n",
+  "ref": "def split_bill(total, n):\n    cents = round(total * 100)\n    base, extra = divmod(cents, n)\n    return [base + 1] * extra + [base] * (n - extra)\n",
+  "tests": [
+   "split_bill(100.00, 3) == [3334, 3333, 3333]",
+   "split_bill(0.29, 1) == [29] and split_bill(4.35, 2) == [218, 217]",
+   "split_bill(10, 4) == [250, 250, 250, 250]",
+   "split_bill(0.05, 3) == [2, 2, 1]",
+   "sum(split_bill(1234.57, 7)) == 123457 and max(split_bill(1234.57, 7)) - min(split_bill(1234.57, 7)) <= 1",
+   "all(isinstance(x, int) for x in split_bill(19.99, 4))"
+  ],
+  "why": "Convert to integer cents once with `round(total * 100)` (`int()` truncates: 0.29 × 100 is 28.999…), then hand out the remainder: `divmod(cents, n)` gives the base share and how many tenants get one extra cent. Rounding each share separately can never guarantee the parts sum to the whole."
+ },
+ {
+  "id": "m24-06",
+  "m": 23,
+  "sk": "eng",
+  "d": 1500,
+  "type": "py",
+  "q": "A fleet-telematics service counts alerts per day for a report defined in **UTC**. Devices send ISO-8601 timestamps with their local offset, e.g. `\"2026-03-29T00:30:00+02:00\"`, or with `Z` for UTC. The report doesn't match the data warehouse. Fix `alerts_per_utc_day(timestamps)` so it returns `{\"YYYY-MM-DD\": count}` keyed by the **UTC** date of each alert.",
+  "starter": "from datetime import datetime\n\ndef alerts_per_utc_day(timestamps):\n    counts = {}\n    for ts in timestamps:\n        day = datetime.fromisoformat(ts).date().isoformat()\n        counts[day] = counts.get(day, 0) + 1\n    return counts\n",
+  "ref": "from datetime import datetime, timezone\n\ndef alerts_per_utc_day(timestamps):\n    counts = {}\n    for ts in timestamps:\n        dt = datetime.fromisoformat(ts.replace(\"Z\", \"+00:00\"))\n        day = dt.astimezone(timezone.utc).date().isoformat()\n        counts[day] = counts.get(day, 0) + 1\n    return counts\n",
+  "tests": [
+   "alerts_per_utc_day([\"2026-03-29T00:30:00+02:00\"]) == {\"2026-03-28\": 1}",
+   "alerts_per_utc_day([\"2026-03-28T23:30:00-05:00\", \"2026-03-29T10:00:00Z\"]) == {\"2026-03-29\": 2}",
+   "alerts_per_utc_day([\"2026-06-01T12:00:00+00:00\", \"2026-06-01T13:00:00+01:00\", \"2026-06-02T01:00:00+02:00\"]) == {\"2026-06-01\": 3}",
+   "alerts_per_utc_day([\"2026-01-15T09:00:00Z\", \"2026-01-15T18:45:00Z\"]) == {\"2026-01-15\": 2}",
+   "alerts_per_utc_day([]) == {}"
+  ],
+  "why": "`.date()` on an offset-aware datetime gives the date in the timestamp's own offset, so alerts near midnight land on the wrong day. Convert first with `.astimezone(timezone.utc)`, then take the date. Bucket by the timezone the report is defined in, and test around midnight."
+ },
+ {
+  "id": "m24-07",
+  "m": 23,
+  "sk": "eng",
+  "d": 1550,
+  "type": "mcq",
+  "q": "An upstream billing team changed their `invoice_amount` field from euros to cents without telling anyone. Your pipeline ran 'successfully' every night, and the CFO's dashboard showed revenue up 100× for three days before anyone noticed. Which change best prevents this class of failure?",
+  "opts": [
+   "Agree a data contract with the billing team (schema, units, allowed ranges, how changes are announced) and enforce it at ingestion with checks that block or quarantine a violating load and alert both teams",
+   "Wrap every pipeline step in try/except and log the exceptions, so failures are recorded instead of passing silently",
+   "Add more unit tests for your transformation code, using the existing fixture files",
+   "Ask an analyst to review the dashboard every morning before the CFO sees it"
+  ],
+  "a": 0,
+  "why": "Nothing raised an error: the data had the right type but the wrong meaning. A contract makes the producer's promises explicit, and range and volume checks at the boundary turn a silent semantic change into a loud, blocked load. Exception handling and unit tests on old fixtures can't see it, and manual review is slow and unreliable."
+ },
+ {
+  "id": "m24-08",
+  "m": 23,
+  "sk": "eng",
+  "d": 1600,
+  "type": "py",
+  "q": "A revenue report joins orders to a CRM export to total revenue by region. Since a CRM migration, almost every order lands under `\"UNKNOWN\"`. Orders give `customer_id` as an int (e.g. `17`). The new CRM export gives `id` as a string that may have leading zeros or spaces (e.g. `\" 0017\"`), and it can hold **several rows per customer**, one per update, with an `updated_at` date (`'YYYY-MM-DD'`, never tied for one customer); the row with the latest `updated_at` is the current one, whatever its position in the list. Fix `revenue_by_region(orders, customers)` so each order uses its customer's current region; orders with no matching customer still go under `\"UNKNOWN\"`. Return `{region: total}`.",
+  "starter": "def revenue_by_region(orders, customers):\n    region_of = {c[\"id\"]: c[\"region\"] for c in customers}\n    totals = {}\n    for o in orders:\n        region = region_of.get(o[\"customer_id\"], \"UNKNOWN\")\n        totals[region] = totals.get(region, 0) + o[\"amount\"]\n    return totals\n",
+  "ref": "def revenue_by_region(orders, customers):\n    current = {}\n    for c in customers:\n        cid = int(c[\"id\"].strip())\n        if cid not in current or c[\"updated_at\"] > current[cid][\"updated_at\"]:\n            current[cid] = c\n    totals = {}\n    for o in orders:\n        c = current.get(o[\"customer_id\"])\n        region = c[\"region\"] if c else \"UNKNOWN\"\n        totals[region] = totals.get(region, 0) + o[\"amount\"]\n    return totals\n",
+  "setup": "C = [\n    {\"id\": \"0017\", \"region\": \"North\", \"updated_at\": \"2025-06-01\"},\n    {\"id\": \" 42\", \"region\": \"South\", \"updated_at\": \"2026-01-10\"},\n    {\"id\": \"17\", \"region\": \"West\", \"updated_at\": \"2026-02-01\"},\n    {\"id\": \"0008 \", \"region\": \"East\", \"updated_at\": \"2026-03-05\"},\n    {\"id\": \"042\", \"region\": \"North\", \"updated_at\": \"2025-11-30\"},\n]\nO = [\n    {\"order_id\": 1, \"customer_id\": 17, \"amount\": 100},\n    {\"order_id\": 2, \"customer_id\": 42, \"amount\": 250},\n    {\"order_id\": 3, \"customer_id\": 8, \"amount\": 75},\n    {\"order_id\": 4, \"customer_id\": 99, \"amount\": 40},\n    {\"order_id\": 5, \"customer_id\": 42, \"amount\": 50},\n]\n",
+  "tests": [
+   "revenue_by_region(O, C) == {\"West\": 100, \"South\": 300, \"East\": 75, \"UNKNOWN\": 40}",
+   "revenue_by_region([{\"order_id\": 7, \"customer_id\": 42, \"amount\": 5}], C) == {\"South\": 5}",
+   "revenue_by_region([{\"order_id\": 9, \"customer_id\": 8, \"amount\": 10}], C) == {\"East\": 10}",
+   "revenue_by_region(O, []) == {\"UNKNOWN\": 515}",
+   "revenue_by_region([], C) == {}"
+  ],
+  "why": "A join key must have the same type and format on both sides: `17` never equals `\" 0017\"`, so normalise with `int(...)`. And a lookup dict silently keeps the last row per key; when the right-hand side isn't one row per key, decide explicitly which row wins (here the latest `updated_at`) before joining."
+ },
+ {
+  "id": "m24-09",
+  "m": 23,
+  "sk": "eng",
+  "d": 1650,
+  "type": "mcq",
+  "q": "An insurer's claims-triage model sends claims it scores as high-risk to a manual-review team. Overnight, the share of claims flagged high-risk jumped from 8% to 31% and the review queue is overflowing. Nothing was deployed yesterday, and true outcomes for claims arrive only after about 60 days. What should you do first?",
+  "opts": [
+   "Treat it as an incident: tell the review team, cap or pause the auto-routing (falling back to the previous manual triage), and check the model's inputs for upstream changes such as new nulls, units or category codes",
+   "Retrain the model on the last month of claims so it adapts to the new distribution, and redeploy it today",
+   "Keep the model running until the 60-day outcomes arrive, since only labels can show whether accuracy has really dropped",
+   "Roll back to the previous model version, since a sudden jump almost always comes from a bad release"
+  ],
+  "a": 0,
+  "why": "A sudden shift in the prediction distribution with no deploy usually points to an input change upstream. Mitigate first (limit the business impact and keep users informed), then diagnose with input-drift and data-quality checks. Retraining on possibly broken data, or waiting 60 days for labels, leaves the harm running, and there is no release to roll back."
+ },
+ {
+  "id": "m24-10",
+  "m": 23,
+  "sk": "eng",
+  "d": 1700,
+  "type": "py",
+  "q": "This wrapper calls a flaky payments-provider API. During an outage it hammered the provider with requests, and failed payments silently returned `None`, so orders were marked as paid. Fix `call_with_retry(fn, retries, base_delay, sleep)`:\n- call `fn()` and return its result as soon as it succeeds;\n- if it raises `TransientError`, retry up to `retries` more times, calling `sleep(base_delay * 2 ** k)` before retry number k + 1 (k = 0, 1, 2, …), so the waits are 1×, 2×, 4× … the base delay, with no sleep after the final attempt;\n- any other exception must propagate immediately, without retrying;\n- if every attempt raises `TransientError`, re-raise the last one (never return `None`).\n\nKeep the `TransientError` class. `sleep` is passed in so tests don't wait.",
+  "starter": "class TransientError(Exception):\n    pass\n\n\ndef call_with_retry(fn, retries, base_delay, sleep):\n    for attempt in range(retries):\n        try:\n            return fn()\n        except Exception:\n            pass\n",
+  "ref": "class TransientError(Exception):\n    pass\n\n\ndef call_with_retry(fn, retries, base_delay, sleep):\n    for k in range(retries + 1):\n        try:\n            return fn()\n        except TransientError:\n            if k == retries:\n                raise\n            sleep(base_delay * 2 ** k)\n",
+  "setup": "def _make_fn(outcomes):\n    calls = []\n    def fn():\n        calls.append(1)\n        o = outcomes[len(calls) - 1]\n        if isinstance(o, BaseException):\n            raise o\n        return o\n    return fn, calls\n\ndef run(outcomes, retries=3, base=0.5):\n    fn, calls = _make_fn(outcomes)\n    slept = []\n    try:\n        res = (\"ok\", call_with_retry(fn, retries, base, slept.append))\n    except TransientError:\n        res = (\"transient\",)\n    except ValueError:\n        res = (\"value\",)\n    return res, len(calls), slept\n",
+  "tests": [
+   "run([\"paid\"]) == ((\"ok\", \"paid\"), 1, [])",
+   "run([TransientError(), TransientError(), \"paid\"]) == ((\"ok\", \"paid\"), 3, [0.5, 1.0])",
+   "run([TransientError()] * 4) == ((\"transient\",), 4, [0.5, 1.0, 2.0])",
+   "run([ValueError(\"card declined\"), \"paid\"]) == ((\"value\",), 1, [])",
+   "run([TransientError(), TransientError()], retries=1, base=2) == ((\"transient\",), 2, [2])",
+   "run([TransientError(), \"paid\"], retries=0) == ((\"transient\",), 1, [])"
+  ],
+  "why": "Retry only errors that can succeed on a second try, back off exponentially so you don't pile onto a struggling service, and when you give up, raise: `except Exception: pass` turns a failed payment into a silent `None`. Note the attempt count too: `retries` retries means `retries + 1` calls."
+ }
+]

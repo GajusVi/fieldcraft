@@ -5,8 +5,9 @@
 
 const SKILLS = { py: 'Python', sql: 'SQL', data: 'Data analysis', algo: 'Algorithms', eng: 'Engineering', ml: 'Machine learning', ai: 'Applied AI', strat: 'Deployment strategy' };
 const TARGETS = {
-  ds: { t: 'Deployment Strategist', w: { strat: .2, sql: .2, py: .15, data: .15, ai: .1, eng: .1, ml: .05, algo: .05 } },
-  fde: { t: 'Forward Deployed Engineer', w: { py: .2, eng: .2, algo: .15, sql: .15, ai: .1, data: .1, ml: .05, strat: .05 } },
+  // Weights from research/roles-ds.md §8 and research/roles-fde.md (Dec 2026 job-posting and interview-loop research).
+  ds: { t: 'Deployment Strategist', w: { strat: .33, sql: .17, data: .15, ai: .11, py: .09, eng: .07, algo: .04, ml: .04 } },
+  fde: { t: 'Forward Deployed Engineer', w: { py: .2, eng: .2, ai: .15, strat: .12, sql: .1, algo: .1, data: .08, ml: .05 } },
 };
 const BAR = 1500, R0 = 1000, RD0 = 300, VOL0 = 0.06, ITEM_RD = 60, RERATE_DAYS = 30, RD_DRIFT = 8, COOLDOWN_H = 8;
 const BANDS = [[1900, 'Elite'], [1700, 'Strong'], [1500, 'Junior-ready'], [1300, 'Associate'], [1100, 'Analyst'], [900, 'Operator'], [0, 'Recruit']];

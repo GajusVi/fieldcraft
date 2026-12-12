@@ -1,0 +1,184 @@
+[
+ {
+  "id": "m25-01",
+  "m": 24,
+  "sk": "py",
+  "d": 1350,
+  "type": "out",
+  "q": "You've inherited a warehouse's stock-allocation script. What does it print?\n```python\nstock = {\"A\": 5, \"B\": 2}\n# (order_id, sku, qty, priority); a lower priority number ships first\norders = [(\"o1\", \"A\", 3, 2), (\"o2\", \"B\", 3, 1), (\"o3\", \"A\", 4, 1), (\"o4\", \"B\", 1, 2)]\nshipped = []\nfor oid, sku, qty, prio in sorted(orders, key=lambda o: (o[3], o[0])):\n    take = min(qty, stock[sku])\n    if take:\n        stock[sku] -= take\n        shipped.append(f\"{oid}:{take}\")\nprint(shipped, stock)\n```",
+  "code": "stock = {\"A\": 5, \"B\": 2}\n# (order_id, sku, qty, priority); a lower priority number ships first\norders = [(\"o1\", \"A\", 3, 2), (\"o2\", \"B\", 3, 1), (\"o3\", \"A\", 4, 1), (\"o4\", \"B\", 1, 2)]\nshipped = []\nfor oid, sku, qty, prio in sorted(orders, key=lambda o: (o[3], o[0])):\n    take = min(qty, stock[sku])\n    if take:\n        stock[sku] -= take\n        shipped.append(f\"{oid}:{take}\")\nprint(shipped, stock)\n",
+  "a": "['o2:2', 'o3:4', 'o1:1'] {'A': 0, 'B': 0}",
+  "why": "Sorting on `(priority, order_id)` gives o2, o3, o1, o4. o2 takes both B units, o3 takes 4 of the 5 A units, o1 gets the last A unit (partial fill), and o4 finds B empty, so `take` is 0 and nothing is recorded. Trace the sort key first: it decides everything else."
+ },
+ {
+  "id": "m25-02",
+  "m": 24,
+  "sk": "sql",
+  "d": 1400,
+  "type": "sql",
+  "q": "Table `orders(id, customer_id, order_date)` (dates 'YYYY-MM-DD'). Return the `customer_id` of every customer whose **first-ever** order was in January 2026 and who placed another order 1 to 30 days (inclusive) after that first order. A second order on the same day as the first doesn't count.",
+  "setup": "CREATE TABLE orders(id INTEGER PRIMARY KEY, customer_id INTEGER, order_date TEXT);INSERT INTO orders(customer_id, order_date) VALUES (1,'2026-01-05'),(1,'2026-01-20'),(2,'2025-12-20'),(2,'2026-01-03'),(2,'2026-01-20'),(3,'2026-01-10'),(3,'2026-02-15'),(4,'2026-01-31'),(4,'2026-03-02'),(5,'2026-01-12'),(5,'2026-01-12'),(5,'2026-03-01'),(6,'2026-02-02'),(6,'2026-02-10'),(7,'2026-01-25'),(7,'2026-02-25'),(8,'2026-01-08'),(9,'2025-01-10'),(9,'2025-01-15');",
+  "ref": "WITH f AS (SELECT customer_id, MIN(order_date) AS first_date FROM orders GROUP BY customer_id) SELECT customer_id FROM f WHERE first_date >= '2026-01-01' AND first_date < '2026-02-01' AND EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = f.customer_id AND julianday(o.order_date) - julianday(f.first_date) BETWEEN 1 AND 30);",
+  "alt": [
+   "SELECT DISTINCT f.customer_id FROM (SELECT customer_id, MIN(order_date) AS fd FROM orders GROUP BY customer_id) f JOIN orders o ON o.customer_id = f.customer_id WHERE f.fd LIKE '2026-01-%' AND julianday(o.order_date) - julianday(f.fd) BETWEEN 1 AND 30;",
+   "SELECT DISTINCT customer_id FROM (SELECT customer_id, order_date, MIN(order_date) OVER (PARTITION BY customer_id) AS fd FROM orders) WHERE strftime('%Y-%m', fd) = '2026-01' AND julianday(order_date) - julianday(fd) BETWEEN 1 AND 30;"
+  ],
+  "wrong": [
+   "WITH f AS (SELECT customer_id, MIN(order_date) AS first_date FROM orders GROUP BY customer_id) SELECT customer_id FROM f WHERE first_date LIKE '2026-01-%' AND EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = f.customer_id AND julianday(o.order_date) - julianday(f.first_date) BETWEEN 0 AND 30);",
+   "WITH f AS (SELECT customer_id, MIN(order_date) AS first_date FROM orders GROUP BY customer_id) SELECT customer_id FROM f WHERE first_date LIKE '2026-01-%' AND EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = f.customer_id AND julianday(o.order_date) - julianday(f.first_date) >= 1 AND julianday(o.order_date) - julianday(f.first_date) < 30);",
+   "SELECT DISTINCT a.customer_id FROM orders a JOIN orders b ON a.customer_id = b.customer_id WHERE a.order_date LIKE '2026-01-%' AND julianday(b.order_date) - julianday(a.order_date) BETWEEN 1 AND 30;",
+   "WITH f AS (SELECT customer_id, MIN(order_date) AS first_date FROM orders GROUP BY customer_id) SELECT customer_id FROM f WHERE strftime('%m', first_date) = '01' AND EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = f.customer_id AND julianday(o.order_date) - julianday(f.first_date) BETWEEN 1 AND 30);"
+  ],
+  "why": "Find each customer's first order with `MIN(order_date)` per customer, filter that to January 2026 (year and month), then look for another order with `julianday` difference BETWEEN 1 AND 30. Watch three traps: the first order matches itself at 0 days, 'within 30 days' includes day 30, and any order in January isn't the same as the first-ever order."
+ },
+ {
+  "id": "m25-03",
+  "m": 24,
+  "sk": "strat",
+  "d": 1450,
+  "type": "mcq",
+  "q": "In a decomposition interview: a hospital's COO asks for 'an ML model that predicts which emergency department patients will be admitted', to cut ED waiting times. What is the strongest way to scope the MVP?",
+  "opts": [
+   "Identify the decision the prediction would change (e.g. bed managers requesting a ward bed at triage instead of after the doctor's review), check that an earlier request really saves time there, then scope a triage-time flag in one department, measured on time from admission decision to bed",
+   "Start by gathering every available data source (EHR, labs, imaging, staffing rotas) so the model has the richest features, then decide how the predictions will be used",
+   "Build the most accurate admission model possible first, since once it's accurate enough clinicians will find ways to use it",
+   "Propose a real-time dashboard of predicted admissions for every department, since waiting times are a hospital-wide problem"
+  ],
+  "a": 0,
+  "why": "A prediction only creates value if it changes an action. Work from the decision to the time it could save, then to the data and model needed, and start where you can measure it. Hoarding data, chasing accuracy first and hospital-wide dashboards all skip the decision and delay real feedback."
+ },
+ {
+  "id": "m25-04",
+  "m": 24,
+  "sk": "algo",
+  "d": 1450,
+  "type": "py",
+  "q": "An operating theatre is open from `day_start` to `day_end` (minutes after midnight). `bookings` is a list of `(start, end)` intervals in minutes: unsorted, possibly overlapping, nested or touching, and possibly extending outside opening hours. Write `free_slots(bookings, day_start, day_end, min_len)` that returns the free gaps within opening hours as a sorted list of `(start, end)` tuples, keeping only gaps at least `min_len` minutes long (`min_len` ≥ 1).",
+  "starter": "def free_slots(bookings, day_start, day_end, min_len):\n    pass\n",
+  "ref": "def free_slots(bookings, day_start, day_end, min_len):\n    free, cur = [], day_start\n    for s, e in sorted(bookings):\n        s, e = max(s, day_start), min(e, day_end)\n        if s >= e:\n            continue\n        if s - cur >= min_len:\n            free.append((cur, s))\n        cur = max(cur, e)\n    if day_end - cur >= min_len:\n        free.append((cur, day_end))\n    return free\n",
+  "tests": [
+   "free_slots([(540, 600), (660, 720)], 480, 1020, 30) == [(480, 540), (600, 660), (720, 1020)]",
+   "free_slots([(600, 700), (480, 520), (650, 800), (800, 900)], 480, 1020, 30) == [(520, 600), (900, 1020)]",
+   "free_slots([(500, 900), (600, 700)], 480, 1020, 30) == [(900, 1020)]",
+   "free_slots([(400, 500), (1000, 1100)], 480, 1020, 10) == [(500, 1000)]",
+   "free_slots([(500, 510), (530, 600)], 480, 620, 20) == [(480, 500), (510, 530), (600, 620)]",
+   "free_slots([], 480, 1020, 60) == [(480, 1020)] and free_slots([(480, 1020)], 480, 1020, 1) == []"
+  ],
+  "why": "Sort by start, clip each booking to opening hours, and sweep with a 'busy until' pointer: a gap exists when the next booking starts after it. Advance the pointer with `max(cur, end)`, not `end`, or a booking nested inside a longer one will open a fake gap."
+ },
+ {
+  "id": "m25-05",
+  "m": 24,
+  "sk": "eng",
+  "d": 1500,
+  "type": "py",
+  "q": "You've inherited this module from a logistics client; read it before changing anything. Add support for a new carrier, **SKY**, whose lines look like `SKY,<tracking>,<status word>,<unix seconds>`, e.g. `SKY,SK300,TRANSIT,1777627800`. The status words `PICKUP`, `TRANSIT`, `OUTFORDELIVERY` and `DELIVERED` map to the same four statuses as the existing codes, and the timestamp must come out in the module's existing format (a naive UTC ISO string such as `2026-05-01T09:30:00`). Malformed SKY lines (unknown status word, non-numeric time, wrong number of fields) must be rejected like any other bad line, and ACME and BOLT must keep working.",
+  "starter": "\"\"\"Normalise carrier status feeds into (tracking_id, status, timestamp) tuples.\n\nAll carriers report UTC times. Timestamps are returned as naive ISO strings,\ne.g. \"2026-05-01T08:15:00\", so they compare correctly as strings.\n\"\"\"\nfrom datetime import datetime, timezone\n\nSTATUS_MAP = {\n    \"PU\": \"picked_up\",\n    \"IT\": \"in_transit\",\n    \"OD\": \"out_for_delivery\",\n    \"DL\": \"delivered\",\n}\n\n\ndef _parse_acme(line):\n    # ACME|<tracking>|<code>|<YYYYmmddHHMM>\n    _, tracking, code, ts = line.split(\"|\")\n    when = datetime.strptime(ts, \"%Y%m%d%H%M\")\n    return tracking, STATUS_MAP[code], when.isoformat()\n\n\ndef _parse_bolt(line):\n    # BOLT;<code>;<tracking>;<DD/MM/YYYY HH:MM>\n    _, code, tracking, ts = line.split(\";\")\n    when = datetime.strptime(ts, \"%d/%m/%Y %H:%M\")\n    return tracking, STATUS_MAP[code], when.isoformat()\n\n\nPARSERS = {\n    \"ACME\": _parse_acme,\n    \"BOLT\": _parse_bolt,\n}\n\n\ndef carrier_of(line):\n    for name in PARSERS:\n        if line.startswith(name):\n            return name\n    return None\n\n\ndef normalise(lines):\n    \"\"\"Return (events, rejected). Unknown carriers and malformed lines are rejected.\"\"\"\n    events, rejected = [], []\n    for line in lines:\n        line = line.strip()\n        if not line:\n            continue\n        name = carrier_of(line)\n        if name is None:\n            rejected.append(line)\n            continue\n        try:\n            events.append(PARSERS[name](line))\n        except (ValueError, KeyError):\n            rejected.append(line)\n    return events, rejected\n\n\ndef latest_status(events):\n    \"\"\"Latest status per tracking id, by timestamp.\"\"\"\n    best = {}\n    for tracking, status, ts in events:\n        if tracking not in best or ts > best[tracking][1]:\n            best[tracking] = (status, ts)\n    return {t: s for t, (s, _) in best.items()}\n",
+  "ref": "\"\"\"Normalise carrier status feeds into (tracking_id, status, timestamp) tuples.\n\nAll carriers report UTC times. Timestamps are returned as naive ISO strings,\ne.g. \"2026-05-01T08:15:00\", so they compare correctly as strings.\n\"\"\"\nfrom datetime import datetime, timezone\n\nSTATUS_MAP = {\n    \"PU\": \"picked_up\",\n    \"IT\": \"in_transit\",\n    \"OD\": \"out_for_delivery\",\n    \"DL\": \"delivered\",\n}\n\n\ndef _parse_acme(line):\n    # ACME|<tracking>|<code>|<YYYYmmddHHMM>\n    _, tracking, code, ts = line.split(\"|\")\n    when = datetime.strptime(ts, \"%Y%m%d%H%M\")\n    return tracking, STATUS_MAP[code], when.isoformat()\n\n\ndef _parse_bolt(line):\n    # BOLT;<code>;<tracking>;<DD/MM/YYYY HH:MM>\n    _, code, tracking, ts = line.split(\";\")\n    when = datetime.strptime(ts, \"%d/%m/%Y %H:%M\")\n    return tracking, STATUS_MAP[code], when.isoformat()\n\n\nSKY_STATUS = {\n    \"PICKUP\": \"picked_up\",\n    \"TRANSIT\": \"in_transit\",\n    \"OUTFORDELIVERY\": \"out_for_delivery\",\n    \"DELIVERED\": \"delivered\",\n}\n\n\ndef _parse_sky(line):\n    # SKY,<tracking>,<status word>,<unix seconds>\n    _, tracking, word, ts = line.split(\",\")\n    when = datetime.fromtimestamp(int(ts), timezone.utc).replace(tzinfo=None)\n    return tracking, SKY_STATUS[word], when.isoformat()\n\n\nPARSERS = {\n    \"ACME\": _parse_acme,\n    \"BOLT\": _parse_bolt,\n    \"SKY\": _parse_sky,\n}\n\n\ndef carrier_of(line):\n    for name in PARSERS:\n        if line.startswith(name):\n            return name\n    return None\n\n\ndef normalise(lines):\n    \"\"\"Return (events, rejected). Unknown carriers and malformed lines are rejected.\"\"\"\n    events, rejected = [], []\n    for line in lines:\n        line = line.strip()\n        if not line:\n            continue\n        name = carrier_of(line)\n        if name is None:\n            rejected.append(line)\n            continue\n        try:\n            events.append(PARSERS[name](line))\n        except (ValueError, KeyError):\n            rejected.append(line)\n    return events, rejected\n\n\ndef latest_status(events):\n    \"\"\"Latest status per tracking id, by timestamp.\"\"\"\n    best = {}\n    for tracking, status, ts in events:\n        if tracking not in best or ts > best[tracking][1]:\n            best[tracking] = (status, ts)\n    return {t: s for t, (s, _) in best.items()}\n",
+  "tests": [
+   "normalise([\"SKY,SK300,TRANSIT,1777627800\"]) == ([(\"SK300\", \"in_transit\", \"2026-05-01T09:30:00\")], [])",
+   "[normalise([\"SKY,X,\" + w + \",1777627800\"])[0][0][1] for w in [\"PICKUP\", \"TRANSIT\", \"OUTFORDELIVERY\", \"DELIVERED\"]] == [\"picked_up\", \"in_transit\", \"out_for_delivery\", \"delivered\"]",
+   "normalise([\"SKY,SK301,LOST,1777627800\", \"SKY,SK302,DELIVERED,soon\", \"SKY,SK303,DELIVERED\"]) == ([], [\"SKY,SK301,LOST,1777627800\", \"SKY,SK302,DELIVERED,soon\", \"SKY,SK303,DELIVERED\"])",
+   "normalise([\"ACME|AC100|PU|202605010815\", \"  \", \"BOLT;DL;BT200;02/05/2026 14:05\", \"FEDX|1|2|3\"]) == ([(\"AC100\", \"picked_up\", \"2026-05-01T08:15:00\"), (\"BT200\", \"delivered\", \"2026-05-02T14:05:00\")], [\"FEDX|1|2|3\"])",
+   "latest_status(normalise([\"SKY,SK9,PICKUP,1777593600\", \"SKY,SK9,DELIVERED,1777680000\", \"SKY,SK9,OUTFORDELIVERY,1777679940\"])[0]) == {\"SK9\": \"delivered\"}",
+   "latest_status(normalise([\"ACME|Z1|IT|202605011000\", \"SKY,Z1,OUTFORDELIVERY,1777631400\", \"BOLT;PU;Z1;01/05/2026 08:00\"])[0]) == {\"Z1\": \"out_for_delivery\"}"
+  ],
+  "why": "Extend the code the way it is already built: one parser function per carrier, registered in `PARSERS`, raising ValueError or KeyError on bad input so `normalise` rejects it. Convert the epoch with `datetime.fromtimestamp(ts, timezone.utc)` and drop the tzinfo, because `latest_status` compares timestamps as strings and every carrier must use the same format."
+ },
+ {
+  "id": "m25-06",
+  "m": 24,
+  "sk": "algo",
+  "d": 1550,
+  "type": "py",
+  "q": "A card-fraud rule flags any card used `k` or more times within a window of `w` seconds (inclusive: uses at `t` and `t + w` fall in the same window). `events` is a list of `(t, card_id)` tuples sorted by `t` (integer seconds; several uses can share a timestamp). Write `flag_cards(events, k, w)` that returns the sorted list of flagged card ids, each listed once.",
+  "starter": "def flag_cards(events, k, w):\n    pass\n",
+  "ref": "from collections import deque\n\ndef flag_cards(events, k, w):\n    windows, flagged = {}, set()\n    for t, card in events:\n        q = windows.setdefault(card, deque())\n        q.append(t)\n        while t - q[0] > w:\n            q.popleft()\n        if len(q) >= k:\n            flagged.add(card)\n    return sorted(flagged)\n",
+  "setup": "E = [(0, \"A\"), (10, \"B\"), (20, \"A\"), (25, \"A\"), (40, \"B\"), (70, \"C\"), (71, \"C\"), (100, \"B\"), (130, \"A\")]\n",
+  "tests": [
+   "flag_cards(E, 3, 30) == [\"A\"]",
+   "flag_cards(E, 2, 30) == [\"A\", \"B\", \"C\"]",
+   "flag_cards(E, 2, 29) == [\"A\", \"C\"]",
+   "flag_cards(E, 3, 25) == [\"A\"] and flag_cards(E, 3, 24) == []",
+   "flag_cards([(5, \"X\"), (5, \"X\"), (5, \"X\"), (9, \"Y\")], 3, 0) == [\"X\"]",
+   "flag_cards([], 2, 10) == [] and flag_cards(E, 1, 0) == [\"A\", \"B\", \"C\"]"
+  ],
+  "why": "Keep a sliding window of recent timestamps per card (a deque): append the new use, pop from the left while the oldest is more than `w` seconds earlier, then check the window size. Each timestamp is added and removed once, so it runs in linear time; the inclusive boundary is `t - oldest > w`, not `>=`."
+ },
+ {
+  "id": "m25-07",
+  "m": 24,
+  "sk": "sql",
+  "d": 1600,
+  "type": "sql",
+  "q": "Table `shifts(id, driver_id, work_date)` lists the days each delivery driver worked (dates 'YYYY-MM-DD'; the same day can appear twice for a driver if they did two shifts). Return `driver_id` and the length, in days, of that driver's **longest run of consecutive calendar days** worked.",
+  "setup": "CREATE TABLE shifts(id INTEGER PRIMARY KEY, driver_id INTEGER, work_date TEXT);INSERT INTO shifts(driver_id, work_date) VALUES (1,'2026-01-29'),(1,'2026-01-30'),(1,'2026-01-31'),(1,'2026-02-01'),(1,'2026-02-02'),(1,'2026-02-05'),(1,'2026-02-06'),(2,'2026-01-10'),(2,'2026-01-11'),(2,'2026-01-11'),(2,'2026-01-12'),(2,'2026-01-20'),(2,'2026-01-21'),(3,'2026-02-14'),(4,'2026-01-01'),(4,'2026-01-03'),(4,'2026-01-05'),(4,'2026-01-06');",
+  "ref": "WITH d AS (SELECT DISTINCT driver_id, work_date FROM shifts), g AS (SELECT driver_id, julianday(work_date) - ROW_NUMBER() OVER (PARTITION BY driver_id ORDER BY work_date) AS grp FROM d), r AS (SELECT driver_id, grp, COUNT(*) AS len FROM g GROUP BY driver_id, grp) SELECT driver_id, MAX(len) FROM r GROUP BY driver_id;",
+  "alt": [
+   "WITH d AS (SELECT DISTINCT driver_id, work_date FROM shifts), f AS (SELECT driver_id, work_date, CASE WHEN julianday(work_date) - julianday(LAG(work_date) OVER (PARTITION BY driver_id ORDER BY work_date)) = 1 THEN 0 ELSE 1 END AS new_run FROM d), s AS (SELECT driver_id, SUM(new_run) OVER (PARTITION BY driver_id ORDER BY work_date) AS run_id FROM f) SELECT driver_id, MAX(n) FROM (SELECT driver_id, run_id, COUNT(*) AS n FROM s GROUP BY driver_id, run_id) GROUP BY driver_id;"
+  ],
+  "wrong": [
+   "WITH g AS (SELECT driver_id, julianday(work_date) - ROW_NUMBER() OVER (PARTITION BY driver_id ORDER BY work_date) AS grp FROM shifts), r AS (SELECT driver_id, grp, COUNT(*) AS len FROM g GROUP BY driver_id, grp) SELECT driver_id, MAX(len) FROM r GROUP BY driver_id;",
+   "WITH d AS (SELECT DISTINCT driver_id, work_date FROM shifts), g AS (SELECT driver_id, CAST(strftime('%d', work_date) AS INTEGER) - ROW_NUMBER() OVER (PARTITION BY driver_id ORDER BY work_date) AS grp FROM d), r AS (SELECT driver_id, grp, COUNT(*) AS len FROM g GROUP BY driver_id, grp) SELECT driver_id, MAX(len) FROM r GROUP BY driver_id;",
+   "WITH d AS (SELECT DISTINCT driver_id, work_date FROM shifts), f AS (SELECT driver_id, julianday(work_date) - julianday(LAG(work_date) OVER (PARTITION BY driver_id ORDER BY work_date)) AS gap FROM d) SELECT driver_id, 1 + SUM(CASE WHEN gap = 1 THEN 1 ELSE 0 END) FROM f GROUP BY driver_id;",
+   "SELECT driver_id, COUNT(DISTINCT work_date) FROM shifts GROUP BY driver_id;"
+  ],
+  "why": "Gaps and islands: within a run of consecutive dates, date minus `ROW_NUMBER()` is constant, so it labels each run; count per label and take the max. Deduplicate days first, or a double shift breaks the run, and use `julianday`, not the day of the month, so runs can cross month ends. Summing all consecutive pairs adds runs together instead of finding the longest."
+ },
+ {
+  "id": "m25-08",
+  "m": 24,
+  "sk": "eng",
+  "d": 1650,
+  "type": "py",
+  "q": "A pharmacy client's checkout code (below) doesn't follow its own spec: customers have been charged the wrong amounts in **three** different situations. Read the docstring, find the bugs and fix them so `price_basket` follows the spec exactly. Keep the function name and return format.",
+  "starter": "\"\"\"Checkout pricing for a pharmacy chain's web shop.\n\nSpec from the pricing team:\n  1. Amounts are integer cents. A line is {\"sku\", \"qty\", \"unit_cents\", \"rx\"}.\n     Lines with the same SKU always have the same unit price.\n  2. Multi-buy: for SKUs in MULTIBUY, every 3rd unit of the same SKU in the\n     basket is free. The same SKU may appear on several lines.\n  3. Prescription lines (rx=True) never get any discount and do not count\n     towards the basket-discount threshold.\n  4. Basket discount: if the non-prescription subtotal (after multi-buy) is\n     at least 5000 cents, take 10% off that amount, rounded half up to the\n     nearest cent.\n  5. price_basket returns {\"subtotal\", \"discount\", \"total\"} in cents:\n     subtotal is after multi-buy, total = subtotal - discount.\n\"\"\"\n\nMULTIBUY = {\"VITC-60\", \"ZINC-30\", \"SPF50-200\"}\nTHRESHOLD_CENTS = 5000\nDISCOUNT_RATE = 0.10\n\n\ndef _line_cents(line):\n    qty = line[\"qty\"]\n    if line[\"sku\"] in MULTIBUY and not line[\"rx\"]:\n        qty -= qty // 3\n    return qty * line[\"unit_cents\"]\n\n\ndef _basket_discount(eligible_cents):\n    if eligible_cents < THRESHOLD_CENTS:\n        return 0\n    return round(eligible_cents * DISCOUNT_RATE)\n\n\ndef price_basket(lines):\n    subtotal = 0\n    eligible = 0\n    for line in lines:\n        cents = _line_cents(line)\n        subtotal += cents\n        eligible += cents\n    discount = _basket_discount(eligible)\n    return {\"subtotal\": subtotal, \"discount\": discount, \"total\": subtotal - discount}\n",
+  "ref": "\"\"\"Checkout pricing for a pharmacy chain's web shop.\n\nSpec from the pricing team:\n  1. Amounts are integer cents. A line is {\"sku\", \"qty\", \"unit_cents\", \"rx\"}.\n     Lines with the same SKU always have the same unit price.\n  2. Multi-buy: for SKUs in MULTIBUY, every 3rd unit of the same SKU in the\n     basket is free. The same SKU may appear on several lines.\n  3. Prescription lines (rx=True) never get any discount and do not count\n     towards the basket-discount threshold.\n  4. Basket discount: if the non-prescription subtotal (after multi-buy) is\n     at least 5000 cents, take 10% off that amount, rounded half up to the\n     nearest cent.\n  5. price_basket returns {\"subtotal\", \"discount\", \"total\"} in cents:\n     subtotal is after multi-buy, total = subtotal - discount.\n\"\"\"\n\nMULTIBUY = {\"VITC-60\", \"ZINC-30\", \"SPF50-200\"}\nTHRESHOLD_CENTS = 5000\nDISCOUNT_RATE = 0.10\n\n\ndef _sku_cents(sku, qty, unit_cents):\n    if sku in MULTIBUY:\n        qty -= qty // 3\n    return qty * unit_cents\n\n\ndef _basket_discount(eligible_cents):\n    if eligible_cents < THRESHOLD_CENTS:\n        return 0\n    return (eligible_cents + 5) // 10   # 10%, half up, integer maths\n\n\ndef price_basket(lines):\n    subtotal = 0\n    units, unit_price = {}, {}\n    for line in lines:\n        if line[\"rx\"]:\n            subtotal += line[\"qty\"] * line[\"unit_cents\"]\n        else:\n            units[line[\"sku\"]] = units.get(line[\"sku\"], 0) + line[\"qty\"]\n            unit_price[line[\"sku\"]] = line[\"unit_cents\"]\n    eligible = sum(_sku_cents(s, q, unit_price[s]) for s, q in units.items())\n    subtotal += eligible\n    discount = _basket_discount(eligible)\n    return {\"subtotal\": subtotal, \"discount\": discount, \"total\": subtotal - discount}\n",
+  "setup": "def L(sku, qty, unit, rx=False):\n    return {\"sku\": sku, \"qty\": qty, \"unit_cents\": unit, \"rx\": rx}\n",
+  "tests": [
+   "price_basket([]) == {\"subtotal\": 0, \"discount\": 0, \"total\": 0} and price_basket([L(\"VITC-60\", 3, 1000)]) == {\"subtotal\": 2000, \"discount\": 0, \"total\": 2000}",
+   "price_basket([L(\"VITC-60\", 2, 1000), L(\"PLASTERS\", 1, 300), L(\"VITC-60\", 1, 1000)]) == {\"subtotal\": 2300, \"discount\": 0, \"total\": 2300}",
+   "price_basket([L(\"INSULIN\", 1, 4500, rx=True), L(\"PLASTERS\", 1, 800)]) == {\"subtotal\": 5300, \"discount\": 0, \"total\": 5300}",
+   "price_basket([L(\"INSULIN\", 1, 2000, rx=True), L(\"SPF50-200\", 1, 6000)]) == {\"subtotal\": 8000, \"discount\": 600, \"total\": 7400}",
+   "price_basket([L(\"SPF50-200\", 1, 6125)]) == {\"subtotal\": 6125, \"discount\": 613, \"total\": 5512}",
+   "price_basket([L(\"ZINC-30\", 4, 1500), L(\"ZINC-30\", 2, 1500), L(\"STATIN\", 3, 900, rx=True)]) == {\"subtotal\": 8700, \"discount\": 600, \"total\": 8100}"
+  ],
+  "why": "Three bugs: multi-buy was counted per line instead of per SKU across the basket; prescription lines were added to the amount that sets the threshold and gets 10% off; and `round()` rounds halves to even (612.5 → 612) and works on floats, while the spec says half up, which integer maths `(x + 5) // 10` does exactly. Read the spec line by line and write one test per rule."
+ },
+ {
+  "id": "m25-09",
+  "m": 24,
+  "sk": "strat",
+  "d": 1700,
+  "type": "mcq",
+  "q": "A 6-week pilot of a spare-parts forecasting tool at a utility cut emergency part orders by 30% at 2 of 5 depots, with no change at the other 3. The client's COO wants to roll it out to all 40 depots next month. What do you recommend?",
+  "opts": [
+   "First find out why 3 depots saw no effect (data quality, how planners use it, a different part mix), fix or segment on that, then expand in waves to depots that match the profile where it worked, tracking the same metrics",
+   "Roll out to all 40 depots as asked: averaged across the 5 depots, emergency orders still fell 12%, which more than pays for the rollout",
+   "Roll out only to the regions of the 2 successful depots and stop at the other 3, since the tool clearly doesn't suit them",
+   "Extend the pilot at the same 5 depots for another 6 weeks, unchanged, to collect more data before deciding anything"
+  ],
+  "a": 0,
+  "why": "Success at 2 of 5 sites is a segmentation question, not an average. Understanding why it worked (or didn't) tells you where it will work and what to fix. Scaling on the pooled 12% risks dozens of depots with no benefit and lost trust, writing off 3 depots without a diagnosis may abandon an easy fix, and an unchanged extension just repeats the experiment."
+ },
+ {
+  "id": "m25-10",
+  "m": 24,
+  "sk": "eng",
+  "d": 1750,
+  "type": "py",
+  "q": "A client's nightly data build uses the small pipeline runner below. It works on simple chains, but it ran some tasks several times last night, hung on a misconfigured job, and ran a dashboard refresh whose upstream data load had never happened. Fix `plan` and `run` so they do what their docstrings say. Keep the names and the `CycleError` class.",
+  "starter": "\"\"\"Tiny pipeline runner for a client's nightly data build.\n\ndeps maps each task to the list of tasks it depends on. A task that only\nappears as a dependency is still a task. actions maps a task to a zero-argument\ncallable; a task without an action simply succeeds.\n\"\"\"\n\n\nclass CycleError(ValueError):\n    pass\n\n\ndef plan(deps):\n    \"\"\"Return a list holding every task exactly once, each after all of its\n    dependencies. Raise CycleError if the dependencies contain a cycle.\"\"\"\n    order = []\n\n    def visit(task):\n        for dep in deps.get(task, []):\n            visit(dep)\n        order.append(task)\n\n    for task in deps:\n        visit(task)\n    return order\n\n\ndef run(deps, actions):\n    \"\"\"Run tasks in plan order. If a task raises, mark it \"failed\" and mark\n    every task that depends on it, directly or indirectly, \"skipped\" (skipped\n    tasks are not run). Other tasks still run. Return {task: status} with\n    statuses \"ok\", \"failed\" or \"skipped\".\"\"\"\n    status = {}\n    for task in plan(deps):\n        if any(status.get(d) == \"failed\" for d in deps.get(task, [])):\n            status[task] = \"skipped\"\n            continue\n        try:\n            action = actions.get(task)\n            if action:\n                action()\n            status[task] = \"ok\"\n        except Exception:\n            status[task] = \"failed\"\n    return status\n",
+  "ref": "\"\"\"Tiny pipeline runner for a client's nightly data build.\n\ndeps maps each task to the list of tasks it depends on. A task that only\nappears as a dependency is still a task. actions maps a task to a zero-argument\ncallable; a task without an action simply succeeds.\n\"\"\"\n\n\nclass CycleError(ValueError):\n    pass\n\n\ndef plan(deps):\n    \"\"\"Return a list holding every task exactly once, each after all of its\n    dependencies. Raise CycleError if the dependencies contain a cycle.\"\"\"\n    order, state = [], {}\n\n    def visit(task):\n        if state.get(task) == \"done\":\n            return\n        if state.get(task) == \"active\":\n            raise CycleError(task)\n        state[task] = \"active\"\n        for dep in deps.get(task, []):\n            visit(dep)\n        state[task] = \"done\"\n        order.append(task)\n\n    for task in deps:\n        visit(task)\n    return order\n\n\ndef run(deps, actions):\n    \"\"\"Run tasks in plan order. If a task raises, mark it \"failed\" and mark\n    every task that depends on it, directly or indirectly, \"skipped\" (skipped\n    tasks are not run). Other tasks still run. Return {task: status} with\n    statuses \"ok\", \"failed\" or \"skipped\".\"\"\"\n    status = {}\n    for task in plan(deps):\n        if any(status.get(d) in (\"failed\", \"skipped\") for d in deps.get(task, [])):\n            status[task] = \"skipped\"\n            continue\n        try:\n            action = actions.get(task)\n            if action:\n                action()\n            status[task] = \"ok\"\n        except Exception:\n            status[task] = \"failed\"\n    return status\n",
+  "setup": "def valid(order, deps):\n    tasks = set(deps) | {d for ds in deps.values() for d in ds}\n    if sorted(order) != sorted(tasks):\n        return False\n    pos = {t: i for i, t in enumerate(order)}\n    return all(pos[d] < pos[t] for t, ds in deps.items() for d in ds)\n\ndef raises_cycle(deps):\n    try:\n        plan(deps)\n    except ValueError:\n        return True\n    except Exception:\n        return False\n    return False\n\ndef boom():\n    raise RuntimeError(\"source down\")\n\nDIAMOND = {\"report\": [\"clean_a\", \"clean_b\"], \"clean_a\": [\"extract\"], \"clean_b\": [\"extract\"]}\nCHAIN = {\"load\": [\"extract\"], \"model\": [\"load\"], \"dash\": [\"model\"], \"audit\": []}\nCALLS = []\n",
+  "tests": [
+   "valid(plan({\"b\": [\"a\"], \"c\": [\"b\"]}), {\"b\": [\"a\"], \"c\": [\"b\"]}) and plan({}) == []",
+   "valid(plan(DIAMOND), DIAMOND)",
+   "raises_cycle({\"a\": [\"b\"], \"b\": [\"c\"], \"c\": [\"a\"]}) and raises_cycle({\"x\": [\"x\"]})",
+   "run(DIAMOND, {\"clean_a\": boom}) == {\"extract\": \"ok\", \"clean_a\": \"failed\", \"clean_b\": \"ok\", \"report\": \"skipped\"}",
+   "run(CHAIN, {\"extract\": boom}) == {\"extract\": \"failed\", \"load\": \"skipped\", \"model\": \"skipped\", \"dash\": \"skipped\", \"audit\": \"ok\"}",
+   "run({\"b\": [\"a\"], \"c\": [\"b\"], \"d\": []}, {\"a\": boom, \"c\": lambda: CALLS.append(\"c\"), \"d\": lambda: CALLS.append(\"d\")}) == {\"a\": \"failed\", \"b\": \"skipped\", \"c\": \"skipped\", \"d\": \"ok\"} and CALLS == [\"d\"]"
+  ],
+  "why": "Depth-first topological sort needs three states per node: unvisited, in progress and done. 'Done' stops diamonds from emitting a task twice; meeting an 'in progress' node means a cycle, which should raise instead of recursing forever. And skipping must propagate: a task depending on a skipped task is skipped too, not just one depending on a failed task."
+ }
+]

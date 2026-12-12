@@ -1,0 +1,175 @@
+[
+ {
+  "id": "m12-01",
+  "m": 11,
+  "sk": "sql",
+  "d": 1150,
+  "type": "sql",
+  "q": "Table `tickets(id, agent, opened_at, resolved_at)`; `resolved_at` is NULL while a support ticket is still open. Return one row per agent with three columns: `agent`, the number of tickets, and the resolution rate as a decimal between 0 and 1 (resolved tickets ÷ all tickets).",
+  "setup": "CREATE TABLE tickets(id INTEGER PRIMARY KEY, agent TEXT, opened_at TEXT, resolved_at TEXT);INSERT INTO tickets VALUES (1,'Ana','2026-03-01','2026-03-02'),(2,'Ana','2026-03-01','2026-03-04'),(3,'Ben','2026-03-02',NULL),(4,'Ana','2026-03-03',NULL),(5,'Cy','2026-03-03','2026-03-03'),(6,'Ben','2026-03-04',NULL),(7,'Dee','2026-03-04','2026-03-06'),(8,'Ana','2026-03-05','2026-03-05'),(9,'Cy','2026-03-05','2026-03-07'),(10,'Dee','2026-03-06',NULL),(11,'Ben','2026-03-06',NULL),(12,'Dee','2026-03-07',NULL);",
+  "ref": "SELECT agent, COUNT(*), COUNT(resolved_at) * 1.0 / COUNT(*) FROM tickets GROUP BY agent;",
+  "alt": [
+   "SELECT agent, COUNT(id), AVG(CASE WHEN resolved_at IS NOT NULL THEN 1.0 ELSE 0.0 END) FROM tickets GROUP BY agent;",
+   "SELECT agent, COUNT(*), CAST(SUM(resolved_at IS NOT NULL) AS REAL) / COUNT(*) FROM tickets GROUP BY agent;"
+  ],
+  "wrong": [
+   "SELECT agent, COUNT(*), COUNT(resolved_at) / COUNT(*) FROM tickets GROUP BY agent;",
+   "SELECT agent, COUNT(*), COUNT(*) * 1.0 / COUNT(*) FROM tickets GROUP BY agent;",
+   "SELECT agent, COUNT(resolved_at), COUNT(resolved_at) * 1.0 / COUNT(*) FROM tickets GROUP BY agent;"
+  ],
+  "why": "`COUNT(resolved_at)` skips NULLs while `COUNT(*)` counts every row, so their ratio is the resolution rate. In SQLite an integer divided by an integer is truncated (3/4 = 0), so multiply by 1.0 or CAST to REAL first."
+ },
+ {
+  "id": "m12-02",
+  "m": 11,
+  "sk": "sql",
+  "d": 1250,
+  "type": "sql",
+  "q": "Tables `stores(id, city)` and `inspections(id, store_id, inspected_on, passed)`, where `passed` is 1 or 0. Return every store's `id` and its number of **failed** inspections. Stores with no failures, and stores that were never inspected, must appear with 0.",
+  "setup": "CREATE TABLE stores(id INTEGER PRIMARY KEY, city TEXT);CREATE TABLE inspections(id INTEGER PRIMARY KEY, store_id INTEGER, inspected_on TEXT, passed INTEGER);INSERT INTO stores VALUES (1,'Leeds'),(2,'Lyon'),(3,'Porto'),(4,'Graz'),(5,'Cork');INSERT INTO inspections VALUES (1,1,'2026-01-10',1),(2,1,'2026-02-11',0),(3,1,'2026-03-09',0),(4,2,'2026-01-15',1),(5,2,'2026-03-02',1),(6,3,'2026-02-20',0),(7,5,'2026-01-30',1),(8,5,'2026-02-27',0);",
+  "ref": "SELECT s.id, COUNT(i.id) FROM stores s LEFT JOIN inspections i ON i.store_id = s.id AND i.passed = 0 GROUP BY s.id;",
+  "alt": [
+   "SELECT s.id, SUM(CASE WHEN i.passed = 0 THEN 1 ELSE 0 END) FROM stores s LEFT JOIN inspections i ON i.store_id = s.id GROUP BY s.id;",
+   "SELECT id, (SELECT COUNT(*) FROM inspections i WHERE i.store_id = s.id AND i.passed = 0) FROM stores s;"
+  ],
+  "wrong": [
+   "SELECT s.id, COUNT(i.id) FROM stores s LEFT JOIN inspections i ON i.store_id = s.id WHERE i.passed = 0 GROUP BY s.id;",
+   "SELECT s.id, COUNT(*) FROM stores s LEFT JOIN inspections i ON i.store_id = s.id AND i.passed = 0 GROUP BY s.id;",
+   "SELECT store_id, COUNT(*) FROM inspections WHERE passed = 0 GROUP BY store_id;"
+  ],
+  "why": "Put the `passed = 0` condition in the ON clause: a WHERE on the right-hand table runs after the join and throws away the NULL rows that kept zero-failure stores. Count a right-hand column (`COUNT(i.id)`), because `COUNT(*)` counts the NULL-padded row as 1."
+ },
+ {
+  "id": "m12-03",
+  "m": 11,
+  "sk": "sql",
+  "d": 1400,
+  "type": "sql",
+  "q": "Table `meter_reads(id, meter_id, read_date, kwh_total)` holds cumulative smart-meter readings (dates are 'YYYY-MM-DD'; rows were loaded in no particular order). For every reading except each meter's first, return `meter_id`, `read_date` and `kwh_used`: the increase in `kwh_total` since the same meter's previous reading.",
+  "setup": "CREATE TABLE meter_reads(id INTEGER PRIMARY KEY, meter_id TEXT, read_date TEXT, kwh_total REAL);INSERT INTO meter_reads VALUES (1,'M2','2026-02-01',560),(2,'M1','2026-03-01',1350),(3,'M3','2026-02-01',2000),(4,'M1','2026-01-01',1000),(5,'M2','2026-04-01',700),(6,'M2','2026-01-01',500),(7,'M3','2026-03-01',2310),(8,'M1','2026-02-01',1180),(9,'M2','2026-03-01',640);",
+  "ref": "SELECT meter_id, read_date, kwh_used FROM (SELECT meter_id, read_date, kwh_total - LAG(kwh_total) OVER (PARTITION BY meter_id ORDER BY read_date) AS kwh_used FROM meter_reads) WHERE kwh_used IS NOT NULL;",
+  "alt": [
+   "SELECT a.meter_id, a.read_date, a.kwh_total - b.kwh_total FROM meter_reads a JOIN meter_reads b ON b.meter_id = a.meter_id AND b.read_date = (SELECT MAX(c.read_date) FROM meter_reads c WHERE c.meter_id = a.meter_id AND c.read_date < a.read_date);",
+   "WITH x AS (SELECT meter_id, read_date, kwh_total, ROW_NUMBER() OVER (PARTITION BY meter_id ORDER BY read_date) AS rn FROM meter_reads) SELECT a.meter_id, a.read_date, a.kwh_total - b.kwh_total FROM x a JOIN x b ON a.meter_id = b.meter_id AND b.rn = a.rn - 1;"
+  ],
+  "wrong": [
+   "SELECT meter_id, read_date, d FROM (SELECT meter_id, read_date, kwh_total - LAG(kwh_total) OVER (ORDER BY meter_id, read_date) AS d FROM meter_reads) WHERE d IS NOT NULL;",
+   "SELECT meter_id, read_date, kwh_total - LAG(kwh_total) OVER (PARTITION BY meter_id ORDER BY read_date) FROM meter_reads;",
+   "SELECT meter_id, read_date, d FROM (SELECT meter_id, read_date, kwh_total - LAG(kwh_total) OVER (PARTITION BY meter_id ORDER BY id) AS d FROM meter_reads) WHERE d IS NOT NULL;"
+  ],
+  "why": "`LAG(...) OVER (PARTITION BY meter_id ORDER BY read_date)` looks back only within the same meter and in date order. Without the partition, a meter's first reading is subtracted from another meter's last; ordering by the load id ignores time. The first reading per meter has no predecessor (NULL) and is filtered out."
+ },
+ {
+  "id": "m12-04",
+  "m": 11,
+  "sk": "py",
+  "d": 1200,
+  "type": "py",
+  "q": "Write `top_customers(txns, n)`. `txns` is a list of dicts like `{\"customer\": \"Acme\", \"amount\": 120.5, \"status\": \"settled\"}`. Only transactions with status `\"settled\"` count. Return the `n` customers with the highest settled totals as a list of `(customer, total)` tuples, with totals rounded to 2 decimals, sorted by total (highest first) and by customer name A–Z on ties. If fewer than `n` customers have settled transactions, return them all.",
+  "starter": "def top_customers(txns, n):\n    pass\n",
+  "ref": "def top_customers(txns, n):\n    totals = {}\n    for t in txns:\n        if t[\"status\"] == \"settled\":\n            totals[t[\"customer\"]] = totals.get(t[\"customer\"], 0) + t[\"amount\"]\n    ranked = sorted(((c, round(v, 2)) for c, v in totals.items()), key=lambda cv: (-cv[1], cv[0]))\n    return ranked[:n]\n",
+  "setup": "T = [\n    {\"customer\": \"Acme\", \"amount\": 100.10, \"status\": \"settled\"},\n    {\"customer\": \"Bolt\", \"amount\": 300.00, \"status\": \"settled\"},\n    {\"customer\": \"Acme\", \"amount\": 150.15, \"status\": \"settled\"},\n    {\"customer\": \"Core\", \"amount\": 999.00, \"status\": \"refunded\"},\n    {\"customer\": \"Dyna\", \"amount\": 250.25, \"status\": \"settled\"},\n    {\"customer\": \"Core\", \"amount\": 50.00, \"status\": \"settled\"},\n    {\"customer\": \"Echo\", \"amount\": 75.00, \"status\": \"pending\"},\n]\n",
+  "tests": [
+   "top_customers(T, 1) == [(\"Bolt\", 300.0)]",
+   "top_customers(T, 3) == [(\"Bolt\", 300.0), (\"Acme\", 250.25), (\"Dyna\", 250.25)]",
+   "top_customers(T, 10) == [(\"Bolt\", 300.0), (\"Acme\", 250.25), (\"Dyna\", 250.25), (\"Core\", 50.0)]",
+   "top_customers([], 3) == []",
+   "top_customers([{\"customer\": \"Zed\", \"amount\": 10, \"status\": \"settled\"}, {\"customer\": \"Amy\", \"amount\": 10, \"status\": \"settled\"}], 2) == [(\"Amy\", 10), (\"Zed\", 10)]"
+  ],
+  "why": "Accumulate with a dict, then sort on a tuple key: `(-total, name)` gives highest total first and alphabetical order on ties in one pass. Filter on status before summing, so refunded and pending amounts never enter the totals."
+ },
+ {
+  "id": "m12-05",
+  "m": 11,
+  "sk": "py",
+  "d": 1350,
+  "type": "py",
+  "q": "A portfolio company's finance team exports its ledger as CSV text with the columns `date`, `category` and `amount` (columns may come in any order; use the header). Amounts are in accounting format: thousands separators inside quotes (`\"12,500.00\"`), negatives in parentheses (`(300.00)`), possibly with surrounding spaces, and blank cells when missing. Write `totals_by_category(csv_text)` that returns `{category: total}` with totals rounded to 2 decimals. Skip rows with a blank amount; a category with only blank amounts must not appear. Use the `csv` module.",
+  "starter": "import csv\nimport io\n\ndef totals_by_category(csv_text):\n    pass\n",
+  "ref": "import csv\nimport io\n\ndef parse_amount(s):\n    s = s.strip().replace(\",\", \"\")\n    if not s:\n        return None\n    neg = s.startswith(\"(\") and s.endswith(\")\")\n    if neg:\n        s = s[1:-1]\n    v = float(s)\n    return -v if neg else v\n\ndef totals_by_category(csv_text):\n    out = {}\n    for row in csv.DictReader(io.StringIO(csv_text)):\n        v = parse_amount(row[\"amount\"])\n        if v is None:\n            continue\n        out[row[\"category\"]] = out.get(row[\"category\"], 0) + v\n    return {k: round(v, 2) for k, v in out.items()}\n",
+  "setup": "CSV = 'date,category,amount\\n2026-01-03,Payroll,\"12,500.00\"\\n2026-01-05,Rent,\"4,000.00\"\\n2026-01-09,Payroll,(500.00)\\n2026-01-12,Travel,\\n2026-01-15,Software,899.99\\n2026-01-20,Software, (100.00) \\n2026-01-28,Payroll,\"1,250.50\"\\n'\n",
+  "tests": [
+   "totals_by_category(CSV) == {\"Payroll\": 13250.5, \"Rent\": 4000.0, \"Software\": 799.99}",
+   "\"Travel\" not in totals_by_category(CSV)",
+   "totals_by_category(\"date,category,amount\\n\") == {}",
+   "totals_by_category('date,category,amount\\n2026-02-01,Fees,\"(1,000.00)\"\\n2026-02-02,Fees,250\\n') == {\"Fees\": -750.0}",
+   "totals_by_category('amount,date,category\\n\"2,000.00\",2026-03-01,Rent\\n') == {\"Rent\": 2000.0}"
+  ],
+  "why": "`csv.DictReader` handles the quoted commas and lets you read columns by name, whatever their order. Normalise each amount before converting it: strip spaces, drop thousands separators, turn `(x)` into `-x`, and treat an empty cell as missing rather than zero."
+ },
+ {
+  "id": "m12-06",
+  "m": 11,
+  "sk": "py",
+  "d": 1550,
+  "type": "py",
+  "q": "Write `funnel(events, steps)` for a product analytics screen. `events` is a list of `(user_id, ts, event_name)` tuples in no particular order (`ts` is an int, and no user has two events with the same `ts`). `steps` is the ordered list of funnel steps, e.g. `[\"view\", \"cart\", \"checkout\"]`. A user reaches step *k* if their events, sorted by time, contain `steps[0]`, `steps[1]`, …, `steps[k-1]` in that order (other events may come in between). Return a list with the number of users who reached each step.",
+  "starter": "def funnel(events, steps):\n    pass\n",
+  "ref": "def funnel(events, steps):\n    by_user = {}\n    for user, ts, name in events:\n        by_user.setdefault(user, []).append((ts, name))\n    counts = [0] * len(steps)\n    for evs in by_user.values():\n        k = 0\n        for ts, name in sorted(evs):\n            if k < len(steps) and name == steps[k]:\n                k += 1\n        for i in range(k):\n            counts[i] += 1\n    return counts\n",
+  "setup": "E = [\n    (\"u1\", 5, \"view\"), (\"u1\", 9, \"cart\"), (\"u1\", 12, \"checkout\"),\n    (\"u2\", 3, \"cart\"), (\"u2\", 7, \"view\"),\n    (\"u3\", 20, \"checkout\"), (\"u3\", 10, \"view\"), (\"u3\", 15, \"cart\"),\n    (\"u4\", 1, \"view\"), (\"u4\", 2, \"view\"), (\"u4\", 4, \"search\"),\n    (\"u5\", 8, \"search\"),\n    (\"u6\", 30, \"cart\"), (\"u6\", 31, \"view\"), (\"u6\", 40, \"cart\"),\n]\n",
+  "tests": [
+   "funnel(E, [\"view\", \"cart\", \"checkout\"]) == [5, 3, 2]",
+   "funnel(E, [\"cart\", \"checkout\"]) == [4, 2]",
+   "funnel(E, [\"view\", \"checkout\"]) == [5, 2]",
+   "funnel([], [\"view\", \"cart\"]) == [0, 0]",
+   "funnel([(\"a\", 2, \"cart\"), (\"a\", 1, \"view\"), (\"b\", 1, \"cart\"), (\"b\", 2, \"view\")], [\"view\", \"cart\"]) == [2, 1]"
+  ],
+  "why": "Group events by user, sort each user's events by time, and walk them with a pointer that advances only when the next expected step appears. Counting users who ever did each event ignores order: u2 added to cart before viewing and must not count at the cart step."
+ },
+ {
+  "id": "m12-07",
+  "m": 11,
+  "sk": "data",
+  "d": 1200,
+  "type": "num",
+  "q": "A grocery-delivery app has 200,000 sessions a week. Today 8% of sessions add something to the cart and 45% of carts become orders. A redesigned home page raises add-to-cart to 9%, but cart-to-order falls to 42%. With the same number of sessions, by how many orders a week does the redesign change volume? (Whole number; use a minus sign for a decrease.)",
+  "a": 360,
+  "tol": 0.5,
+  "calc": "200000*0.09*0.42 - 200000*0.08*0.45",
+  "why": "Orders = sessions × add-to-cart × cart-to-order: 200,000 × 0.08 × 0.45 = 7,200 before and 200,000 × 0.09 × 0.42 = 7,560 after, so +360. Judge a funnel change on the end-to-end outcome, not on the one step that moved the most."
+ },
+ {
+  "id": "m12-08",
+  "m": 11,
+  "sk": "data",
+  "d": 1400,
+  "type": "num",
+  "q": "An insurer's online quote funnel. Last month: 60,000 desktop sessions converting at 5% and 40,000 mobile sessions at 2%. This month: 30,000 desktop sessions at 5.5% and 90,000 mobile sessions at 2.5%. By how many percentage points did the **overall** conversion rate change? (2 decimals; negative for a fall.)",
+  "a": -0.55,
+  "tol": 0.01,
+  "calc": "round(100*((30000*0.055+90000*0.025)/120000 - (60000*0.05+40000*0.02)/100000), 2)",
+  "why": "Overall conversion went from 3,800/100,000 = 3.80% to 3,900/120,000 = 3.25%, a fall of 0.55 points, even though both segments improved. Traffic shifted towards mobile, which converts less (Simpson's paradox), so always segment before concluding a product change hurt conversion."
+ },
+ {
+  "id": "m12-09",
+  "m": 11,
+  "sk": "strat",
+  "d": 1300,
+  "type": "mcq",
+  "q": "A logistics company says its dispatchers ignore the new routing tool: they accept only 15% of the suggested routes. The VP of Operations asks you to 'fix adoption'. What should you do first?",
+  "opts": [
+   "Sit with dispatchers through a few shifts and go through a sample of rejected routes with them, to learn which constraints or decisions the tool misses",
+   "Retrain the routing model on a larger history of completed routes, since a 15% acceptance rate shows its suggestions aren't good enough",
+   "Make route acceptance a dispatcher KPI and have managers review anyone below 70% each week",
+   "Build a dashboard of acceptance rates by depot and dispatcher so leadership can see where adoption is lowest"
+  ],
+  "a": 0,
+  "why": "You don't yet know why routes are rejected: missing constraints (driver hours, delivery windows, vehicle limits), lack of trust, or workflow friction. Observing users and reviewing overrides finds the cause. Retraining assumes the cause, a KPI invites rubber-stamping bad routes, and a dashboard measures the problem without explaining it."
+ },
+ {
+  "id": "m12-10",
+  "m": 11,
+  "sk": "strat",
+  "d": 1500,
+  "type": "mcq",
+  "q": "For the same routing-tool pilot, the VP proposes a single success metric: 'route override rate below 10% within 8 weeks'. What is the main problem with that as the primary metric?",
+  "opts": [
+   "It measures compliance, not outcomes: dispatchers can hit it by accepting bad routes, and some overrides are correct. Make an outcome such as on-time deliveries or cost per stop primary, and log override reasons as a diagnostic",
+   "10% is too ambitious for 8 weeks; a 25% target would be more realistic and keep the dispatchers motivated",
+   "Override rate is hard to measure reliably, so a dispatcher satisfaction survey would make a better primary metric",
+   "It should be measured per driver rather than per dispatcher, because drivers are the ones who execute the routes"
+  ],
+  "a": 0,
+  "why": "Once a measure becomes a target it can be gamed (Goodhart's law). The business cares about deliveries and cost; override rate is an adoption signal, and the reasons behind overrides are the best source of fixes for the tool."
+ }
+]
