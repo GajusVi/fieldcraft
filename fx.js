@@ -1,4 +1,4 @@
-/* FIELDCRAFT feel layer: sound, haptics, motion, levels, daily quota, streak shields.
+/* FIELDCRAFT feel layer: sound, haptics, motion, levels, daily quota, streak shields, status lamp, icons.
    Loaded last. Wraps globals from the inline script and path.js, then renders. */
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -52,6 +52,7 @@ const SFX = {
   bad() { tone(196, 0, 0.24, { type: 'sine', vol: 0.34, glide: 0.6 }); noise(0, 0.07, { vol: 0.05, freq: 380 }); },
   reveal() { noise(0, 0.16, { vol: 0.1, freq: 700, sweep: 5, q: 1.1 }); },
   crit() { [0, 4, 7, 12, 16, 19].forEach((s, i) => tone(st(1046.5, s), i * 0.035, 0.16, { type: 'sine', vol: 0.16 })); },
+  alarm() { [0, 0.32].forEach(t => { tone(330, t, 0.24, { type: 'square', vol: 0.07, glide: 0.75 }); tone(165, t, 0.26, { type: 'sine', vol: 0.3, glide: 0.8 }); }); },
   level() {
     [0, 4, 7, 12].forEach((s, i) => tone(st(392, s), i * 0.09, 0.26, { type: 'square', vol: 0.1 }));
     [0, 4, 7, 12].forEach(s => tone(st(784, s), 0.38, 0.9, { vol: 0.13, attack: 0.02 }));
@@ -69,40 +70,59 @@ function buzz(p) { if (S.haptics !== false && navigator.vibrate) try { navigator
 /* ---------- motion ---------- */
 function floatXP(x, el, crit) {
   if (RM) return;
-  const r = (el || document.querySelector('.cta') || app).getBoundingClientRect(), f = document.createElement('div');
+  const r = (el || document.querySelector('.today .go') || app).getBoundingClientRect(), f = document.createElement('div');
   f.className = 'fx-float' + (crit ? ' crit' : ''); f.textContent = (crit ? 'CRIT ' : '') + '+' + x + ' XP';
-  f.style.left = (r.left + r.width / 2) + 'px'; f.style.top = (r.top + 8) + 'px';
-  document.body.appendChild(f); setTimeout(() => f.remove(), 1100);
+  f.style.left = (r.left + r.width / 2) + 'px'; f.style.top = Math.max(60, r.top + 8) + 'px';
+  document.body.appendChild(f); setTimeout(() => f.remove(), 1200);
 }
-function confetti(n = 140) {
+function confetti(n = 120) {
   if (RM) return;
   const c = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
-  c.className = 'fx-confetti'; c.width = W * dpr; c.height = H * dpr; document.body.appendChild(c);
+  c.className = 'fx-confetti'; c.width = W * dpr; c.height = H * dpr; c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c);
   const ctx = c.getContext('2d'); ctx.scale(dpr, dpr);
-  const cols = ['#ff5a1f', '#ffb020', '#efece4', '#7ee081'];
-  const P = Array.from({ length: n }, () => ({ x: W / 2 + (Math.random() - 0.5) * 120, y: H * 0.42, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 14 - 5, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, w: 4 + Math.random() * 6, h: 7 + Math.random() * 9, c: cols[Math.floor(Math.random() * cols.length)] }));
+  const cols = ['#D4FF4A', '#D4FF4A', '#EDEAE3', '#FFB341', '#8F949C'];
+  const P = Array.from({ length: n }, () => ({ x: W / 2 + (Math.random() - 0.5) * 140, y: H * 0.4, vx: (Math.random() - 0.5) * 15, vy: -Math.random() * 15 - 5, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.35, w: 2 + Math.random() * 3, h: 9 + Math.random() * 12, c: cols[Math.floor(Math.random() * cols.length)] }));
   const t0 = performance.now(); let last = t0;
   (function frame(t) {
     const dt = Math.min(32, t - last) / 16; last = t; ctx.clearRect(0, 0, W, H);
-    for (const p of P) { p.vy += 0.38 * dt; p.vx *= 0.99; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 2))); ctx.restore(); }
+    const fade = Math.max(0, Math.min(1, (2600 - (t - t0)) / 600));
+    ctx.globalAlpha = fade;
+    for (const p of P) { p.vy += 0.36 * dt; p.vx *= 0.985; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 2))); ctx.restore(); }
     if (t - t0 < 2600) requestAnimationFrame(frame); else c.remove();
   })(t0);
 }
-function countUp() {
-  document.querySelectorAll('[data-count]').forEach(el => {
+// Animated numbers: <span data-count="42" [data-from="0"] [data-sign] [data-suffix="%"] [data-live]>42</span>.
+// data-live elements animate on every render, others only when the view changes.
+function countFmt(el, v) { v = Math.round(v); return (el.dataset.sign !== undefined && v > 0 ? '+' : '') + v + (el.dataset.suffix || ''); }
+function countUp(sel = '[data-count]') {
+  document.querySelectorAll(sel).forEach(el => {
     const to = +el.dataset.count, from = +(el.dataset.from || 0);
-    if (RM || to === from) { el.textContent = to; return; }
-    const t0 = performance.now(), d = 800;
-    (function s(t) { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(from + (to - from) * e); if (k < 1) requestAnimationFrame(s); })(t0);
+    if (RM || to === from || !isFinite(to)) { el.textContent = countFmt(el, to); return; }
+    const t0 = performance.now(), d = +(el.dataset.dur || 900);
+    el.textContent = countFmt(el, from);
+    (function s(t) { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = countFmt(el, from + (to - from) * e); if (k < 1) requestAnimationFrame(s); })(t0);
   });
 }
 
-/* ---------- levels, daily quota, streak shields ---------- */
+/* ---------- levels, daily quota, streak shields, status ---------- */
 const lvlAt = L => 50 * L * (L + 1); // XP needed to leave level L+1
 function level(xp = S.xp) { let L = 0; while (xp >= lvlAt(L + 1)) L++; return L + 1; }
 function lvlInfo(xp = S.xp) { const L = level(xp) - 1, a = lvlAt(L), b = lvlAt(L + 1); return { L: L + 1, cur: xp - a, need: b - a, p: (xp - a) / (b - a) }; }
 const todayXP = () => S.xpLog?.[localDay()] || 0;
 function dayKey(offset) { const d = new Date(); d.setDate(d.getDate() + offset); return localDay(d); }
+// Today's status for the lamp: go (trained today), warn (not yet), bad (missed days since the last session).
+function dayState() {
+  const today = localDay(), v = S.days[today];
+  if (v && v !== 'shield') return { lamp: 'go', key: 'done', missed: 0, label: 'trained today' };
+  const keys = Object.keys(S.days).filter(k => S.days[k] && k < today).sort();
+  if (!keys.length) return { lamp: 'warn', key: 'new', missed: 0, label: 'not started' };
+  const last = keys[keys.length - 1], missed = Math.max(0, Math.round((dateOf(today) - dateOf(last)) / DAY) - 1);
+  if (missed > 0) {
+    const d = dateOf(last); let was = 0; while (S.days[localDay(d)]) { was++; d.setDate(d.getDate() - 1); }
+    return { lamp: 'bad', key: 'lost', missed, was, last, label: `${missed} day${missed > 1 ? 's' : ''} missed` };
+  }
+  return { lamp: 'warn', key: 'risk', missed: 0, label: 'not trained yet today' };
+}
 function applyShields() {
   const keys = Object.keys(S.days).filter(k => S.days[k]).sort(); if (!keys.length) return;
   const last = keys[keys.length - 1], today = localDay(); if (last >= dayKey(-1)) return;
@@ -117,6 +137,15 @@ function maybeAwardShield() {
   const s = streak();
   if (s > 0 && s % 7 === 0 && S.shieldDay !== localDay() && S.freezes < 2) { S.freezes++; S.shieldDay = localDay(); save(); setTimeout(() => { toast('Streak shield earned'); SFX.check(); }, 900); }
 }
+// Celebrations never interrupt a run (exam, recall session, drill): they wait for its results screen.
+const inRun = () => (tab === 'quiz' && typeof RUN !== 'undefined' && RUN && !RUN.done) || (tab === 'card' && rpos < rq.length) || (tab === 'mission' && mode === 'drill');
+const held = {};
+function celebrate(kind, v) { if (inRun()) held[kind] = v; else setTimeout(() => kind === 'level' ? levelUp(v) : goalHit(), 450); }
+function flushHeld() {
+  if (inRun() || (!held.level && !held.goal)) return;
+  const L = held.level; delete held.level; delete held.goal;
+  setTimeout(() => L ? levelUp(L) : goalHit(), 900);
+}
 function gain(x, o = {}) {
   initFx();
   const lv0 = level(), had = todayXP() >= S.goal, day = localDay(), wasActive = !!S.days[day] && S.days[day] !== 'shield';
@@ -125,53 +154,81 @@ function gain(x, o = {}) {
   if (!o.silent) floatXP(x, o.el, o.crit);
   hud();
   const lv1 = level();
-  if (lv1 > lv0) setTimeout(() => levelUp(lv1), 450);
-  else if (!had && todayXP() >= S.goal) setTimeout(goalHit, 450);
+  if (lv1 > lv0) celebrate('level', lv1);
+  else if (!had && todayXP() >= S.goal) celebrate('goal', true);
 }
 function toast(msg) {
-  const t = document.getElementById('toast'); t.innerHTML = '<div class="toast">' + esc(msg) + '</div>';
-  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.innerHTML = '', 2400);
+  const t = document.getElementById('toast'); t.innerHTML = '<div class="toast" role="status">' + esc(msg) + '</div>';
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.innerHTML = '', 2600);
 }
 earned = function (x, msg) {
   gain(x, { silent: true }); toast(msg + ' · +' + x + ' XP');
   if (x >= 250) { SFX.fanfare(); confetti(); buzz([30, 40, 30, 40, 80]); } else { SFX.check(); buzz(15); }
 };
-function overlay(html) {
-  const o = document.createElement('div'); o.className = 'fx-overlay'; o.innerHTML = `<div class="fx-card">${html}<button class="primary wide" onclick="this.closest('.fx-overlay').remove()">Keep going</button></div>`;
-  o.addEventListener('click', e => { if (e.target === o) o.remove(); }); document.body.appendChild(o);
+/* overlay(html, opts): full-attention card. opts (all optional):
+   tone: 'danger' (red alarm styling, alarm sound) · full: true (full-screen) · button: label or false (no default button)
+   dismiss: false (no backdrop/Escape close) · onclose: fn. Any element with class "fx-close" inside html closes it. */
+function overlay(html, o = {}) {
+  const prev = document.activeElement, ov = document.createElement('div');
+  ov.className = 'fx-overlay' + (o.tone ? ' ' + o.tone : '') + (o.full ? ' full' : '');
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+  ov.innerHTML = `<div class="fx-card">${html}${o.button === false ? '' : `<button class="primary wide fx-close">${esc(o.button || 'Keep going')}</button>`}</div>`;
+  const close = () => { if (!ov.isConnected) return; ov.remove(); document.removeEventListener('keydown', key); if (typeof o.onclose === 'function') o.onclose(); try { prev && prev.focus && prev.focus({ preventScroll: true }); } catch (e) { } };
+  const key = e => { if (e.key === 'Escape' && o.dismiss !== false) close(); };
+  ov.addEventListener('click', e => { if ((e.target === ov && o.dismiss !== false) || e.target.closest('.fx-close')) close(); });
+  document.addEventListener('keydown', key);
+  document.body.appendChild(ov);
+  const f = ov.querySelector('.fx-close') || ov.querySelector('button,[href]'); if (f) f.focus({ preventScroll: true });
+  if (o.tone === 'danger') { SFX.alarm(); buzz([80, 60, 80, 60, 200]); }
+  return ov;
 }
 function levelUp(L) {
-  SFX.level(); confetti(160); buzz([40, 60, 40, 60, 120]);
-  overlay(`<div class="eyebrow">Level up</div><div class="fx-big">${L}</div><p class="muted">${lvlInfo().need} XP to level ${L + 1}. Rank: <strong>${esc(rank())}</strong></p>`);
+  SFX.level(); confetti(150); buzz([40, 60, 40, 60, 120]);
+  overlay(`<div class="eyebrow">Level up</div><div class="fx-big"><span data-count="${L}" data-from="${L - 1}" data-dur="700">${L}</span></div><p class="muted">Rank: <strong style="color:var(--ink)">${esc(rank())}</strong><br>${lvlInfo().need} XP to level ${L + 1}</p>`);
+  countUp('.fx-overlay [data-count]');
 }
 function goalHit() {
-  SFX.goal(); confetti(90); buzz([30, 50, 30]);
-  overlay(`<div class="eyebrow">Daily quota</div><div class="fx-big" style="font-size:72px">${todayXP()}<small> XP</small></div><p class="muted">Quota hit · ${streak()} day streak${S.freezes ? ` · ${S.freezes} shield${S.freezes > 1 ? 's' : ''} banked` : ''}. Anything more today is bonus.</p>`);
+  SFX.goal(); confetti(80); buzz([30, 50, 30]);
+  overlay(`<div class="eyebrow">Daily quota hit</div><div class="fx-big" style="font-size:96px">${todayXP()}<small> XP</small></div><p class="muted">${streak()}-day streak${S.freezes ? ` · ${S.freezes} shield${S.freezes > 1 ? 's' : ''} banked` : ''}. Anything more today is a bonus.</p>`);
 }
 
-/* ---------- icons ---------- */
+/* ---------- icons: 24px grid, 1.8 stroke ---------- */
 const ICO = {
-  home: '<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
-  plan: '<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M6 9v3a3 3 0 0 0 3 3h6"/>',
-  review: '<rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/>',
-  build: '<path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/>',
-  jobs: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
+  home: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.4"/><path d="M12 1.8v4.4M12 17.8v4.4M1.8 12h4.4M17.8 12h4.4"/>',
+  plan: '<circle cx="5.5" cy="18.5" r="2.3"/><circle cx="18.5" cy="5.5" r="2.3"/><path d="M7.8 18.5H15a3.3 3.3 0 0 0 0-6.6H9a3.3 3.3 0 0 1 0-6.6h7.2"/>',
+  review: '<path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M18.2 2.6v4.2H14M5.8 21.4v-4.2H10"/>',
+  build: '<path d="M12 2.5 20.5 7.2v9.6L12 21.5l-8.5-4.7V7.2z"/><path d="m3.5 7.2 8.5 4.7 8.5-4.7M12 11.9v9.6"/>',
+  jobs: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2M3 13h18"/>',
   lab: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/>',
-  stats: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  stats: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
   flame: '<path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-4-1-6 1-9.5z"/>',
-  shield: '<path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z"/>'
+  shield: '<path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z"/>',
+  check: '<path d="M4.5 12.5 9.5 17.5 19.5 6.5"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  half: '<path d="M6 12h12"/>',
+  back: '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
+  arrow: '<path d="M4.5 12h15M13.5 6l6 6-6 6"/>',
+  alert: '<path d="M12 3.2 2.5 20h19z"/><path d="M12 10v4.2M12 17.2v.3"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  bolt: '<path d="M13 2.5 4.5 14H11l-1 7.5L18.5 10H12z"/>',
+  lock: '<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>',
+  play: '<path d="M7.5 4.8v14.4L19 12z"/>',
+  target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6"/>',
+  up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  down: '<path d="M12 5v14M6 13l6 6 6-6"/>'
 };
-const icon = (k, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
+const icon = (k, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k] || ''}</svg>`;
 
-/* ---------- header HUD ---------- */
+/* ---------- header HUD (the whole cluster opens Profile) ---------- */
 function ring(p, size, stroke, cls = '') {
   const r = (size - stroke) / 2, c = 2 * Math.PI * r, off = c * (1 - Math.min(1, p));
-  return `<svg class="ring ${cls}" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${stroke}" class="ring-bg"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${stroke}" class="ring-fg" style="--c:${c};stroke-dasharray:${c};stroke-dashoffset:${off}"/></svg>`;
+  return `<svg class="ring ${cls}" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${stroke}" class="ring-bg"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${stroke}" class="ring-fg" style="--c:${c};stroke-dasharray:${c};stroke-dashoffset:${off}"/></svg>`;
 }
 function hud() {
   const h = document.getElementById('hud'); if (!h) return;
-  const s = streak(), lit = !!S.days[localDay()];
-  h.innerHTML = `<span class="hud-i ${lit ? 'lit' : ''}" title="Streak">${icon('flame', 15)}<b>${s}</b></span><span class="hud-i" title="Daily quota">${ring(todayXP() / S.goal, 16, 3)}<b>${Math.min(todayXP(), 999)}</b></span><span class="hud-i lv" title="Level">LV <b>${level()}</b></span>`;
+  const s = streak(), ds = dayState(), L = level();
+  h.innerHTML = `<span class="hud-i" title="Streak: ${ds.label}"><span class="lamp ${ds.lamp}"></span><b>${s}</b>d</span><span class="hud-i lv" title="Level">LV<b>${L}</b></span><span class="hud-me">${icon('stats', 17)}</span>`;
+  h.setAttribute('aria-label', `Profile and ratings. ${s}-day streak, ${ds.label}, level ${L}`);
 }
 
 /* ---------- wrap existing behaviour ---------- */
@@ -182,7 +239,10 @@ render = function () {
   render.last = tab; render.w = curW; render.p = curP;
   _render(); hud();
   if (changed && !RM) { app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); }
-  if (changed) countUp(); else document.querySelectorAll('[data-count]').forEach(el => el.textContent = el.dataset.count);
+  else if (!changed) app.classList.remove('enter');
+  if (changed) countUp();
+  else { countUp('[data-count][data-live]'); document.querySelectorAll('[data-count]:not([data-live])').forEach(el => el.textContent = countFmt(el, +el.dataset.count)); }
+  flushHeld();
 };
 const _answer = answer;
 answer = function (i) {

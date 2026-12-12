@@ -8,7 +8,7 @@ const JOB_COMPANIES = [
   // dream
   { name: 'Anthropic', where: 'London · Dublin (EMEA hubs)', tier: 'dream', roles: ['Associate, Applied AI (rotational, London)', 'Forward Deployed Engineer', 'Applied AI Architect'],
     why: 'The dream. Forward deployed and applied-AI staff embed with enterprise customers, and financial-services clients value someone who has lived inside deal and portfolio work. Your PE edge: scoping ROI and speaking to executives.',
-    url: 'https://www.anthropic.com/careers', pay: 'London FDE posted at GBP 225k–255k a year + equity (Anthropic listing, 2026). Senior role.',
+    url: 'https://www.anthropic.com/careers', pay: 'London FDE posted at GBP 225k–255k a year + equity (posted under Sales, so possibly on-target earnings); Munich EUR 205k–220k (closed posting). Anthropic listings, 2026. Senior roles.',
     notes: 'EMEA FDE and Applied AI postings ask for 3–5+ years, so those are a 2–3 year goal. The realistic door within 12–18 months is the London Associate, Applied AI rotational programme (posting seen autumn 2026; level and timing unverified): watch for the next cohort and apply at once. Recruiters only email from @anthropic.com. Ship a public Claude API project (Modules 10, 21, 22).' },
   { name: 'OpenAI', where: 'London · Dublin · Paris · Munich', tier: 'dream', roles: ['Forward Deployed Engineer', 'AI Deployment Engineer'],
     why: 'Same forward-deployed model as Anthropic, with EMEA teams in four cities. Finance customers need people who understand their workflows.',
@@ -225,6 +225,7 @@ button.job-star{background:none;border:0;font-size:22px;line-height:1;padding:2p
 .job-bl{font-size:14px;margin:8px 0 2px}.job-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.job-row:last-child{border:0}.job-row .job-txt{flex:1;min-width:0}
 .job-gap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}.job-gap:last-child{border:0}
 .job-loop{border-left:2px solid var(--line2);padding:2px 0 8px 12px;margin-left:4px}.job-loop b{display:block}
+.job-sum{display:block}.job-sum::before{display:none!important}details[open]>.job-sum{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}
 .job-score{font:800 30px/1 var(--mono);letter-spacing:-.04em}
 @media(max-width:650px){.job-f2{grid-template-columns:1fr}.job-card{padding:13px 14px}}`;
   document.head.appendChild(s);
@@ -236,7 +237,7 @@ const jobBack = (label = 'Jobs') => `<div class="row" style="margin-bottom:10px"
 function jobGateItems() {
   try {
     const c = jobInit(), cv = c.cv, stars = Object.keys(c.stars).length, contacted = c.contacts.filter(x => x.last).length;
-    const refs = c.apps.filter(a => (a.hist || []).some(h => h[1] === 'Referral asked')).length, applied = c.apps.filter(a => (a.top || 0) >= 2).length, active = c.apps.filter(jobActiveApp).length;
+    const refs = Math.max(c.apps.filter(a => (a.hist || []).some(h => h[1] === 'Referral asked')).length, (c.sent || {}).ref || 0), applied = c.apps.filter(a => (a.top || 0) >= 2).length, active = c.apps.filter(jobActiveApp).length;
     const li = !!(cv.headline || '').trim() && !!jobUrl(cv.links.li) && words(cv.summary) >= 25;
     return [
       { k: 'cv', label: 'CV done', ok: jobCVDone(), detail: `${jobCVProgress()}/5 sections · ${jobBullets().length} bullets`, go: 'jobCV' },
@@ -248,10 +249,10 @@ function jobGateItems() {
   } catch (e) { return []; }
 }
 function jobAssetsPanel() {
-  const it = jobGateItems(), n = it.filter(x => x.ok).length;
-  return `<div class="row"><span class="eyebrow">Job-search assets</span><span class="tag ${n === it.length ? 'ok' : ''}">${n}/${it.length}</span></div>
-  ${it.map(x => `<div class="job-row tap" onclick="nav('${x.go}')"><span class="${x.ok ? 'job-okc' : 'muted'}" style="font:800 15px var(--mono);width:18px">${x.ok ? '✓' : '○'}</span><div class="job-txt"><span class="small">${esc(x.label)}</span><br><small class="muted">${esc(x.detail)}</small></div><span class="muted">›</span></div>`).join('')}
-  ${VIEWS.ready ? `<button class="primary wide" style="margin-top:12px" onclick="nav('ready')">Ready to apply? →</button><p class="small muted center" style="margin:8px 0 0">The Ready screen weighs these assets with your proven skills and shipped projects.</p>` : ''}`;
+  const it = jobGateItems(), n = it.filter(x => x.ok).length, nx = it.find(x => !x.ok);
+  return `<details style="margin:12px 0 0;padding:10px 12px;background:var(--bg2)"><summary class="small">Job-search assets ${n}/${it.length}${nx ? ` <span class="muted">· next: ${esc(nx.label)}</span>` : ' <span class="job-okc">· all set</span>'}</summary>
+  ${it.map(x => `<div class="job-row tap" onclick="nav('${x.go}')"><span class="${x.ok ? 'job-okc' : 'muted'}" style="font:800 15px var(--mono);width:18px">${x.ok ? '✓' : '○'}</span><div class="job-txt"><span class="small">${esc(x.label)}</span><br><small class="muted">${esc(x.detail)}</small></div><span class="muted">›</span></div>`).join('')}</details>
+  ${VIEWS.ready ? `<button class="primary wide" style="margin-top:12px" onclick="nav('ready')">Ready to apply? →</button>` : ''}`;
 }
 function jobTargetsPanel() {
   const c = jobInit();
@@ -315,7 +316,7 @@ function jobAppSet(id, k, v) {
   const a = jobInit().apps.find(x => x.id === id); if (!a) return;
   if (k === 'url') v = jobUrl(v);
   if (k === 'stage') {
-    const i = JOB_STAGES.indexOf(v); if (i < 0) return;
+    const i = JOB_STAGES.indexOf(v); if (i < 0) return; const top0 = a.top || 0;
     a.stage = v; (a.hist = a.hist || []).push([jobToday(), v]);
     if (i < 6 && i > (a.top || 0)) {
       const wasApplied = (a.top || 0) >= 2; a.top = i;
@@ -323,7 +324,7 @@ function jobAppSet(id, k, v) {
     }
     if (i < 6 && (a.auto || !a.next)) { a.next = JOB_NEXT[i][0]; a.due = jobPlus(JOB_NEXT[i][1]); a.auto = true; }
     if (i >= 6) { a.due = ''; a.auto = true; }
-    if (i === 5) { jobSfx('fanfare'); if (typeof confetti === 'function') confetti(160); jobXP(150); toast('Offer! Negotiate before you accept'); }
+    if (i === 5 && top0 < 5) { jobSfx('fanfare'); if (typeof confetti === 'function') confetti(160); jobXP(150); toast('Offer! Negotiate before you accept'); }
     save(); render(); return;
   }
   a[k] = v; if (k === 'next') a.auto = false; save();
@@ -379,7 +380,7 @@ function jobsHub() {
   ${card("nav('jobPipeline')", '▤', 'Pipeline', `${activeApps} active${jobDueApps().length ? ` · <span class="job-late">${jobDueApps().length} overdue</span>` : ''} · applications CRM`, jobDueApps().length ? 'job-over' : '')}
   ${card("nav('jobTargets')", '★', 'Target employers', `${jobCos().length} employers · ${starred} starred · pay map`)}
   ${card("nav('jobRoles')", '◎', 'Role intel', roles.length ? `${roles.length} roles · best readiness ${best}/${jobBar()}` : 'DS vs FDE readiness and your gaps')}
-  ${card("nav('jobNetwork')", '✉', 'Network', `${c.contacts.length} contacts${jobDueContacts(true).length ? ` · <span class="job-late">${jobDueContacts(true).length} follow-ups due</span>` : ''} · templates`, jobDueContacts().length ? 'job-over' : '')}
+  ${card("nav('jobNetwork')", '✉', 'Network', `${c.contacts.length} contact${c.contacts.length === 1 ? '' : 's'}${jobDueContacts(true).length ? ` · <span class="job-late">${jobDueContacts(true).length} follow-ups due</span>` : ''} · templates`, jobDueContacts().length ? 'job-over' : '')}
   ${card("nav('jobCV')", '▦', 'CV & LinkedIn', `${cvN}/5 sections · ${skillsN} proven skills · ${jobShippedN()} projects`)}
   ${iv ? card("nav('interview')", '◆', iv.title || 'Interview prep', esc(iv.sub || 'Mock loops and your story bank')) : ''}
   </div>
@@ -412,7 +413,7 @@ function jobRoleView() {
   h += list.map(({ r, i, s }) => {
     const fit = typeof r.fit === 'number' ? (r.fit <= 1 ? Math.round(r.fit * 100) + '%' : r.fit) : r.fit;
     const li = a => (a || []).length ? `<ul class="clean">${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="muted small">—</p>';
-    return `<details class="panel" style="padding:14px 16px"><summary style="display:block"><div class="row"><span class="eyebrow">${esc(r.company || '')}</span><span class="tag ${r.track === 'ds' ? 'ok' : 'warn'}" style="flex:none">${r.track === 'fde' ? 'FDE' : 'DS'}</span></div>
+    return `<details class="panel" style="padding:14px 16px"><summary class="job-sum"><div class="row"><span class="eyebrow">${esc(r.company || '')}</span><span class="tag ${r.track === 'ds' ? 'ok' : 'warn'}" style="flex:none">${r.track === 'fde' ? 'FDE' : 'DS'}</span></div>
       <h3 style="margin:4px 0">${esc(r.title)}</h3><small class="muted">${esc((r.where || []).slice(0, 3).join(' · '))}${(r.where || []).length > 3 ? ' · +' + (r.where.length - 3) : ''}</small>
       <div class="row" style="margin-top:8px"><span class="mono small">Readiness <b>${s.score}</b>/${bar}</span><small class="muted">${s.gaps.length ? 'Gap: ' + s.gaps.map(x => esc(SKILLS[x.k])).join(', ') : 'At the bar'}</small></div><div class="meter thin"><i style="width:${Math.min(1, s.score / bar) * 100}%"></i></div></summary>
       ${r.summary ? `<p>${esc(r.summary)}</p>` : ''}
@@ -433,14 +434,14 @@ function jobTargetView() {
   const tierTag = t => `<span class="tag ${t === 'dream' ? 'warn' : t === 'target' ? 'ok' : ''}">${t}</span>`;
   const list = cos.map((co, i) => ({ co, i })).filter(({ co }) => jobCoF === 'all' || (jobCoF === 'star' ? c.stars[co.name] : co.tier === jobCoF));
   app.innerHTML = jobBack() + `<div class="eyebrow">Target employers · research Dec 2026</div><h1>Employers</h1>
-  <p class="muted small">${cos.length} employers in Lithuania, the Baltics, EU hubs and EU-remote. Star the ones you want and add them to your pipeline when the Ready screen says go. Suggested order: stepping-stones and the nearest DS doors (Palantir Vilnius, Mistral Associate) first, dream roles whenever one matches. Pay is gross per month as posted (sources in each card); "unknown" means no reliable figure was found.</p>
+  <p class="muted small">${cos.length} employers in Lithuania, the Baltics, EU hubs and EU-remote. Star a shortlist; add to your pipeline when the Ready screen says go. Nearest DS doors: Palantir Vilnius, Mistral Associate. Pay as posted, with its source; "unknown" means no reliable figure.</p>
   <details><summary>Career ladder: stepping-stones that lead to DS/FDE</summary><p class="small muted">Few companies hire career-changers straight into DS/FDE. These roles build the same muscles and pay ~2.5–5k € in Lithuania. Stay 12–18 months, collect 2–3 deployment stories with numbers, then move.</p>${JOB_LADDER.map(([r, b, to, how]) => `<div class="res"><div class="row"><strong>${esc(r)}</strong><span class="tag">→ ${esc(to)}</span></div><small class="muted">Builds: ${esc(b)}.</small><br><small>${esc(how)}</small></div>`).join('')}</details>
   <details><summary>Lithuanian pay map (posted ranges)</summary><p class="small muted">Lithuanian ads must state base pay, so these are real posted ranges, gross €/month (cvbankas.lt, cvonline.lt, company postings, 2025–26). Your target band of ~3.6–5k is reachable locally as an analytics engineer, product analyst or AI customer engineer.</p><div class="scroll"><table><tr><th>Role</th><th>€/month</th><th>Seen at</th></tr>${JOB_PAY.map(r => `<tr><td>${esc(r[0])}</td><td class="mono">${esc(r[1])}</td><td class="muted">${esc(r[2])}</td></tr>`).join('')}</table></div></details>
   <details><summary>Where to look</summary>${JOB_BOARDS.map(([t, u, d]) => `<div class="res">${link(t, u)}<br><small class="muted">${esc(d)}</small></div>`).join('')}</details>
   <div class="seg" style="margin:6px 0 12px">${[['all', 'All'], ['star', '★ Starred'], ['dream', 'Dream'], ['target', 'Target'], ['stepping-stone', 'Stepping-stone']].map(([k, l]) => `<button class="${jobCoF === k ? 'on' : ''}" onclick="jobCoFilter('${k}')">${l}</button>`).join('')}</div>
   ${list.map(({ co, i }) => `<section class="panel job-co"><div class="row"><div style="min-width:0"><h3>${esc(co.name)}</h3><small class="muted">${esc(co.where || '')}</small></div><div class="wrap" style="flex:none;gap:4px">${tierTag(co.tier)}<button class="job-star ${c.stars[co.name] ? 'on' : ''}" aria-label="Star" onclick="jobStar(${i})">${c.stars[co.name] ? '★' : '☆'}</button></div></div>
-    ${(co.roles || []).length ? `<div class="job-chips">${co.roles.map(r => `<span class="chip">${esc(r)}</span>`).join('')}</div>` : ''}
-    <p class="small"><span class="muted">Pay:</span> ${esc(co.pay || 'unknown')}</p>
+    ${(co.roles || []).length ? `<p class="small" style="margin:8px 0 4px">${co.roles.map(esc).join(' · ')}</p>` : ''}
+    <p class="small muted" style="margin:0 0 6px">Pay: ${esc(co.pay || 'unknown')}</p>
     ${co.why || co.notes ? `<details style="margin:6px 0 8px;padding:8px 12px;background:var(--bg2)"><summary class="small">Why it fits a PE background</summary><p class="small">${esc(co.why || '')}</p>${co.notes ? `<p class="small muted">${esc(co.notes)}</p>` : ''}</details>` : ''}
     <div class="wrap" style="gap:8px">${jobUrl(co.url) ? `<a class="small" href="${esc(jobUrl(co.url))}" target="_blank" rel="noopener">Careers ↗</a>` : ''}<span style="flex:1"></span>${co.mine ? `<button class="job-sm danger" onclick="jobDelCo(${i})">Remove</button>` : ''}<button class="job-sm" onclick="jobToPipe(${i},this)">+ Pipeline</button></div></section>`).join('') || '<p class="muted">Nothing here yet. Star companies to build your shortlist.</p>'}
   <details class="panel"><summary>Add your own company</summary><div class="job-f" style="margin-top:8px"><label>Company<input type="text" id="job-c-name" placeholder="e.g. a portfolio company's tech team"></label><div class="job-f2"><label>Where<input type="text" id="job-c-where" placeholder="Vilnius / remote"></label><label>Tier<select id="job-c-tier"><option value="target">target</option><option value="stepping-stone">stepping-stone</option><option value="dream">dream</option></select></label></div>
@@ -504,6 +505,7 @@ function jobCopy() {
 function jobSent(el) {
   const c = jobInit(), t = c.tpl, ct = c.contacts.find(x => t.name && x.name.split(' ')[0] === t.name && (!t.co || x.co === t.co));
   if (ct) { ct.last = jobToday(); ct.next = jobPlus(t.kind === 'ty' ? 30 : 7); }
+  c.sent = c.sent || {}; c.sent[t.kind] = (c.sent[t.kind] || 0) + 1;
   save(); jobTick('out', 1, el, true); toast(ct ? 'Logged · follow-up set for ' + ct.name : 'Outreach logged'); render();
 }
 async function jobAIDraft() {
@@ -568,7 +570,7 @@ function jobBuild() {
   const b = a.charAt(0).toUpperCase() + a.slice(1) + (r ? ', ' + r : '') + (n ? ' ' + n : '') + '.', e = jobInit().cv.exp[i]; if (!e) return;
   e.bullets = (String(e.bullets || '').trim() ? e.bullets.trim() + '\n' : '') + b; save(); jobSfx('good', 2); toast('Bullet added'); render();
 }
-function jobCVCheck(i, v) { jobInit().cv.check[i] = v; save(); if (v && jobCVDone()) { jobXP(50); jobSfx('fanfare'); toast('CV done'); } render(); }
+function jobCVCheck(i, v) { jobInit().cv.check[i] = v; save(); if (v && jobCVDone() && !jobInit().cv.xp) { jobInit().cv.xp = 1; save(); jobXP(50); jobSfx('fanfare'); toast('CV done'); } render(); }
 function jobCVExport(kind) { kind === 'md' ? download('cv.md', jobCVMd(), 'text/markdown') : download('cv.txt', jobCVTxt(), 'text/plain'); }
 async function jobCritique() {
   if (!aiOn() || jobCrit) return; jobCrit = true; render();
@@ -586,14 +588,14 @@ function jobCVView() {
   <section class="panel"><div class="row"><span class="small">${jobCVProgress()}/5 sections done</span>${jobCVDone() ? '<span class="tag ok">CV done</span>' : '<span class="tag">Draft</span>'}</div><div class="meter thin"><i style="width:${jobCVProgress() / 5 * 100}%"></i></div>
   <div class="wrap" style="margin-top:10px"><button class="job-sm" onclick="jobCVExport('md')">Markdown ↓</button><button class="job-sm" onclick="jobCVExport('txt')">Plain text ↓</button>${aiOn() ? `<span style="flex:1"></span><button class="job-sm primary" ${jobCrit ? 'disabled' : ''} onclick="jobCritique()">${jobCrit ? 'Reviewing…' : 'AI critique'}</button>` : ''}</div>
   ${cv.crit ? `<div class="feedback ${cv.crit.s >= 0.8 ? '' : 'bad'}" style="margin-bottom:0"><strong>AI critique ${Math.round(cv.crit.s * 100)}%</strong> <small class="muted">${esc(cv.crit.at)}</small><p class="small" style="margin:6px 0">${esc(cv.crit.feedback)}</p>${(cv.crit.criteria || []).map(x => `<div class="small">${x.met ? '✓' : '✗'} ${esc(x.note)}</div>`).join('')}</div>` : ''}</section>
-  <details class="panel" open><summary>Headline and summary</summary><div class="job-f" style="margin-top:8px"><label>Name<input type="text" value="${esc(cv.name || '')}" onchange="jobCVSet('name',this.value,1)"></label>
+  <details class="panel" ${(cv.headline || '').trim() && words(cv.summary) >= 25 ? '' : 'open'}><summary>Headline and summary</summary><div class="job-f" style="margin-top:8px"><label>Name<input type="text" value="${esc(cv.name || '')}" onchange="jobCVSet('name',this.value,1)"></label>
   <label>Headline <small id="job-cv-headline-n">${(cv.headline || '').length}/220</small><input type="text" maxlength="220" value="${esc(cv.headline || '')}" placeholder="Target role | PE edge | proof" oninput="jobCVSet('headline',this.value,1)"></label>
   ${(cv.headline || '').trim() ? '' : `<div class="job-chips">${['Private equity → Deployment Strategist | Python · SQL · applied AI | ' + jobShippedN() + ' shipped projects', 'Finance + data: turning messy business problems into shipped tools | PE · Python · SQL', 'Aspiring Forward Deployed Engineer | PE background | Building with LLM APIs'].map((h, i) => `<button class="job-xs" style="text-align:left" onclick="jobCVSet('headline',this.textContent)">${esc(h)}</button>`).join('')}</div>`}
   <label>Summary <small id="job-cv-summary-n">${words(cv.summary)} words</small><textarea style="min-height:100px" oninput="jobCVSet('summary',this.value,1)" placeholder="2–3 lines: who you are (PE + university), what you build (shipped projects), what you want (DS/FDE), one proof number.">${esc(cv.summary || '')}</textarea></label>
   <label>Contact line<input type="text" value="${esc(cv.contact || '')}" placeholder="City · email · phone" onchange="jobCVSet('contact',this.value,1)"></label>
   <div class="job-f2"><label>LinkedIn<input type="url" value="${esc(cv.links.li || '')}" placeholder="https://linkedin.com/in/…" onchange="jobLinkSet('li',this.value)"></label><label>GitHub<input type="url" value="${esc(cv.links.gh || '')}" placeholder="https://github.com/…" onchange="jobLinkSet('gh',this.value)"></label></div>
   <label>Portfolio / demo<input type="url" value="${esc(cv.links.web || '')}" placeholder="https://…" onchange="jobLinkSet('web',this.value)"></label></div></details>
-  <details class="panel" ${jobBullets().length < 3 ? 'open' : ''}><summary>Experience · ${jobBullets().length} bullets</summary>
+  <details class="panel" ${(cv.headline || '').trim() && jobBullets().length < 3 ? 'open' : ''}><summary>Experience · ${jobBullets().length} bullets</summary>
   <div class="feedback" style="margin-top:8px"><strong>Bullet coach</strong><p class="small" style="margin:4px 0 8px">Action → result → number. "Built a Python script that reconciles portfolio-company exports, cutting the monthly close from 2 days to 3 hours." Weak openers: responsible for, helped, worked on.</p>
   <div class="job-f"><label>1 · What you did<input type="text" id="job-b-a" placeholder="Built a 3-statement model for a €40m carve-out"></label><label>2 · What changed<input type="text" id="job-b-r" placeholder="used by the IC to set the bid"></label><label>3 · The number<input type="text" id="job-b-n" placeholder="(3 scenarios, 2-day turnaround)"></label>
   <div class="row"><select id="job-b-to" style="margin:0">${cv.exp.map((e, i) => `<option value="${i}">${esc(e.role || e.org || 'Role ' + (i + 1))}</option>`).join('')}</select><button class="primary job-sm" style="flex:none" onclick="jobBuild()">Add bullet</button></div></div></div>

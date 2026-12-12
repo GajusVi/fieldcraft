@@ -1,22 +1,53 @@
 # FIELDCRAFT
 
-A mobile-first training app (PWA) for going from finance/PE to a junior **Forward Deployed Engineer** or **Deployment Strategist** role in about 26 weeks.
+A mobile-first training app (PWA) for going from finance/PE to a junior **Deployment Strategist** or **Forward Deployed Engineer** role. It's built for about 6 hours a week: three ~2-hour sessions plus ~10 minutes of daily recall on your phone. It takes 12 months and aims to make you job-ready by month 6.
 
-- **The full curriculum:** [CURRICULUM.md](CURRICULUM.md), with week-by-week university resources, projects and checkpoints.
+- **Curriculum:** [CURRICULUM.md](CURRICULUM.md) covers 26 two-week modules with university resources, projects and checkpoints.
+- **Role research:** [research/](research/) has junior DS and FDE postings, interview loops, how a PE background maps onto them, and prep bars (December 2026).
 - **App:** open the GitHub Pages URL, then add it to your home screen.
 
 ## What's inside
-- **Path:** 26 mastery-gated weeks across 5 phases. Each week runs pretest, learn, practice, kata, field ops, explain it, then a closed-book checkpoint (80% to pass).
-- **Review:** about 200 recall cards on an FSRS-style spaced-repetition schedule, interleaved across topics, plus the original scenario drill.
-- **Build:** 8 projects with must-haves, stretch goals, a rubric and an interview story. A week with a project due can't pass until that project ships.
-- **Lab:** run Python (Pyodide) and SQL (sql.js) in the browser. This needs an internet connection the first time.
+- **HQ:** today's single next action, your daily line and streak, apply-readiness and your projected ready date. Miss a day and the app shows you exactly what it cost.
+- **Path:** 26 mastery-gated modules in 5 phases, each run as 6 sessions:
+  - a cold probe, then learning, practice, a kata and field ops;
+  - a decomposition rep and an "explain it" write-up;
+  - an auto-graded checkpoint exam (80% to pass; 75% in the mixed review modules), with an 8-hour cooldown after a fail.
+- **Real ratings, not self-ratings:**
+  - 260 auto-graded items: Python runs against hidden tests in the browser (Pyodide), SQL is compared with a reference query (sql.js), and numeric answers and output predictions are checked exactly.
+  - Every skill has a Glicko-2 rating with an uncertainty band. Each item counts toward your rating at most once per 30 days.
+  - The Arena serves rated practice matched to your level and weighted to your weak spots.
+- **Review:** about 200 recall cards on an FSRS spaced-repetition schedule, plus the Arena.
+- **Build:** 8 portfolio projects. A project counts as shipped only when its public GitHub repo passes the automatic checks for commits, tests, README length, CI and Docker where required. A module with a project due can't pass until that project ships.
+- **Jobs:**
+  - **Role intel and readiness:** 17 researched roles, each with readiness against your ratings, plus target employers (Lithuania, EU, London).
+  - **Pipeline and outreach:** an application pipeline with follow-ups, networking templates, and a CV and LinkedIn builder.
+  - **Interview prep:** decomposition cases, a story bank, learning rounds and mock interviews.
+- **Ready to apply?:** one honest readiness score per track, the hard gates (from the research), the levers that bring your date forward, and an apply plan that starts with the roles you're closest to.
+
+## Optional AI grading
+Add your own Anthropic API key in Profile to have written answers, explain-it write-ups and decomposition reps graded, and to unlock the AI mock interviewer and drafting help.
+- The key is stored only on this device, never in exported progress.
+- Requests go straight from your browser to the Anthropic API and are billed to your account.
+- Everything works without a key: written answers become unrated self-checks.
 
 ## Files
-`index.html` (app shell and original missions), `curriculum.js` (all curriculum data), `path.js` (path, review and projects engine), `fx.js` (sound, motion, levels, streaks), `fonts/`, `sw.js` (offline cache), `manifest.webmanifest`, icons.
+- `index.html`: app shell, core state and original missions.
+- `curriculum.js`: all curriculum data.
+- `path.js`: path, sessions, review and projects.
+- `rating.js`: rating engine, exams and Arena, the in-browser grader, AI helpers and GitHub verification.
+- `items.js`: the item bank, generated from `items/`.
+- `data/roles.js`: researched roles, generated from `research/`.
+- `career.js`: the Jobs tab.
+- `interview.js`: interview prep.
+- `drive.js`: accountability and apply-readiness.
+- `fx.js`: sound, motion, levels and streaks.
+- `fonts/`, `sw.js` (offline cache), `manifest.webmanifest`, icons.
 
-Progress is stored in your browser only. Use Profile → Export progress for backups and when switching devices.
+## Maintaining
+- `python3 tools/validate.py items/*.json` checks every item: each reference solution passes, each starter fails, and every SQL reference matches.
+- `node tools/build-items.js` rebuilds `items.js`. `node tools/build-roles.js` rebuilds `data/roles.js`. `node tools/gen-curriculum.js` regenerates `CURRICULUM.md`.
+- `tools/ITEMS.md` is the item-authoring guide. `tools/MODULES.md` is the contract for feature modules.
 
-## Feel
-Synthesised sound effects (WebAudio, no audio files), haptics on Android, a daily XP target with a quota ring, levels, combo multipliers and occasional critical hits in recall, streak shields (one is earned per 7-day streak, up to 2 banked; each covers one missed day), and confetti for milestones. Sound and haptics can be switched off in Profile. Animations respect the reduced-motion setting.
+Progress is stored in your browser only. Use Profile → Export progress for backups and when switching devices. Do not commit progress exports or keys.
 
-Fonts: Archivo and JetBrains Mono (SIL Open Font License), self-hosted in `fonts/`.
+Fonts are self-hosted in `fonts/` (SIL Open Font License).

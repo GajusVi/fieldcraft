@@ -55,10 +55,10 @@
   "type": "mcq",
   "q": "You've built a new demand-forecast model for a grocery chain's 120 stores; store managers use its output to place daily orders. Offline, it beats the current model on last year's data. How should you roll it out?",
   "opts": [
-   "Run it in shadow mode next to the current model for a couple of weeks, then switch a few stores over behind a feature flag, with guardrail metrics (waste, stock-outs) and rollback criteria agreed in advance, before widening",
+   "Shadow it next to the current model for two weeks, then switch a few stores behind a feature flag, with agreed guardrails (waste, stock-outs) and rollback criteria",
    "Switch all 120 stores over one weekend, when volumes are lowest, so every store benefits at once and results aren't muddied by a mixed estate",
-   "Start with the 10 stores where the current model is least accurate, since that's where the new model's upside is largest",
-   "Ship it to all stores, since it already won offline, and monitor forecast error daily so you can retrain quickly if it drifts"
+   "Start with the 10 stores where the current model is least accurate, since that's where the new model has the most upside and the clearest signal",
+   "Ship it to all stores, since it already won offline on a full year of data, and monitor forecast error daily so you can retrain fast if it drifts"
   ],
   "a": 0,
   "why": "An offline win doesn't guarantee a live one: live data, pipelines and how managers react all differ. Shadow mode tests the live pipeline without risk, a flagged canary limits the blast radius, and guardrails and rollback criteria agreed beforehand make the go/no-go call objective. The worst stores aren't representative, and a big-bang switch leaves nothing to compare against."
@@ -69,7 +69,7 @@
   "sk": "eng",
   "d": 1500,
   "type": "py",
-  "q": "A property-management platform splits a shared utility bill between `n` tenants. Finance found that the shares often don't add up to the bill. Fix `split_bill(total, n)`: `total` is a euro amount given as a float with at most 2 decimals. Return a list of `n` **integer amounts in cents** that sum exactly to the total and differ from each other by at most 1 cent, with any larger shares first.",
+  "q": "A property-management platform splits a shared utility bill between `n` tenants. Finance found that the shares often don't add up to the bill. Fix `split_bill(total, n)`: `total` is a euro amount given as a float with at most 2 decimals. Return a list of `n` integer amounts in cents that sum exactly to the total and differ from each other by at most 1 cent, with any larger shares first.",
   "starter": "def split_bill(total, n):\n    share = round(total / n, 2)\n    return [int(share * 100)] * n\n",
   "ref": "def split_bill(total, n):\n    cents = round(total * 100)\n    base, extra = divmod(cents, n)\n    return [base + 1] * extra + [base] * (n - extra)\n",
   "tests": [
@@ -88,7 +88,7 @@
   "sk": "eng",
   "d": 1500,
   "type": "py",
-  "q": "A fleet-telematics service counts alerts per day for a report defined in **UTC**. Devices send ISO-8601 timestamps with their local offset, e.g. `\"2026-03-29T00:30:00+02:00\"`, or with `Z` for UTC. The report doesn't match the data warehouse. Fix `alerts_per_utc_day(timestamps)` so it returns `{\"YYYY-MM-DD\": count}` keyed by the **UTC** date of each alert.",
+  "q": "A fleet-telematics service counts alerts per day for a report defined in UTC. Devices send ISO-8601 timestamps with their local offset, e.g. `\"2026-03-29T00:30:00+02:00\"`, or with `Z` for UTC. The report doesn't match the data warehouse. Fix `alerts_per_utc_day(timestamps)` so it returns `{\"YYYY-MM-DD\": count}` keyed by the UTC date of each alert.",
   "starter": "from datetime import datetime\n\ndef alerts_per_utc_day(timestamps):\n    counts = {}\n    for ts in timestamps:\n        day = datetime.fromisoformat(ts).date().isoformat()\n        counts[day] = counts.get(day, 0) + 1\n    return counts\n",
   "ref": "from datetime import datetime, timezone\n\ndef alerts_per_utc_day(timestamps):\n    counts = {}\n    for ts in timestamps:\n        dt = datetime.fromisoformat(ts.replace(\"Z\", \"+00:00\"))\n        day = dt.astimezone(timezone.utc).date().isoformat()\n        counts[day] = counts.get(day, 0) + 1\n    return counts\n",
   "tests": [
@@ -108,10 +108,10 @@
   "type": "mcq",
   "q": "An upstream billing team changed their `invoice_amount` field from euros to cents without telling anyone. Your pipeline ran 'successfully' every night, and the CFO's dashboard showed revenue up 100× for three days before anyone noticed. Which change best prevents this class of failure?",
   "opts": [
-   "Agree a data contract with the billing team (schema, units, allowed ranges, how changes are announced) and enforce it at ingestion with checks that block or quarantine a violating load and alert both teams",
-   "Wrap every pipeline step in try/except and log the exceptions, so failures are recorded instead of passing silently",
-   "Add more unit tests for your transformation code, using the existing fixture files",
-   "Ask an analyst to review the dashboard every morning before the CFO sees it"
+   "Agree a data contract with the billing team (schema, units, valid ranges, change notice) and enforce it at ingestion, blocking and alerting on violations",
+   "Wrap every pipeline step in try/except and log each exception with full context to a central store, so failures are recorded and visible instead of passing silently",
+   "Add more unit tests for your transformation code using the existing fixture files, and require them to pass in CI before each nightly run",
+   "Have an analyst compare the dashboard with the previous day's figures every morning before the CFO sees it, and flag any big jumps"
   ],
   "a": 0,
   "why": "Nothing raised an error: the data had the right type but the wrong meaning. A contract makes the producer's promises explicit, and range and volume checks at the boundary turn a silent semantic change into a loud, blocked load. Exception handling and unit tests on old fixtures can't see it, and manual review is slow and unreliable."
@@ -122,7 +122,7 @@
   "sk": "eng",
   "d": 1600,
   "type": "py",
-  "q": "A revenue report joins orders to a CRM export to total revenue by region. Since a CRM migration, almost every order lands under `\"UNKNOWN\"`. Orders give `customer_id` as an int (e.g. `17`). The new CRM export gives `id` as a string that may have leading zeros or spaces (e.g. `\" 0017\"`), and it can hold **several rows per customer**, one per update, with an `updated_at` date (`'YYYY-MM-DD'`, never tied for one customer); the row with the latest `updated_at` is the current one, whatever its position in the list. Fix `revenue_by_region(orders, customers)` so each order uses its customer's current region; orders with no matching customer still go under `\"UNKNOWN\"`. Return `{region: total}`.",
+  "q": "A revenue report joins orders to a CRM export to total revenue by region. Since a CRM migration, almost every order lands under `\"UNKNOWN\"`. Orders give `customer_id` as an int (e.g. `17`). The new CRM export gives `id` as a string that may have leading zeros or spaces (e.g. `\" 0017\"`), and it can hold several rows per customer, one per update, with an `updated_at` date (`'YYYY-MM-DD'`, never tied for one customer); the row with the latest `updated_at` is the current one, whatever its position in the list. Fix `revenue_by_region(orders, customers)` so each order uses its customer's current region; orders with no matching customer still go under `\"UNKNOWN\"`. Return `{region: total}`.",
   "starter": "def revenue_by_region(orders, customers):\n    region_of = {c[\"id\"]: c[\"region\"] for c in customers}\n    totals = {}\n    for o in orders:\n        region = region_of.get(o[\"customer_id\"], \"UNKNOWN\")\n        totals[region] = totals.get(region, 0) + o[\"amount\"]\n    return totals\n",
   "ref": "def revenue_by_region(orders, customers):\n    current = {}\n    for c in customers:\n        cid = int(c[\"id\"].strip())\n        if cid not in current or c[\"updated_at\"] > current[cid][\"updated_at\"]:\n            current[cid] = c\n    totals = {}\n    for o in orders:\n        c = current.get(o[\"customer_id\"])\n        region = c[\"region\"] if c else \"UNKNOWN\"\n        totals[region] = totals.get(region, 0) + o[\"amount\"]\n    return totals\n",
   "setup": "C = [\n    {\"id\": \"0017\", \"region\": \"North\", \"updated_at\": \"2025-06-01\"},\n    {\"id\": \" 42\", \"region\": \"South\", \"updated_at\": \"2026-01-10\"},\n    {\"id\": \"17\", \"region\": \"West\", \"updated_at\": \"2026-02-01\"},\n    {\"id\": \"0008 \", \"region\": \"East\", \"updated_at\": \"2026-03-05\"},\n    {\"id\": \"042\", \"region\": \"North\", \"updated_at\": \"2025-11-30\"},\n]\nO = [\n    {\"order_id\": 1, \"customer_id\": 17, \"amount\": 100},\n    {\"order_id\": 2, \"customer_id\": 42, \"amount\": 250},\n    {\"order_id\": 3, \"customer_id\": 8, \"amount\": 75},\n    {\"order_id\": 4, \"customer_id\": 99, \"amount\": 40},\n    {\"order_id\": 5, \"customer_id\": 42, \"amount\": 50},\n]\n",
@@ -143,10 +143,10 @@
   "type": "mcq",
   "q": "An insurer's claims-triage model sends claims it scores as high-risk to a manual-review team. Overnight, the share of claims flagged high-risk jumped from 8% to 31% and the review queue is overflowing. Nothing was deployed yesterday, and true outcomes for claims arrive only after about 60 days. What should you do first?",
   "opts": [
-   "Treat it as an incident: tell the review team, cap or pause the auto-routing (falling back to the previous manual triage), and check the model's inputs for upstream changes such as new nulls, units or category codes",
-   "Retrain the model on the last month of claims so it adapts to the new distribution, and redeploy it today",
-   "Keep the model running until the 60-day outcomes arrive, since only labels can show whether accuracy has really dropped",
-   "Roll back to the previous model version, since a sudden jump almost always comes from a bad release"
+   "Treat it as an incident: warn the review team, pause or cap auto-routing (back to manual triage), and check the inputs for upstream changes such as new nulls or codes",
+   "Retrain the model on the last month of claims so it adapts to the new distribution, validate it on a recent holdout, and redeploy it today",
+   "Keep the model running until the 60-day outcomes arrive, since only labels can show whether its accuracy has really dropped or not",
+   "Roll back to the previous model version straight away, since a sudden jump in flagged claims almost always comes from a bad release"
   ],
   "a": 0,
   "why": "A sudden shift in the prediction distribution with no deploy usually points to an input change upstream. Mitigate first (limit the business impact and keep users informed), then diagnose with input-drift and data-quality checks. Retraining on possibly broken data, or waiting 60 days for labels, leaves the harm running, and there is no release to roll back."

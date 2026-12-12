@@ -25,7 +25,7 @@
   "sk": "sql",
   "d": 1250,
   "type": "sql",
-  "q": "Tables `stores(id, city)` and `inspections(id, store_id, inspected_on, passed)`, where `passed` is 1 or 0. Return every store's `id` and its number of **failed** inspections. Stores with no failures, and stores that were never inspected, must appear with 0.",
+  "q": "Tables `stores(id, city)` and `inspections(id, store_id, inspected_on, passed)`, where `passed` is 1 or 0. Return every store's `id` and its number of failed inspections. Stores with no failures, and stores that were never inspected, must appear with 0.",
   "setup": "CREATE TABLE stores(id INTEGER PRIMARY KEY, city TEXT);CREATE TABLE inspections(id INTEGER PRIMARY KEY, store_id INTEGER, inspected_on TEXT, passed INTEGER);INSERT INTO stores VALUES (1,'Leeds'),(2,'Lyon'),(3,'Porto'),(4,'Graz'),(5,'Cork');INSERT INTO inspections VALUES (1,1,'2026-01-10',1),(2,1,'2026-02-11',0),(3,1,'2026-03-09',0),(4,2,'2026-01-15',1),(5,2,'2026-03-02',1),(6,3,'2026-02-20',0),(7,5,'2026-01-30',1),(8,5,'2026-02-27',0);",
   "ref": "SELECT s.id, COUNT(i.id) FROM stores s LEFT JOIN inspections i ON i.store_id = s.id AND i.passed = 0 GROUP BY s.id;",
   "alt": [
@@ -134,7 +134,7 @@
   "sk": "data",
   "d": 1400,
   "type": "num",
-  "q": "An insurer's online quote funnel. Last month: 60,000 desktop sessions converting at 5% and 40,000 mobile sessions at 2%. This month: 30,000 desktop sessions at 5.5% and 90,000 mobile sessions at 2.5%. By how many percentage points did the **overall** conversion rate change? (2 decimals; negative for a fall.)",
+  "q": "An insurer's online quote funnel. Last month: 60,000 desktop sessions converting at 5% and 40,000 mobile sessions at 2%. This month: 30,000 desktop sessions at 5.5% and 90,000 mobile sessions at 2.5%. By how many percentage points did the overall conversion rate change? (2 decimals; negative for a fall.)",
   "a": -0.55,
   "tol": 0.01,
   "calc": "round(100*((30000*0.055+90000*0.025)/120000 - (60000*0.05+40000*0.02)/100000), 2)",
@@ -148,10 +148,10 @@
   "type": "mcq",
   "q": "A logistics company says its dispatchers ignore the new routing tool: they accept only 15% of the suggested routes. The VP of Operations asks you to 'fix adoption'. What should you do first?",
   "opts": [
-   "Sit with dispatchers through a few shifts and go through a sample of rejected routes with them, to learn which constraints or decisions the tool misses",
+   "Shadow dispatchers for a few shifts and go through a sample of rejected routes with them, to learn what the tool is missing",
    "Retrain the routing model on a larger history of completed routes, since a 15% acceptance rate shows its suggestions aren't good enough",
-   "Make route acceptance a dispatcher KPI and have managers review anyone below 70% each week",
-   "Build a dashboard of acceptance rates by depot and dispatcher so leadership can see where adoption is lowest"
+   "Make route acceptance a dispatcher KPI, with managers reviewing anyone below 70% each week, so the tool gets a fair trial",
+   "Build a dashboard of acceptance rates by depot and dispatcher so leadership can see where adoption is lowest and focus there"
   ],
   "a": 0,
   "why": "You don't yet know why routes are rejected: missing constraints (driver hours, delivery windows, vehicle limits), lack of trust, or workflow friction. Observing users and reviewing overrides finds the cause. Retraining assumes the cause, a KPI invites rubber-stamping bad routes, and a dashboard measures the problem without explaining it."
@@ -164,10 +164,10 @@
   "type": "mcq",
   "q": "For the same routing-tool pilot, the VP proposes a single success metric: 'route override rate below 10% within 8 weeks'. What is the main problem with that as the primary metric?",
   "opts": [
-   "It measures compliance, not outcomes: dispatchers can hit it by accepting bad routes, and some overrides are correct. Make an outcome such as on-time deliveries or cost per stop primary, and log override reasons as a diagnostic",
-   "10% is too ambitious for 8 weeks; a 25% target would be more realistic and keep the dispatchers motivated",
-   "Override rate is hard to measure reliably, so a dispatcher satisfaction survey would make a better primary metric",
-   "It should be measured per driver rather than per dispatcher, because drivers are the ones who execute the routes"
+   "It measures compliance, not results: accepting bad routes hits the target. Make on-time delivery or cost per stop primary and track override reasons",
+   "10% is too ambitious for an 8-week pilot; a 25% target would be more realistic and keep dispatchers motivated while the tool improves",
+   "Override rate is hard to measure reliably across depots and shifts, so a dispatcher satisfaction survey would make a better and fairer primary metric",
+   "It should be measured per driver rather than per dispatcher, because drivers are the ones who actually execute the routes on the road"
   ],
   "a": 0,
   "why": "Once a measure becomes a target it can be gamed (Goodhart's law). The business cares about deliveries and cost; override rate is an adoption signal, and the reasons behind overrides are the best source of fixes for the tool."
