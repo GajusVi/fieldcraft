@@ -683,7 +683,7 @@ function drReadyView() {
     ${drStrip(28)}<p class="small muted" style="margin:0 0 12px">${misses30} miss${misses30 === 1 ? '' : 'es'} in 30 days · ${r.paidLog.length} debt${r.paidLog.length === 1 ? '' : 's'} paid${r.debt ? ' · <b class="dr-bad">debt open</b>' : ''}</p>
     <div class="small" style="margin-bottom:6px">Tone</div><div class="seg">${Object.entries(DR_TONES).map(([k, v]) => `<button class="${drTone() === k ? 'on' : ''}" onclick="drToneSet('${k}')">${v[0]}</button>`).join('')}</div><p class="small muted">${DR_TONES[drTone()][1]}</p>
     ${r.pact ? `<div class="dr-quote"><small>Why you’re doing this</small><p>“${esc(r.pact.why)}”</p></div>` : '<p class="small muted">No contract signed.</p>'}
-    <div class="stack"><button class="wide" onclick="nav('pact')">${r.pact ? 'Edit contract' : 'Sign the contract'}</button><button class="wide" onclick="drICSDownload()">Calendar reminders (.ics)</button>${lastWk ? `<button class="wide" onclick="drShowReport('${lastWk}')">Last weekly grade: ${esc(r.reports[lastWk].g)}</button>` : ''}</div></details>`;
+    <div class="stack"><button class="wide" onclick="nav('pact')">${r.pact ? 'Edit contract' : 'Sign the contract'}</button>${typeof rmView === 'function' ? `<button class="wide" onclick="nav('remind')">Phone reminders & partner alerts</button>` : ''}<button class="wide" onclick="drICSDownload()">Calendar reminders (.ics)</button>${lastWk ? `<button class="wide" onclick="drShowReport('${lastWk}')">Last weekly grade: ${esc(r.reports[lastWk].g)}</button>` : ''}</div></details>`;
 }
 
 /* ---------- view: commitment contract ---------- */
@@ -698,6 +698,7 @@ function drPactView() {
     <div class="dr-slot"><label>Daily 10-min recall<input type="time" id="dr-recall" value="${esc(p.recall)}"></label><label>Last call<input type="time" id="dr-last" value="${esc(p.last)}"></label></div></section>
   <section class="panel"><h3>Tone</h3><div class="seg">${Object.entries(DR_TONES).map(([k, v]) => `<button class="${drTone() === k ? 'on' : ''}" onclick="drToneSet('${k}')">${v[0]}</button>`).join('')}</div><p class="small muted" style="margin:8px 0 0">${DR_TONES[drTone()][1]} It never comments on you as a person, only on what a miss costs.</p></section>
   <button class="primary wide" onclick="drSign()">${first ? 'Sign the contract' : 'Save changes'}</button>
+  ${typeof rmView === 'function' ? `<button class="wide" style="margin-top:10px" onclick="nav('remind')">Phone reminders & partner alerts</button>` : ''}
   <button class="wide" style="margin-top:10px" onclick="drICSDownload()">Calendar reminders (.ics)</button>`;
 }
 function drSign() {

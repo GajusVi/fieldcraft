@@ -25,6 +25,7 @@ A mobile-first training app (PWA) for going from finance/PE to a junior **Deploy
   - **Role intel and readiness:** 17 researched roles, each with readiness against your ratings, plus target employers (Lithuania, EU, London).
   - **Pipeline and outreach:** an application pipeline with follow-ups, networking templates, and a CV and LinkedIn builder.
   - **Interview prep:** decomposition cases, a story bank, learning rounds and mock interviews.
+- **Phone reminders:** notifications that know whether you've studied. They nag only on days the daily line is still open, get louder towards midnight and stop the moment you hit the line. Optional partner alerts and an app gate make skipping cost something (see below).
 - **Ready to apply?:** one honest readiness score per track, the hard gates (from the research), the levers that bring your date forward, and an apply plan that starts with the roles you're closest to.
 
 ## Lecture videos
@@ -71,6 +72,39 @@ Each event is scored. Forward-deployed or deployment topics, applied AI and agen
 
 Sources live in `tools/event-sources.json`. To run the scan locally: `node tools/event-watch.mjs [out.json]` (Node 20+, no dependencies). The feed cache stays in its own local storage key. Your statuses, gameplans and notes live in the progress data under `net`. Company matching happens on the device.
 
+## Phone reminders and enforcement
+Reminders go through [ntfy](https://ntfy.sh), a free, open-source push app for iPhone and Android. FIELDCRAFT has no server of its own: the device you study on schedules its own notifications on the public ntfy.sh server.
+
+**Set-up (Home → Phone reminders):**
+1. Install ntfy ([iPhone](https://apps.apple.com/us/app/ntfy/id1625396347), [Android](https://play.google.com/store/apps/details?id=io.heckel.ntfy) or [F-Droid](https://f-droid.org/en/packages/io.heckel.ntfy/)).
+2. Subscribe to the private topic the app generates for you.
+3. Send a test, then tap "I got it".
+
+**How it decides:**
+- Each time you open FIELDCRAFT, it schedules the next 3 days of reminders, each with a fixed ID. Three days is ntfy's limit.
+- On a day the line is still open you get:
+  - a morning nudge at your recall time;
+  - a reminder 3 hours before last call;
+  - last call;
+  - on Strict (the default), urgent alerts at 23:00 and 23:35;
+  - on Relentless, an urgent alert every 30 minutes until midnight;
+  - on pact days, a heads-up 10 minutes before each session.
+- When you hit the line, FIELDCRAFT cancels the rest of that day's reminders and clears the ones already shown.
+- Going events get a reminder the evening before, one 2 hours before, and a "who did you meet?" prompt the next day.
+- If you stop opening the app, the reminders already scheduled still fire. A final "you've gone quiet" message follows two days later. That's deliberate: skipping the app doesn't silence it.
+
+**Making skipping cost something:**
+- **Partner alerts:** someone you'd hate to disappoint subscribes to a second topic. A "missed yesterday" alert is scheduled for 00:15 every night, and only studying cancels it. If you studied but the cancel didn't get through, they get a correction the next time you open the app. They also hear if you go quiet for three days or switch alerts off, and they get your weekly grade.
+- **The gate:** an iPhone Shortcuts automation, or MacroDroid on Android, opens `…/#gate` whenever you open Instagram, TikTok or YouTube. If today's line isn't done, it offers 10 cards. Skipping takes a 20-second wait and is counted.
+- **Tone and calendar:** choose Brutal, Firm or Gentle wording. The `.ics` calendar file is an offline backup: its alarms fire whether or not you've studied.
+
+**Limits and privacy:**
+- Reminders follow the device and browser where you study. Open FIELDCRAFT at least every 3 days to keep them scheduled.
+- On an iPhone Home Screen app, a tapped notification opens Safari, which has separate storage. So those notifications carry no link: open the app yourself.
+- Messages contain only the reminder text: no name, email or progress.
+- Topic names work like passwords. They're kept in their own local storage key, outside progress exports.
+- ntfy.sh allows about 250 messages a day per device. A normal day uses fewer than 20.
+
 ## Files
 - `index.html`: app shell, core state and original missions.
 - `curriculum.js`: all curriculum data.
@@ -80,7 +114,7 @@ Sources live in `tools/event-sources.json`. To run the scan locally: `node tools
 - `data/roles.js`: researched roles, generated from `research/`.
 - `career.js`: the Jobs tab. `jobs-live.js`: Live roles. `oa.js`: the OA Gym. `events.js`: Events & networking.
 - `interview.js`: interview prep.
-- `drive.js`: accountability and apply-readiness.
+- `drive.js`: accountability and apply-readiness. `remind.js`: phone reminders, partner alerts and the gate.
 - `fx.js`: sound, motion, levels and streaks.
 - `fonts/`, `sw.js` (offline cache), `manifest.webmanifest`, icons.
 
@@ -100,6 +134,7 @@ Sources live in `tools/event-sources.json`. To run the scan locally: `node tools
   - Sound and haptics can be switched off in Profile (the avatar in the top bar). Animations respect the reduced-motion setting.
 - **Accountability:**
   - Sign the pact (your reasons, in your own words).
+  - Phone reminders that only nag on days you haven't studied, plus partner alerts and the app gate.
   - Download calendar reminders for your sessions and daily recall.
   - Choose a tone: Brutal, Firm or Gentle.
   - After a missed day you get a reckoning screen and a "Pay it back" session.

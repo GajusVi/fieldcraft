@@ -274,6 +274,7 @@ function home() {
   </section>
   ${typeof jobHQCard === 'function' ? jobHQCard() : ''}
   ${typeof evHQCard === 'function' ? evHQCard() : ''}
+  ${typeof rmHQCard === 'function' ? rmHQCard() : ''}
   <div class="readouts">
     <button class="ro" onclick="nav(VIEWS.ready ? 'ready' : 'stats')" aria-label="Proven rating ${c.cons} of ${BAR}. Open readiness"><small>Rating</small><b><span data-count="${c.cons}">${c.cons}</span><em>/${BAR}</em></b><div class="meter thin plain"><i style="width:${rp}%"></i></div><span class="foot">${S.target === 'fde' ? 'FDE' : 'Strategist'} · proven</span></button>
     <button class="ro ${!dr && diff < 0 ? 'warn' : ''}" onclick="nav('plan')" aria-label="Module ${Math.min(n + 1, 26)} of 26"><small>Module</small><b>${Math.min(n + 1, 26)}<em>/26</em></b><span class="foot ${dr ? '' : diff < 0 ? 'warm' : 'cool'}">${n >= 26 ? 'Complete' : dr ? `${done}/6 sessions` : diff >= 0 ? 'On track' : `${-diff} behind plan`}</span></button>
