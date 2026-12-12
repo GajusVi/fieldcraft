@@ -282,6 +282,7 @@ VIEWS.ivcase = function () {
     app.innerHTML = `<div class="row">${ivBack()}<span class="chip iv-chip">Self-check · unrated</span></div>
     <section class="panel"><div class="eyebrow">${esc(c.industry)} · ${esc(c.t)}</div><h2>Check yourself against the rubric</h2>
     <p class="muted small">Tick only what your notes clearly show. Self-checks don't move your rating; add an API key in Profile for graded, rated cases.</p>
+    ${typeof dcStructureHtml === 'function' ? dcStructureHtml(ivAnswer(dc), 'Automatic check that your notes cover each part. Use it to tick the rubric honestly; it can’t judge quality.') : ''}
     <div class="stack">${c.rubric.map((x, i) => `<label class="iv-check"><input type="checkbox" ${dc.met[i] ? 'checked' : ''} onchange="ivSelfMet(${i},this)">${esc(x)}</label>`).join('')}</div></section>
     <details open><summary>Model outline</summary><div class="small">${ivModel(c.model)}</div></details>
     <details><summary>Your answer</summary><pre>${esc(ivAnswer(dc))}</pre></details>

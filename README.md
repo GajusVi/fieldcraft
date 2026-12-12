@@ -24,11 +24,20 @@ A mobile-first training app (PWA) for going from finance/PE to a junior **Deploy
   - **Interview prep:** decomposition cases, a story bank, learning rounds and mock interviews.
 - **Ready to apply?:** one honest readiness score per track, the hard gates (from the research), the levers that bring your date forward, and an apply plan that starts with the roles you're closest to.
 
+## Answer checking
+Every typed answer gets a verdict without any setup:
+- **Recall cards:** type your answer, then tap Check. You get Got it / Partly / Missed with a score, the key terms you hit and missed, and the reference answer with your hits marked. The matching grade is preselected (keys 1–4, Enter accepts) and you can override it. The session summary shows your answer score.
+- **Written Arena answers:** the same key-term quick check against the model answer (unrated).
+- **Decomposition reps:** a structure check for users, decision, today's process, data, MVP, metrics, and risks and rollout.
+
+The offline check matches key terms, not meaning.
+
 ## Optional AI grading
-Add your own Anthropic API key in Profile to have written answers, explain-it write-ups and decomposition reps graded, and to unlock the AI mock interviewer and drafting help.
-- The key is stored only on this device, never in exported progress.
-- Requests go straight from your browser to the Anthropic API and are billed to your account.
-- Everything works without a key: written answers become unrated self-checks.
+Add your own Anthropic API key in Profile (from the Claude Console; a claude.ai subscription doesn't include API access).
+- **What it adds:** Claude checks recall answers by meaning. It also grades written answers, explain-it write-ups and decomposition reps, and those grades move your rating. The key also unlocks the AI mock interviewer and drafting help.
+- **Model:** Claude Haiku 5.5 by default. A card check costs roughly a hundredth of a cent. Switch to Opus 5.5 in Profile for stricter grading of written work; card checks stay on Haiku.
+- **Privacy:** the key is stored only on this device, never in exported progress.
+- **Billing:** requests go straight from your browser to the Anthropic API and are billed to your account.
 
 ## Files
 - `index.html`: app shell, core state and original missions.

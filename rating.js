@@ -11,7 +11,9 @@ const TARGETS = {
 };
 const BAR = 1500, R0 = 1000, RD0 = 300, VOL0 = 0.06, ITEM_RD = 60, RERATE_DAYS = 30, RD_DRIFT = 8, COOLDOWN_H = 8;
 const BANDS = [[1900, 'Elite'], [1700, 'Strong'], [1500, 'Junior-ready'], [1300, 'Associate'], [1100, 'Analyst'], [900, 'Operator'], [0, 'Recruit']];
-const AI_MODEL = 'claude-opus-5-5', AI_STORE = 'fieldcraft-ai';
+const AI_STORE = 'fieldcraft-ai', AI_PREF = 'fieldcraft-ai-model', AI_CHECK_MODEL = 'claude-haiku-5-5'; // recall-card checks always run on Haiku: high volume, simple judgement
+const AI_MODELS = { haiku: ['claude-haiku-5-5', 'Haiku 5.5'], opus: ['claude-opus-5-5', 'Opus 5.5'] };
+const aiModel = () => { try { const m = localStorage.getItem(AI_PREF); return AI_MODELS[m] ? m : 'haiku'; } catch (e) { return 'haiku'; } };
 const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 
 /* ---------- state and migration ---------- */
@@ -182,9 +184,14 @@ function parseNum(s) {
 // aiCall(body): POST a Messages API body with the learner's key; returns the parsed response. Throws on error or refusal.
 async function aiCall(body) {
   if (!aiOn()) throw new Error('Add your Anthropic API key in Profile first.');
-  const call = async (h, b) => { const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': aiKey(), 'anthropic-version': '2026-10-21', 'anthropic-dangerous-direct-browser-access': 'true', ...h }, body: JSON.stringify({ model: AI_MODEL, ...body, ...b }) }); return { r, j: await r.json().catch(() => ({})) }; };
-  let { r, j } = await call({ 'anthropic-beta': 'server-side-fallback-2026-07-01' }, { fallbacks: 'default' });
-  if (r.status === 400) ({ r, j } = await call({}, {})); // some accounts or proxies reject the fallback beta: retry plain
+  const model = body.model || AI_MODELS[aiModel()][0];
+  const call = async (h, b) => { const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': aiKey(), 'anthropic-version': '2026-10-21', 'anthropic-dangerous-direct-browser-access': 'true', ...h }, body: JSON.stringify({ ...body, model, ...b }) }); return { r, j: await r.json().catch(() => ({})) }; };
+  let r, j;
+  if (/haiku/.test(model)) ({ r, j } = await call({}, {})); // Haiku has no server-side refusal fallback
+  else {
+    ({ r, j } = await call({ 'anthropic-beta': 'server-side-fallback-2026-07-01' }, { fallbacks: 'default' }));
+    if (r.status === 400) ({ r, j } = await call({}, {})); // some accounts or proxies reject the fallback beta: retry plain
+  }
   if (!r.ok) throw new Error(j?.error?.message || 'API error ' + r.status);
   if (j.stop_reason === 'refusal') throw new Error('The model declined this request.');
   return j;
@@ -192,7 +199,7 @@ async function aiCall(body) {
 const aiText = j => (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
 // aiJSON(system, user, schema, opts): one structured-output call; returns the parsed object.
 async function aiJSON(system, user, schema, opts = {}) {
-  const j = await aiCall({ max_tokens: opts.max_tokens || 4000, output_config: { effort: opts.effort || 'low', format: { type: 'json_schema', schema } }, system, messages: Array.isArray(user) ? user : [{ role: 'user', content: user }] });
+  const j = await aiCall({ ...(opts.model ? { model: opts.model } : {}), max_tokens: opts.max_tokens || 4000, output_config: { effort: opts.effort || 'low', format: { type: 'json_schema', schema } }, system, messages: Array.isArray(user) ? user : [{ role: 'user', content: user }] });
   return JSON.parse(aiText(j));
 }
 // aiChat(system, messages): free-text reply for multi-turn use (e.g. a mock interviewer). messages = [{role, content}]
@@ -257,6 +264,68 @@ function md(t) {
   let s = esc(t).replace(/```[a-z]*\n?([\s\S]*?)```/g, (_, c) => `<pre class="qcode">${c.replace(/\n$/, '')}</pre>`).replace(/`([^`\n]+)`/g, '<code>$1</code>');
   return s.split(/(<pre class="qcode">[\s\S]*?<\/pre>)/).map(p => p.startsWith('<pre') ? p : p.replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>')).join('');
 }
+/* ---------- quick answer check: offline key-term overlap (an AI key upgrades it to a meaning check) ---------- */
+const QC_STOP = new Set(("a an the and or but if then than so of to in on at by for with from into onto as is are was were be been being it its it's this that these those there their they them you your we our i me my not no do does did done can could should would will just only also very more most less about over under up out off each any all some such own same both other which who what when where why how one use used using get gets make makes made like eg ie etc vs via per while because before after has have had having way thing things something whether every much many well back i'd i'm i've i'll don't doesn't didn't isn't aren't wasn't won't can't couldn't shouldn't wouldn't here's that's there's what's let's we'll we're you'll you're they're rather went really maybe here too".split(' ')));
+// concept groups: words that mean the same thing in a card answer map to one stem
+const QC_GROUPS = [['give', 'hand', 'send', 'pass'], ['show', 'display', 'render'], ['make', 'create', 'build', 'generate', 'mkdir'], ['start', 'begin', 'first'], ['caller', 'calling'], ['fast', 'quick', 'speed', 'faster', 'quicker'], ['slow', 'slower', 'latency'], ['big', 'large', 'huge'], ['small', 'tiny', 'little'], ['error', 'bug', 'mistake', 'exception'], ['check', 'verify', 'validate'], ['money', 'cost', 'price', 'spend', 'budget'], ['pay', 'salary', 'comp', 'compensation', 'wage'], ['user', 'customer', 'client'], ['goal', 'objective', 'aim', 'outcome'], ['problem', 'issue', 'pain'], ['change', 'modify', 'edit', 'update', 'alter', 'mutate'], ['remove', 'delete', 'drop'], ['keep', 'store', 'save', 'persist'], ['split', 'divide', 'separate', 'break'], ['join', 'merge', 'combine'], ['count', 'number', 'how many'], ['row', 'record'], ['column', 'field', 'feature'], ['folder', 'directory'], ['go', 'move', 'navigate', 'cd'], ['up', 'parent'], ['current', 'present', 'working'], ['isolate', 'separate', 'sandbox'], ['conflict', 'clash', 'collide'], ['memory', 'ram'], ['penaliz', 'punish', 'penalty'], ['overfit', 'memoriz'], ['wrong', 'incorrect', 'false'], ['right', 'correct', 'true'], ['rule', 'instruction', 'constraint', 'guideline'], ['role', 'persona'], ['request', 'ask', 'question', 'query', 'task'], ['estimate', 'approximate', 'roughly', 'about', 'around'], ['second', 'sec', 's'], ['day', 'daily'], ['hour', 'hourly'], ['minute', 'min']];
+const QC_GMAP = {};
+const QC_SYN = { func: 'function', fn: 'function', db: 'database', dbs: 'database', tbl: 'table', col: 'column', cols: 'column', var: 'variable', vars: 'variable', param: 'parameter', params: 'parameter', arg: 'argument', args: 'argument', dict: 'dictionary', str: 'string', num: 'number', nums: 'number', int: 'integer', dir: 'directory', deps: 'dependency', env: 'environment', config: 'configuration', repo: 'repository', req: 'request', reqs: 'request', resp: 'response', perf: 'performance', ml: 'machine', llm: 'model', prob: 'probability', avg: 'average', mean: 'average', stat: 'statistic', stats: 'statistic', sec: 'second', secs: 'second', min: 'minute', mins: 'minute', hr: 'hour', hrs: 'hour', w: 'with', '&': 'and' };
+function qcStem0(w) {
+  w = QC_SYN[w] || w;
+  w = w.replace(/isation$|ization$/, 'iz').replace(/(is|iz)(e|ed|es|ing)$/, 'iz').replace(/ies$/, 'y').replace(/iness$/, 'y');
+  for (const s of ['ational', 'ation', 'ingly', 'edly', 'ments', 'ment', 'ness', 'ing', 'ers', 'er', 'ed', 'es', 'ly', 's']) if (w.length - s.length >= 3 && w.endsWith(s) && !(s === 'es' && !/(s|x|z|ch|sh)es$/.test(w))) { w = w.slice(0, -s.length); break; }
+  return w.length > 3 ? w.replace(/e$/, '') : w; // give/gives/given-ish, store/stored/stores → one stem
+}
+QC_GROUPS.forEach(g => { const head = qcStem0(g[0]); g.forEach(w => { QC_GMAP[qcStem0(w)] = head; }); });
+function qcStem(w) { const k = qcStem0(w); return QC_GMAP[k] || k; }
+function qcWords(t) { return String(t || '').toLowerCase().replace(/(\d),(\d{3})\b/g, '$1$2').replace(/(\d),(\d{3})\b/g, '$1$2').replace(/\b(\d+(?:\.\d+)?)\s?([km])\b/g, (_, n, u) => String(Math.round(n * (u === 'k' ? 1e3 : 1e6)))).match(/[a-z0-9][a-z0-9_%+#']*(?:\.\d+)?/g) || []; }
+function qcTerms(t) { return qcWords(t).map(w => w.replace(/'s$|'$/, '')).filter(w => w && !QC_STOP.has(w)).map(qcStem); }
+function qcLev(a, b) { if (Math.abs(a.length - b.length) > 2) return 3; let p = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[b.length]; }
+let QC_DF = null, QC_N = 1;
+function qcIdf(term) {
+  if (!QC_DF) { QC_DF = {}; const docs = (typeof WEEKS !== 'undefined' ? WEEKS.flatMap(w => w.cards.map(c => c[1])) : []).concat(typeof ITEMS !== 'undefined' ? ITEMS.filter(i => i.model).map(i => i.model) : []); QC_N = docs.length || 1; docs.forEach(d => new Set(qcTerms(d)).forEach(t => QC_DF[t] = (QC_DF[t] || 0) + 1)); }
+  return Math.log(1 + QC_N / (1 + (QC_DF[term] || 0))) * (/^\d/.test(term) ? 1.6 : 1);
+}
+// quickCheck(answer, reference, question) → { s 0–1, verdict, cls, grade (suggested FSRS grade), hit:Set, miss:[surface words], hl (reference HTML with hits marked) }
+function quickCheck(answer, ref, q) {
+  const qs = new Set(qcTerms(q)), mine = qcTerms(answer), mineSet = new Set(mine);
+  const sents = String(ref).split(/(?<=[.!?])\s+/), lead = new Set(qcTerms(sents[0]));
+  let keys = [...new Set(qcTerms(ref))].filter(k => !qs.has(k));
+  if (!keys.length) keys = [...new Set(qcTerms(ref))];
+  const near = k => mineSet.has(k) || (k.length >= 4 && mine.some(t => t.length >= 4 && (t.startsWith(k) || k.startsWith(t) && t.length >= 5 || qcLev(t, k) <= (k.length >= 8 ? 2 : 1))));
+  let tot = 0, have = 0; const hit = new Set();
+  keys.forEach(k => { const w = qcIdf(k) * (lead.has(k) && sents.length > 1 ? 1.3 : 1); tot += w; if (near(k)) { have += w; hit.add(k); } });
+  let s = tot ? have / tot : 0;
+  if (mine.length < 2) s = Math.min(s, 0.25);
+  s = Math.min(1, s / Math.max(0.45, Math.min(0.7, 0.7 - (keys.length - 15) * 0.006))); // a correct paraphrase rarely reuses every content word: ~70% of a short answer's weighted key terms counts as full, less for long model answers
+  const verdict = s >= 0.6 ? 'Got it' : s >= 0.3 ? 'Partly' : 'Missed', cls = s >= 0.6 ? 'ok' : s >= 0.3 ? 'part' : 'bad', grade = s >= 0.6 ? 3 : s >= 0.3 ? 2 : 1;
+  const seen = new Set(), miss = [], got = [];
+  qcWords(ref).forEach(w => { w = w.replace(/'s$|'$/, ''); const k = qcStem(w); if (!keys.includes(k) || seen.has(k) || QC_STOP.has(w) || (keys.length > 20 && /^\d/.test(w))) return; seen.add(k); (hit.has(k) ? got : miss).push([qcIdf(k), w]); }); // bare numbers mean nothing as chips in a long answer
+  miss.sort((a, b) => b[0] - a[0]);
+  const hl = String(ref).split(/(\s+)/).map(part => { const ws = qcWords(part), k = ws.length ? qcStem(ws[0].replace(/'s$|'$/, '')) : ''; return k && hit.has(k) && !QC_STOP.has(ws[0]) ? `<mark class="qc-hit">${esc(part)}</mark>` : esc(part); }).join('');
+  got.sort((a, b) => b[0] - a[0]);
+  return { s, verdict, cls, grade, hit, got: got.slice(0, 6).map(m => m[1]), miss: miss.slice(0, 4).map(m => m[1]), hl };
+}
+// key-term chips for a quick check: what you hit, what you missed
+const qcChips = q => (q.got.length || q.miss.length) ? `<div class="qc-terms">${q.got.map(w => `<span class="qc-t y">${esc(w)}</span>`).join('')}${q.miss.map(w => `<span class="qc-t n">${esc(w)}</span>`).join('')}</div>` : '';
+// structure check for a decomposition (no key needed): did you cover each part? Says nothing about how good each part is.
+const DC_PARTS = [
+  ['Users and who decides', /\b(users?|stakeholders?|personas?|operators?|managers?|partners?|cfos?|analysts?|caseworkers?|customers?|clients?|planners?|buyers?|owners?|staff|team|who (uses|decides|acts))\b/i],
+  ['The decision it changes', /\b(decisions?|decid\w*|choos\w*|act on|actions?|prioriti[sz]\w*)\b/i],
+  ['How it works today', /\b(today|currently|current (process|state|tool)|baseline|manual(ly)?|status quo|as[- ]is|spreadsheets?|excel)\b/i],
+  ['Data: sources and quality', /\b(data|datasets?|tables?|sources?|feeds?|logs?|records?|erp|crm|apis?|sensors?|exports?|history|historical)\b/i],
+  ['A scoped MVP', /\b(mvp|pilot|prototype|first version|v1|scope[ds]?|minimum|phase (1|one)|start (with|small)|one (site|team|line|region|plant))\b/i],
+  ['Metrics with a baseline', /\b(metrics?|kpis?|measur\w*|accuracy|precision|recall|hours saved|time saved|adoption|success|targets?|\d+ ?%|percent)\b/i],
+  ['Risks and rollout', /\b(risks?|rollout|roll (it )?out|fail\w*|fallback|mitigat\w*|trust|privacy|security|kill switch|override|guardrails?|change management|expand|scale)\b/i]
+];
+function dcStructure(text) { const t = String(text || ''), hit = DC_PARTS.map(([l, re]) => ({ l, ok: re.test(t) })); return { hit, n: hit.filter(h => h.ok).length, s: hit.filter(h => h.ok).length / hit.length }; }
+function dcStructureHtml(text, why) {
+  const d = dcStructure(text), cls = d.s >= .99 ? '' : d.s >= .7 ? 'part' : 'bad';
+  return `<div class="feedback verdict ${cls}" role="status"><div class="v-top"><span class="v-ico">${icon(cls ? cls === 'part' ? 'half' : 'x' : 'check', 16)}</span><strong>Structure ${d.n}/${d.hit.length}</strong><span class="tag">unrated</span></div>
+  <ul class="checks" style="margin-top:10px">${d.hit.map(h => `<li class="${h.ok ? 'y' : 'n'}"><span class="ck">${icon(h.ok ? 'check' : 'x', 12)}</span><span class="small">${esc(h.l)}</span></li>`).join('')}</ul>
+  <p class="unrated">${why || 'Checks that you covered each part, not how good each part is. Add an API key in Profile for a real grade that moves your rating.'}</p></div>`;
+}
+
 function optOrder(it) { if (!RUN.order[RUN.pos]) RUN.order[RUN.pos] = shuffle(it.opts.map((_, i) => i)); return RUN.order[RUN.pos]; }
 function draft(it) { if (RUN.draft[RUN.pos] === undefined) RUN.draft[RUN.pos] = it.type === 'py' ? it.starter : ''; return RUN.draft[RUN.pos]; }
 function qIn(el) { RUN.draft[RUN.pos] = el.value; }
@@ -272,7 +341,7 @@ function quiz() {
   let h = `<div class="qbar">${RUN.kind === 'exam' ? `<button class="x" onclick="nav('week')">${icon('x', 16)}Leave</button>` : `<button class="x" aria-label="Exit" onclick="nav('${RUN.kind === 'arena' ? 'review' : 'week'}')">${icon('x', 18)}</button>`}<div class="pips qpips" role="img" aria-label="Item ${pos} of ${total}">${pips}</div><span class="qcount"><b>${pos}</b>/${total}</span></div>
   <div class="qhead"><div class="eyebrow">${ctx}</div><div class="qmeta"><span class="tag">${SKILLS[it.sk]}</span><span class="tag">${TYPE[it.type]}</span><span class="odds" title="Item difficulty on the rating scale, and your estimated chance of full marks at your current rating"><i style="--p:${e}%"></i>${it.d} · ${e}% for you</span></div></div>
   <section class="panel qpanel"><div class="qtext">${md(it.q)}</div>`;
-  const dis = fb || RUN.busy ? 'disabled' : '', submit = `<button class="primary wide" ${dis} onclick="qSubmit()">${it.type === 'text' ? (aiOn() ? 'Submit for AI grading' : 'Submit and self-check (unrated)') : 'Submit'}</button>`;
+  const dis = fb || RUN.busy ? 'disabled' : '', submit = `<button class="primary wide" ${dis} onclick="qSubmit()">${it.type === 'text' ? (aiOn() ? 'Submit for AI grading' : 'Submit · quick check (unrated)') : 'Submit'}</button>`;
   if (it.type === 'mcq') {
     h += `<div class="stack" role="group" aria-label="Options">${optOrder(it).map((i, x) => { let cls = '', k = 'ABCDEFGH'[x]; if (fb) { cls = i === it.a ? 'good' : i === fb.pick ? 'bad' : ''; if (cls) k = cls === 'good' ? '✓' : '✗'; } return `<button class="option ${cls}" ${dis} onclick="qMcq(${i})"><span class="k">${k}</span><span>${md(it.opts[i])}</span></button>`; }).join('')}</div>`;
   } else if (it.type === 'num') {
@@ -296,7 +365,7 @@ function quiz() {
   if (fb && quiz.seen !== fk) { quiz.seen = fk; const v = app.querySelector('.verdict'); if (v) { const top = v.getBoundingClientRect().top; if (top > innerHeight - 200) scrollTo({ top: scrollY + top - innerHeight * 0.4, behavior: RM ? 'auto' : 'smooth' }); } }
 }
 function feedbackHtml(it, fb) {
-  const s = fb.s, rr = fb.rr, cls = fb.self || (s > 0 && s < .999) ? 'part' : s >= .999 ? '' : 'bad';
+  const s = fb.s, rr = fb.rr, qc = fb.qc, cls = qc ? (qc.cls === 'ok' ? '' : qc.cls) : fb.self || (s > 0 && s < .999) ? 'part' : s >= .999 ? '' : 'bad';
   let ref = '';
   if (it.type === 'mcq') ref = '';
   else if (it.type === 'num') ref = `<p>Answer: <strong class="mono">${esc(it.a)}</strong>${it.tol ? ` <small class="muted">(± ${esc(it.tol)})</small>` : ''}</p>`;
@@ -306,10 +375,10 @@ function feedbackHtml(it, fb) {
   const lo = 600, hi = 2000, pc = t => Math.max(0, Math.min(100, (t - lo) / (hi - lo) * 100)), d = Math.round(rr.d);
   const rate = rr.rated ? `<div class="v-rate"><span>${SKILLS[it.sk]} rating</span><span class="mono">${Math.round(rr.before)} → <b>${Math.round(rr.after)}</b></span></div><div class="vtrack" style="--a:${pc(rr.before)}%;--b:${pc(rr.after)}%"><i class="bar" style="left:${pc(BAR)}%" title="Junior bar ${BAR}"></i><i class="ghost"></i><i class="dot"></i></div><div class="vtrack-k"><span>${lo}</span><span>bar ${BAR}</span><span>${hi}</span></div>`
     : `<p class="unrated">${fb.unratedWhy || 'Practice · unrated (this item already counted in the last 30 days)'}</p>`;
-  const head = fb.self ? 'Self-check' : s >= .999 ? 'Correct' : s > 0 ? `Partial · ${Math.round(s * 100)}%` : 'Not quite';
+  const head = qc ? `${qc.verdict} · ${Math.round(s * 100)}%` : fb.self ? 'Self-check' : s >= .999 ? 'Correct' : s > 0 ? `Partial · ${Math.round(s * 100)}%` : 'Not quite';
   const last = RUN.pos + 1 >= (RUN.kind === 'arena' ? 5 : RUN.ids.length);
-  return `<div class="feedback verdict ${cls} answer-in" role="status"><div class="v-top"><span class="v-ico">${icon(fb.self || (s > 0 && s < .999) ? 'half' : s >= .999 ? 'check' : 'x', 16)}</span><strong>${head}</strong>${rr.rated ? `<span class="delta big ${d >= 0 ? 'up' : 'down'}" data-count="${d}" data-from="0" data-sign data-live aria-label="Rating ${d >= 0 ? 'up' : 'down'} ${Math.abs(d)}">${d >= 0 ? '+' : ''}${d}</span>` : ''}</div>${rate}
-  ${fb.detail ? `<p class="v-detail">${fb.detail}</p>` : ''}${fb.ai?.feedback ? `<p>${esc(fb.ai.feedback)}</p>` : ''}<div class="v-why">${md(it.why)}</div>${ref}</div>
+  return `<div class="feedback verdict ${cls} answer-in" role="status"><div class="v-top"><span class="v-ico">${icon(cls === 'part' ? 'half' : cls ? 'x' : 'check', 16)}</span><strong>${head}</strong>${qc ? '<span class="tag">quick check</span>' : ''}${rr.rated ? `<span class="delta big ${d >= 0 ? 'up' : 'down'}" data-count="${d}" data-from="0" data-sign data-live aria-label="Rating ${d >= 0 ? 'up' : 'down'} ${Math.abs(d)}">${d >= 0 ? '+' : ''}${d}</span>` : ''}</div>${rate}
+  ${qc ? `<div class="qc-meter ${cls}"><i style="width:${Math.round(s * 100)}%"></i></div>${qcChips(qc)}` : ''}${fb.detail ? `<p class="v-detail">${fb.detail}</p>` : ''}${fb.ai?.feedback ? `<p>${esc(fb.ai.feedback)}</p>` : ''}<div class="v-why">${md(it.why)}</div>${ref}</div>
   <div class="qdock"><button class="primary wide go" onclick="qNext()"><span>${last ? 'See results' : 'Next item'}</span><span class="arrow">${icon('arrow', 20)}</span></button></div>`;
 }
 function qMcq(i) { const it = ITEM[RUN.ids[RUN.pos]]; if (RUN.fb) return; settle(it, i === it.a ? 1 : 0, { pick: i }); }
@@ -321,7 +390,7 @@ async function qSubmit() {
   if (!String(v).trim()) return toast('Write an answer first.');
   const R = RUN;
   if (it.type === 'text') {
-    if (!aiOn()) return settle(it, 0, { self: true, unrated: true, unratedWhy: 'Unrated · add an API key in Profile to have written answers graded' });
+    if (!aiOn()) { const qc = quickCheck(v, it.model, it.q); return settle(it, qc.s, { self: true, qc, unrated: true, unratedWhy: 'Unrated · the quick check matches key terms against the model answer, it can’t judge meaning. Add an API key in Profile for a real grade that moves your rating.' }); }
     return busy('Grading with Claude…', async () => { const ai = await aiGrade(it.q, v, it.rubric, it.model); settle(it, ai.s, { ai }, R); }, true);
   }
   if (it.type === 'py') return busy(gwLoaded.py ? 'Running tests…' : 'Loading Python (first time takes a while)…', async () => {
@@ -381,10 +450,11 @@ function settle(it, s, extra, R = RUN) {
   RUN.res[RUN.pos] = { id: it.id, s, rated: rr.rated, d: rr.d, sk: it.sk };
   RUN.fb = { s, rr, ...extra };
   if (RUN.kind === 'exam') { S.run.res = RUN.res; save(); }
-  if (extra.self) SFX.reveal();
-  else if (s >= .999) { qCombo++; SFX.good(qCombo); buzz(12); } else if (s > 0) { SFX.check(); } else { qCombo = 0; SFX.bad(); buzz([30, 40, 30]); }
+  const tone = extra.qc ? extra.qc.cls : extra.self ? 'self' : s >= .999 ? 'ok' : s > 0 ? 'part' : 'bad';
+  if (tone === 'self') SFX.reveal();
+  else if (tone === 'ok') { qCombo++; SFX.good(qCombo); buzz(12); } else if (tone === 'part') { SFX.check(); } else { qCombo = 0; SFX.bad(); buzz([30, 40, 30]); }
   render();
-  const x = extra.self ? 2 : Math.round(12 * s);
+  const x = extra.self ? 2 + (extra.qc ? Math.round(4 * s) : 0) : Math.round(12 * s);
   if (x) gain(x, { el: document.querySelector('.feedback strong') });
 }
 function qNext() {
@@ -459,7 +529,9 @@ function ratingsPanel() {
   <div class="sec" style="margin:18px 0 0"><span class="eyebrow">Skills</span><small class="mono muted">rating ± 95% · ${BAR} bar</small></div>${Object.keys(SKILLS).map(k => { const x = cur(k); return `<div class="skrow"><div class="row"><strong>${SKILLS[k]}</strong><small class="mono">${Math.round(x.r)} <span class="muted">±${Math.round(2 * x.rd)} · ${x.n}</span></small></div>${rbar(x.r, x.rd)}</div>`; }).join('')}
   <details style="background:transparent;margin:10px 0 12px"><summary class="small">How readiness and ratings work</summary><p class="muted small">${esc(T.t)} readiness is a weighted blend of your skill ratings. "Proven" subtracts one uncertainty unit from each skill, so it only rises with consistent results. The junior bar is ${BAR}.</p><p class="muted small">Glicko-2 ratings against items of known difficulty (800 trivial, 1200 solid beginner, 1500 junior interview bar, 1800 strong). The band is the 95% range. It narrows as you answer more items and widens again when you leave a skill alone. An item counts once per 30 days, so memorising answers doesn't inflate your rating.</p></details>
   <button class="wide" onclick="startArena()">Arena · rated practice</button></section>
-  <details class="panel"><summary>AI grading <small class="muted">· ${aiOn() ? 'on' : 'off · optional'}</small></summary><p class="muted small">Written answers, explanations and decomposition reps are graded only if you add your own Anthropic API key. The key is kept on this device only, never in progress exports, and sent only to api.anthropic.com. Anyone with access to this browser can use it, so prefer a key with a low spend limit. Model: <span class="mono">${AI_MODEL}</span>.</p>
+  <details class="panel"><summary>AI grading <small class="muted">· ${aiOn() ? 'on' : 'off · optional'}</small></summary><p class="muted small">Every typed answer gets an offline quick check. With your own Anthropic API key, Claude also checks recall answers by meaning and grades written answers, explanations and decomposition reps, which moves your rating. The key is kept on this device only, never in progress exports, and sent only to api.anthropic.com. Anyone with access to this browser can use it, so prefer a key with a low spend limit.</p>
+  <div class="eyebrow" style="margin:12px 0 6px">Grading model</div><div class="seg" role="group" aria-label="Grading model">${Object.entries(AI_MODELS).map(([k, [, l]]) => `<button class="${aiModel() === k ? 'on' : ''}" onclick="localStorage.setItem(AI_PREF,'${k}');render()">${l}</button>`).join('')}</div>
+  <p class="muted small" style="margin:8px 0 12px">${aiModel() === 'haiku' ? 'Haiku 5.5 grades everything: fast and very cheap ($0.10 / $0.50 per million tokens). A card check costs roughly a hundredth of a cent, so $1 covers thousands.' : 'Opus 5.5 grades written answers, explanations, decompositions and mock interviews: stricter, about 40× the price of Haiku. Recall-card checks stay on Haiku.'}</p>
   ${aiOn() ? `<div class="wrap"><span class="tag ok">Key set · …${esc(aiKey().slice(-4))}</span><button onclick="aiTest()">Test</button><button class="danger" onclick="localStorage.removeItem(AI_STORE);render()">Remove key</button></div>` : `<label class="sr" for="aikey">Anthropic API key</label><div class="btn-row"><input id="aikey" type="password" autocomplete="off" placeholder="sk-ant-…" style="flex:2;margin:0"><button onclick="const v=document.getElementById('aikey').value.trim();if(v){localStorage.setItem(AI_STORE,v);render()}">Save key</button></div>`}
   <p id="aistat" class="small muted"></p></details>`;
 }
