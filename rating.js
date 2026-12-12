@@ -292,6 +292,8 @@ function quiz() {
   if (fb) h += feedbackHtml(it, fb); else if (it.type !== 'mcq' && !RUN.err) h += `<div class="qdock">${submit}</div>`;
   app.innerHTML = h;
   if (!fb && !RUN.busy) { const q = document.getElementById('qin'); if (q && it.type !== 'py' && it.type !== 'sql' && matchMedia('(pointer:fine)').matches) q.focus(); }
+  const fk = RUN.t0 + ':' + RUN.pos; // bring a fresh verdict into view once, above the sticky Next button
+  if (fb && quiz.seen !== fk) { quiz.seen = fk; const v = app.querySelector('.verdict'); if (v) { const top = v.getBoundingClientRect().top; if (top > innerHeight - 200) scrollTo({ top: scrollY + top - innerHeight * 0.4, behavior: RM ? 'auto' : 'smooth' }); } }
 }
 function feedbackHtml(it, fb) {
   const s = fb.s, rr = fb.rr, cls = fb.self || (s > 0 && s < .999) ? 'part' : s >= .999 ? '' : 'bad';
@@ -428,7 +430,7 @@ function quizDone() {
     go = `<button class="primary wide go" onclick="startArena()"><span>Another round</span><span class="arrow">${icon('arrow', 20)}</span></button>`; }
   app.innerHTML = `<section class="panel hero result ${cls}">${head}${go}</section>
   <section class="panel"><div class="row"><h2 style="margin:0">Rating changes</h2><small class="mono muted">${answered} answered</small></div><div style="margin-top:6px">${ch}</div></section>
-  <section class="panel"><h2>Items</h2>${R.ids.map((id, i) => { const it = ITEM[id], r = R.res[i]; return `<details class="itemrow"><summary><span class="ri ${r ? (r.s >= .999 ? 'y' : r.s > 0 ? 'h' : 'n') : ''}">${r ? (r.s >= .999 ? '✓' : r.s > 0 ? '◐' : '✗') : '–'}</span>${esc(SKILLS[it.sk])} · ${TYPE[it.type]} · ${it.d}</summary><div class="qtext">${md(it.q)}</div><p class="muted small">${md(it.why)}</p></details>`; }).join('')}</section>
+  <section class="panel"><h2>Items</h2>${R.ids.map((id, i) => { const it = ITEM[id], r = R.res[i]; return `<details class="itemrow"><summary><span class="ri ${r ? (r.s >= .999 ? 'y' : r.s > 0 ? 'h' : 'n') : ''}">${r ? (r.s >= .999 ? '✓' : r.s > 0 ? '◐' : '✗') : '–'}</span><span class="it-l">${esc(SKILLS[it.sk])} · ${TYPE[it.type]}</span><span class="it-d">${it.d}</span></summary><div class="qtext">${md(it.q)}</div><p class="muted small">${md(it.why)}</p></details>`; }).join('')}</section>
   <div class="btn-row">${R.kind === 'arena' ? `<button onclick="RUN=null;nav('review')">Back to Review</button>` : `<button onclick="RUN=null;nav('home')">HQ</button>`}<button onclick="RUN=null;nav('stats')">All ratings</button></div>`;
 }
 

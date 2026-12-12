@@ -101,6 +101,7 @@ function countUp(sel = '[data-count]') {
     const t0 = performance.now(), d = +(el.dataset.dur || 900);
     el.textContent = countFmt(el, from);
     (function s(t) { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = countFmt(el, from + (to - from) * e); if (k < 1) requestAnimationFrame(s); })(t0);
+    setTimeout(() => { el.textContent = countFmt(el, to); }, d + 80); // land on the exact value even if frames are throttled
   });
 }
 

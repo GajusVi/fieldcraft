@@ -64,6 +64,7 @@ const drAvg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
 const drWords = t => typeof words === 'function' ? words(t) : String(t || '').trim().split(/\s+/).filter(Boolean).length;
 const drWeekKey = (s = localDay()) => { const d = drD(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return localDay(d); };
 function drFmt(d) { if (d === null || d === undefined) return '—'; const x = new Date(+d); return x.toLocaleDateString(undefined, x.getFullYear() === new Date().getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }); }
+const drFmtS = d => new Date(+d).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 const drFmtM = d => new Date(+d).toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
 const drSpan = n => n < 14 ? `${n} day${n === 1 ? '' : 's'}` : n < 70 ? `${Math.round(n / 7)} weeks` : `${Math.round(n / 30.4)} months`;
 const drIn = d => { const n = drDays(drD(localDay()), d); return n <= 0 ? 'now' : 'in ' + drSpan(n); };
@@ -71,7 +72,7 @@ const drTone = () => (S.dr && DR_TONES[S.dr.tone]) ? S.dr.tone : 'brutal';
 const drPick = o => o[drTone()] !== undefined ? o[drTone()] : o.brutal;
 const drCanSound = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
 function drSfx(k, a) { try { if (typeof SFX !== 'undefined' && SFX[k] && drCanSound()) SFX[k](a); } catch (e) { } }
-function drBuzz(p) { try { if (typeof buzz === 'function') buzz(p); } catch (e) { } }
+function drBuzz(p) { try { if (typeof buzz === 'function' && drCanSound()) buzz(p); } catch (e) { } } // vibrate needs a prior tap, like audio
 function drToast(m) { if (typeof toast === 'function') toast(m); }
 const drT = () => DR_CFG[S.target] ? S.target : 'ds';
 const drTitle = t => (typeof TARGETS !== 'undefined' && TARGETS[t] ? TARGETS[t].t : t.toUpperCase());
@@ -210,9 +211,11 @@ function drModel(t, o = {}) {
   const at = units => units <= U ? day(0) : used > 1e-4 ? day(idle + Math.ceil((units - U) / used)) : null;
   const cs = sk => cons(sk) + ((o.boost && o.boost[sk]) || 0);
   const comp = Object.entries(T.w).reduce((a, [k, w]) => a + w * cs(k), 0);
-  const rEta = (val, need, uReady, key) => {
+  // Rating gates: while the skill's teaching modules are ahead, the rating is assumed to climb linearly with sessions and reach
+  // the apply-level floor (top) when the last of them is passed; after that, observed trend or DR_PER_UNIT per session.
+  const rEta = (val, need, uReady, key, top = need) => {
     if (val >= need) return day(0);
-    if (U < uReady) return at(uReady); // the exams of the modules still ahead move this rating
+    if (U < uReady) return at(U + (uReady - U) * Math.min(1, (need - val) / Math.max(1, top - val)));
     const s = sl(key); if (s && s > 0.3) return day(idle + Math.ceil((need - val) / s));
     return at(U + (need - val) / DR_PER_UNIT);
   };
@@ -230,16 +233,16 @@ function drModel(t, o = {}) {
   const [cn, cc] = C.comp;
   G.push({ k: 'comp', label: `${T.t} proven ${cn}+`, val: `${Math.round(comp)}/${cn}`, ok: comp >= cn, coreOk: comp >= cc, go: 'review', act: typeof arenaPool === 'function' && arenaPool().length ? 'startArena()' : `openWeek(${Math.min(25, X.n)})`,
     detail: `Your skill ratings blended with this track’s research weights, minus one uncertainty unit each. ${cn} is where target roles open (career gate); the junior bar is ${BAR} on the estimate, so ${cn} proven means close to it with a tight band (DS §8, FDE §9). Stretch level ${cc}.`,
-    eta: rEta(comp, cn, 0, 'c' + t), etaCore: rEta(comp, cc, 0, 'c' + t) });
+    eta: rEta(comp, cn, C.mods * 6, 'c' + t), etaCore: rEta(comp, cc, C.mods * 6, 'c' + t, cn) });
   for (const [sk, [n, c, why]] of Object.entries(C.floors)) {
     const v = cs(sk), u = drTaughtU(sk, C.mods - 1);
-    G.push({ k: 'f-' + sk, sk, label: `${SKILLS[sk]} ${n}+ unaided`, val: `${Math.round(v)}/${n}`, ok: v >= n, coreOk: v >= c, go: 'review', act: drSkillAct(sk), detail: `${why} Stretch level ${c}.`, eta: rEta(v, n, u, sk), etaCore: rEta(v, c, u, sk) });
+    G.push({ k: 'f-' + sk, sk, label: `${SKILLS[sk]} ${n}+ unaided`, val: `${Math.round(v)}/${n}`, ok: v >= n, coreOk: v >= c, go: 'review', act: drSkillAct(sk), detail: `${why} Stretch level ${c}.`, eta: rEta(v, n, u, sk), etaCore: rEta(v, c, u, sk, n) });
   }
   const sv = cs('strat'), [sn, sc] = C.strat, [rn, rc] = C.reps, reps = X.iv.reps + (o.addReps || 0), su = drTaughtU('strat', C.mods - 1), dcU = DR_MDC * 6;
   G.push({ k: 'dcomp', sk: 'strat', label: `Decomposition: ${rn}+ reps, Strategy ${sn}+`, val: `${reps}/${rn} reps · ${Math.round(sv)}/${sn}`, ok: sv >= sn && reps >= rn, coreOk: sv >= sc && reps >= rc, go: X.iv.view, act: typeof VIEWS !== 'undefined' && VIEWS.ivcase ? "nav('ivcase')" : `openWeek(${Math.min(DR_MDC, X.n)})`,
     detail: t === 'ds' ? `Candidates call DCOMP the "absolute filter". The 12-month bar is 30+ recorded reps and a passed 45-minute mock with an ex-DS (DS §1, §5, §7); ${rn} by the time you apply. Stretch level ${rc} reps and ${sc}.`
       : `The 60-minute decomposition round eliminates the most otherwise-qualified candidates; weekly recorded reps are the cheapest edge you have (FDE §4, §6, §10). Stretch level ${rc} reps and ${sc}.`,
-    eta: later(rEta(sv, sn, su, 'strat'), ivEta(rn - reps, 1.5, dcU, 'reps')), etaCore: later(rEta(sv, sc, su, 'strat'), ivEta(rc - reps, 1.5, dcU, 'reps')) });
+    eta: later(rEta(sv, sn, su, 'strat'), ivEta(rn - reps, 1.5, dcU, 'reps')), etaCore: later(rEta(sv, sc, su, 'strat', sn), ivEta(rc - reps, 1.5, dcU, 'reps')) });
   const m12 = DR_M12 + 1;
   G.push({ k: 'm12', label: `Module ${m12} passed (job-ready sprint)`, val: `${passed}/${m12} modules`, ok: passed >= m12, coreOk: passed >= 6, go: 'plan', act: `openWeek(${Math.min(25, X.n)})`,
     detail: `Module ${m12} is the job-ready sprint: a mixed closed-book exam across Python, SQL, pandas and APIs, a CV and 4 shipped projects a stranger understands in 2 minutes, and a 20-minute decomposition without notes. Stretch level: Module 6 (Python and SQL foundations, 2 projects).`,
@@ -295,7 +298,8 @@ function drLevers(t, m) {
   const np = PROJECTS.findIndex((_, p) => !X.verified[p]);
   if (np >= 0) push('proj', `Ship & verify Project ${np + 1}`, drModel(t, { addProj: 1 }), `openProject(${np})`);
   const rg = m.gates.filter(g => g.sk && !g.ok && g.k.startsWith('f-')).map(g => ({ g, sk: g.sk, gap: C.floors[g.sk][0] - cons(g.sk) })).sort((a, b) => b.gap * (TARGETS[t].w[b.sk] || 0) - a.gap * (TARGETS[t].w[a.sk] || 0))[0];
-  if (rg) push('skill', `${SKILLS[rg.sk]} ${Math.round(cons(rg.sk))} → ${C.floors[rg.sk][0]}`, drModel(t, { boost: { [rg.sk]: rg.gap } }), rg.g.act, ` · about ${Math.ceil(rg.gap / 15)} Arena rounds`);
+  const rgNext = rg ? WEEKS.findIndex((w, i) => (w.sk || []).includes(rg.sk) && !(S.wk && S.wk[i] && S.wk[i].passed)) : -2;
+  if (rg && (rgNext === -1 || rgNext === X.n)) push('skill', `${SKILLS[rg.sk]} ${Math.round(cons(rg.sk))} → ${C.floors[rg.sk][0]}`, drModel(t, { boost: { [rg.sk]: rg.gap } }), rg.g.act, ` · about ${Math.ceil(rg.gap / 15)} Arena rounds`);
   if (X.iv.reps < C.reps[0]) { const k = Math.min(5, C.reps[0] - X.iv.reps); push('reps', `${k} more decomposition reps`, drModel(t, { addReps: k }), typeof VIEWS !== 'undefined' && VIEWS.ivcase ? "nav('ivcase')" : `nav('${X.iv.view}')`); }
   if (!X.job.cv.ok) push('cv', 'Finish your CV', drModel(t, { cv: true }), `nav('${X.job.cv.go || 'jobs'}')`);
   return out.sort((a, b) => b.gain - a.gain).slice(0, 3);
@@ -310,6 +314,7 @@ function drReady(target) {
   m.etaOrig = typeof weekTarget === 'function' ? weekTarget(DR_CFG[t].mods - 1) : null;
   m.missDays = m.eta && miss.eta ? Math.max(1, drDays(m.eta, miss.eta)) : null;
   m.sessDays = m.rate > 1e-4 ? Math.max(1, Math.round(1 / m.rate)) : null;
+  const pat = m.eta && m.rate > 1 / 7 ? drModel(t, { rateAdd: -1 / 7 }) : null; m.patternDays = pat && pat.eta ? drDays(m.eta, pat.eta) : null; // one skipped session every week
   m.levers = drLevers(t, m); m.since = S.dr.prev && S.dr.prev.pct ? S.dr.prev.pct[t] : null;
   return drMemo['r' + t] = m;
 }
@@ -317,8 +322,9 @@ function drReady(target) {
 function drGhost(t, R) {
   const X = drCtx(), pace = 6 / ((S.plan && S.plan.hours) || 6), el = Math.max(0, drDiff(X.start, X.t));
   const p = Math.min(26, el / (14 * pace)), a = X.U / 6, behindD = Math.round((p - a) * 14 * pace);
-  const orig = R && R.etaOrig ? drDays(drD(X.start), R.etaOrig) : 0, pPct = orig > 0 ? Math.min(100, Math.round(100 * el / orig)) : 0;
-  return { p, a, behindD, pPct, aPct: R ? R.pct : null };
+  // the on-plan runner's ready date: the plan-pace ETA, minus the sessions you are behind (plus those you're ahead)
+  const plan = ((S.plan && S.plan.hours) || 6) / 14, gEta = R && R.etaPlan ? drPlus(R.etaPlan, -Math.round((p - a) * 6 / plan)) : null;
+  return { p, a, behindD, gEta, eta: R ? R.eta : null };
 }
 
 /* ---------- daily tick: activity log and snapshots ---------- */
@@ -405,19 +411,19 @@ function drReckon2(btn) {
   const shielded = d.kinds.shield || 0, lost = (b.streak || 0) > 0 && now.streak < b.streak;
   const rows = [
     lost ? row('Streak', `${b.streak} → ${now.streak}`, drPick({ brutal: `${b.streak} days of showing up, gone.`, firm: 'Back to zero.', gentle: 'Streaks restart. Start a new one today.' }))
-      : shielded ? row('Shield burned', `${now.freezes} left`, drPick({ brutal: `Your ${now.streak}-day streak lives on borrowed time. Next miss, it dies.`, firm: `${now.streak}-day streak kept by a shield.`, gentle: `Your ${now.streak}-day streak is safe this time.` }))
+      : shielded ? row(shielded > 1 ? `${shielded} shields burned` : 'Shield burned', `${now.freezes} left`, drPick({ brutal: `Your ${now.streak}-day streak lives on borrowed time. ${now.freezes ? 'Shields run out.' : 'Next miss, it dies.'}`, firm: `${now.streak}-day streak kept by ${shielded > 1 ? 'shields' : 'a shield'}.${now.freezes ? '' : ' Next miss, it resets.'}`, gentle: `Your ${now.streak}-day streak is safe this time.` }))
         : row('Streak', String(now.streak), 'Nothing left to lose there.'),
     row(`${t.toUpperCase()} readiness`, b.pct !== undefined && b.pct !== null ? `${b.pct}% → ${now.pct}%` : `${now.pct}%`, b.cons ? `Rust: proven ${b.cons} → ${now.cons}. Ratings lose certainty every idle day.` : 'Ratings lose certainty every idle day.'),
-    row('Ready date', b.eta && now.eta ? `${drFmt(b.eta)} → ${drFmt(now.eta)}` : now.eta ? drFmt(now.eta) : 'none', slip > 0 ? `+${slip} day${slip > 1 ? 's' : ''}` : now.eta ? '' : 'No date at your current pace'),
-    row('Review debt', `${now.due} overdue`, now.due ? `~${Math.round(now.forgot)} cards you’d learned are probably gone.` : 'None. Small mercy.'),
-    row('Plan', now.behind ? `${now.behind} behind` : 'on plan', now.behind ? `module${now.behind > 1 ? 's' : ''} behind schedule` : 'for now'),
+    row('Ready date', b.eta && now.eta ? `${drFmtS(b.eta)} → ${drFmtS(now.eta)}` : now.eta ? drFmt(now.eta) : 'none', slip > 0 ? `+${slip} day${slip > 1 ? 's' : ''}` : now.eta ? '' : 'No date at your current pace'),
+    row('Review debt', `${now.due} overdue`, now.due ? (Math.round(now.forgot) >= 1 ? `~${Math.round(now.forgot)} card${Math.round(now.forgot) > 1 ? 's' : ''} you’d learned ${Math.round(now.forgot) > 1 ? 'are' : 'is'} probably gone.` : 'Fading. Clear them before they go.') : 'None. Small mercy.'),
+    now.behind ? row('Plan', `${now.behind} behind`, `module${now.behind > 1 ? 's' : ''} behind schedule`) : '',
   ].join('');
   const quote = pk ? `<div class="dr-quote"><small>You wrote</small><p>“${esc(pk.why)}”</p><small>What quitting costs you</small><p>“${esc(pk.cost)}”</p>${pk.partner ? `<small>${esc(pk.partner)} sees this week’s grade on Monday.</small>` : ''}</div>`
     : `<div class="dr-quote"><p>You haven’t written down why you’re doing this.</p><button class="wide" onclick="drClose(this);nav('pact')">Write it now</button></div>`;
   const steps = [d.steps.cards === false ? `${drOverdue(d.t0)} overdue cards` : '', d.steps.arena === false ? 'an Arena run' : '', d.steps.act === false ? 'today’s line' : ''].filter(Boolean).join(', then ');
   card.innerHTML = `<div class="eyebrow dr-bad">Reckoning</div><p class="dr-sub">${esc(sub)}</p><div class="dr-costs">${rows}</div>${quote}
-    <button class="primary wide" onclick="drPay()">Pay it back</button><p class="small muted center" style="margin:8px 0 0">${esc(steps)}. Clears the debt.</p>
-    <button class="wide dr-later" onclick="drClose(this)">Later · the debt stays on HQ</button>`;
+    <div class="dr-act"><button class="primary wide" onclick="drPay()">Pay it back</button><p class="small muted center" style="margin:6px 0 0">${esc(steps)}. Clears the debt.</p>
+    <button class="wide dr-later" onclick="drClose(this)">Later · the debt stays on HQ</button></div>`;
 }
 function drPay() {
   drCloseAll();
@@ -496,7 +502,7 @@ function drShowReport(wk, auto) {
   if (auto) { if (low) drSfx('bad'); else drSfx('goal'); drBuzz(low ? [60, 40, 60] : 30); }
   const cell = (l, v, ok) => `<div class="stat"><small>${l}</small><b class="${ok ? 'dr-okc' : 'dr-bad'}">${v}</b></div>`;
   drOverlay(`<div class="eyebrow">Report card · week of ${drFmt(drD(p.wk))}</div><div class="dr-grade dr-g${p.g}">${p.g}</div><p class="dr-sub">${esc(drPick(line))}</p>
-    <div class="grid dr-rgrid">${cell('Sessions', `${p.sessions}/${p.target}`, p.sessions >= p.target)}${cell('Daily line', `${p.line}/${p.tracked}`, p.line >= p.tracked - 1)}${cell(`${p.t.toUpperCase()} rating`, p.delta === null ? '—' : (p.delta >= 0 ? '+' : '') + p.delta, p.delta === null || p.delta >= 0)}${cell('Modules', `${p.passed}/26`, p.behind <= 0)}${cell('Ready', `${p.pct}%`, true)}${cell('ETA', p.eta ? drFmt(p.eta) : '—', !!p.eta)}</div>
+    <div class="grid dr-rgrid">${cell('Sessions', `${p.sessions}/${p.target}`, p.sessions >= p.target)}${cell('Daily line', `${p.line}/${p.tracked}`, p.line >= p.tracked - 1)}${cell(`${p.t.toUpperCase()} rating`, p.delta === null ? '—' : (p.delta >= 0 ? '+' : '') + p.delta, p.delta === null || p.delta >= 0)}${cell('Modules', `${p.passed}/26`, p.behind <= 0)}${cell('Ready', `${p.pct}%`, true)}${cell('ETA', p.eta ? drFmtM(p.eta) : '—', !!p.eta)}</div>
     ${p.tracked < 7 ? `<p class="small muted">Partial week: tracking began ${drFmt(drD(S.dr.since))}.</p>` : ''}
     ${low && pk ? `<div class="dr-quote"><small>You wrote</small><p>“${esc(pk.why)}”</p></div>` : ''}
     <button class="primary wide" onclick="drShare('${p.wk}')">Send to ${who}</button><button class="wide dr-later" onclick="drClose(this)">Close</button>`, 'dr-rep');
@@ -580,7 +586,7 @@ function drICSDownload() { if (typeof download === 'function') download('fieldcr
 function drHQ() { try { return drHQHtml(); } catch (e) { console.warn('drHQ', e); return ''; } }
 function drFastest() {
   const c = typeof dueCards === 'function' ? dueCards().length + (typeof newCards === 'function' && typeof newLeft === 'function' ? Math.min(newLeft(), newCards().length) : 0) : 0;
-  if (c) return { label: `Recall · ${Math.min(c, 10)}+`, go: 'beginReview()' };
+  if (c) return { label: `${Math.min(c, 10)} cards`, go: 'beginReview()' };
   if (typeof arenaPool === 'function' && arenaPool().length) return { label: 'Arena', go: 'startArena()' };
   const na = typeof nextAction === 'function' ? nextAction() : null; return { label: 'Session', go: na ? na.go : "nav('plan')" };
 }
@@ -598,7 +604,7 @@ function drHQHtml() {
   ${r.pact ? '' : `<button class="dr-sign" onclick="nav('pact')">No contract signed yet · <b>Sign it (2 min) →</b></button>`}
   <div class="dr-r"><span class="dr-dot ${L.met ? 'ok' : danger ? 'bad' : ''}"></span><div class="dr-grow"><b>${L.met ? 'Line held today' : 'Today’s line'}</b> <small class="mono ${!L.met && late ? 'dr-bad' : 'muted'}" data-dr-left="${L.met ? 0 : 1}">${L.met ? '' : lt.txt}</small><br><small class="${!L.met && danger ? 'dr-bad' : 'muted'}">${esc(drStakes(L, s, R))}</small></div>${L.met ? '' : `<button class="dr-go ${danger ? 'primary' : ''}" onclick="${fa.go}">${esc(fa.label)}</button>`}</div>
   <div class="dr-r dr-ready tap" onclick="nav('ready')"><div class="dr-grow"><small class="eyebrow">${t.toUpperCase()} · ready to apply</small><div class="dr-pl"><b class="dr-pct">${R.pct}%</b><span class="tag ${vc}">${vl}</span>${dl ? `<span class="delta ${dl > 0 ? 'up' : 'down'}">${dl > 0 ? '+' : ''}${dl}</span><small class="muted">since last visit</small>` : ''}</div><small class="muted">${R.verdict === 'apply' ? 'Apply now · nearest door first' : `ETA ${R.eta ? drFmt(R.eta) + ' · ' + drIn(R.eta) : 'none at your current pace'}`}</small></div><em class="dr-arrow">→</em></div>
-  <div class="dr-ghost"><div class="dr-gl3 small"><span>You <b class="mono">M${g.a.toFixed(1)}</b> · ${R.pct}%</span><span class="muted">On-plan you <b class="mono">M${g.p.toFixed(1)}</b> · ${g.pPct}%</span><span class="${behind ? 'dr-bad' : 'dr-okc'}">${behind ? g.behindD + ' d behind' : g.behindD < -3 ? -g.behindD + ' d ahead' : 'on pace'}</span></div><div class="dr-track" title="Modules: you vs the plan"><i class="dr-fill ${behind ? 'bad' : ''}" style="width:${pa}%"></i><b class="dr-ghostm" style="left:${pp}%"></b></div></div>
+  <div class="dr-ghost"><div class="dr-gl3 small"><span>You <b class="mono">M${g.a.toFixed(1)}</b> · ready ${g.eta ? drFmt(g.eta) : '—'}</span><span class="muted">On-plan you <b class="mono">M${g.p.toFixed(1)}</b> · ${g.gEta ? drFmt(g.gEta) : '—'}</span><span class="${behind ? 'dr-bad' : 'dr-okc'}">${behind ? g.behindD + ' d behind' : g.behindD < -3 ? -g.behindD + ' d ahead' : 'on pace'}</span></div><div class="dr-track" title="Modules: you vs the plan"><i class="dr-fill ${behind ? 'bad' : ''}" style="width:${pa}%"></i><b class="dr-ghostm" style="left:${pp}%"></b></div></div>
   ${d ? `<div class="dr-debt"><div class="dr-grow"><b class="dr-bad">Debt</b> <small>${d.days.length} missed day${d.days.length > 1 ? 's' : ''}${typeof dueCards === 'function' ? ' · ' + dueCards().length + ' overdue cards' : ''}</small></div><button class="primary dr-go" onclick="drPay()">Pay it back</button></div>` : ''}
 </section>`;
 }
@@ -620,7 +626,7 @@ function drStrip(n) {
 }
 function drGateRow(g) {
   const act = g.act || `nav('${g.go}')`;
-  return `<details class="dr-gate ${g.ok ? 'ok' : g.coreOk ? 'mid' : 'no'}"><summary><span class="dr-ic">${g.ok ? '✓' : g.coreOk ? '◐' : '✗'}</span><span class="dr-glab">${esc(g.label)}<small class="mono">${esc(g.val)}</small></span>${g.ok ? '' : `<button class="dr-gb" onclick="event.preventDefault();event.stopPropagation();${act}">Go</button>`}</summary>
+  return `<details class="dr-gate ${g.ok ? 'ok' : g.coreOk ? 'mid' : 'no'}"><summary><span class="dr-ic">${g.ok ? '✓' : g.coreOk ? '~' : '✗'}</span><span class="dr-glab">${esc(g.label)}<small class="mono">${esc(g.val)}</small></span>${g.ok ? '' : `<button class="dr-gb" onclick="event.preventDefault();event.stopPropagation();${act}">Go</button>`}</summary>
   <p class="small muted">${esc(g.detail)}</p>${g.ok ? '' : `<p class="small">${g.eta ? 'At your pace this closes ~' + drFmt(g.eta) : 'No date at your current pace.'}</p>`}</details>`;
 }
 function drFit(w) { const ks = Object.keys(w || {}).filter(k => SKILLS[k] && w[k] > 0), sum = ks.reduce((a, k) => a + w[k], 0) || 1; return { fit: Math.round(ks.reduce((a, k) => a + w[k] * cons(k), 0) / sum), gap: ks.map(k => ({ k, g: w[k] * Math.max(0, BAR - cons(k)) })).sort((a, b) => b.g - a.g)[0] }; }
@@ -663,10 +669,10 @@ function drReadyView() {
     <div class="dr-headline"><div class="big-num" data-count="${R.pct}">${R.pct}<small>%</small></div><div class="dr-grow"><span class="tag ${vc} dr-verdict">${vl}</span>${dl ? ` <span class="delta ${dl > 0 ? 'up' : 'down'}">${dl > 0 ? '+' : ''}${dl}</span>` : ''}<p class="small" style="margin:6px 0 0">${esc(vline)}</p></div></div>
     <div class="meter"><i style="width:${R.pct}%"></i></div>
     <p class="dr-eta"><b>${R.verdict === 'apply' ? 'Apply now.' : R.eta ? `Apply line: ${drFmt(R.eta)}` : 'No apply date at your current pace.'}</b> ${R.eta && R.verdict !== 'apply' ? `<small class="muted">${drIn(R.eta)}</small>` : ''}</p>
-    <p class="small muted" style="margin:0">At your pace: ${perWk(R.rate)} sessions/week (from ${esc(ri.basis)}). On plan (${perWk(ri.plan)}/week): ${drFmt(R.etaPlan)}. Original schedule: ${drFmt(R.etaOrig)}.${R.missDays ? ` A skipped day costs ~${R.missDays} d, a skipped session ~${R.sessDays} d.` : ''}</p>
-    <p class="small" style="margin:8px 0 0">You: M${g.a.toFixed(1)} · ${R.pct}% <span class="muted">· on-plan you: M${g.p.toFixed(1)} · ${g.pPct}%</span> <span class="${g.behindD > 3 ? 'dr-bad' : 'dr-okc'}">${g.behindD > 3 ? g.behindD + ' days behind' : g.behindD < -3 ? -g.behindD + ' days ahead' : 'on pace'}</span></p>
+    <p class="small muted" style="margin:0">At your pace: ${perWk(R.rate)} sessions/week (from ${esc(ri.basis)}). On plan (${perWk(ri.plan)}/week): ${drFmt(R.etaPlan)}. Original schedule: ${drFmt(R.etaOrig)}.${R.missDays ? ` A skipped day costs ~${R.missDays} d at your recent pace${R.patternDays ? `; one skipped session a week costs ~${drSpan(R.patternDays)}` : ''}.` : ''}</p>
+    <p class="small" style="margin:8px 0 0">You: M${g.a.toFixed(1)}, ready ${g.eta ? drFmt(g.eta) : '—'} <span class="muted">· on-plan you: M${g.p.toFixed(1)}, ready ${g.gEta ? drFmt(g.gEta) : '—'}</span> <span class="${g.behindD > 3 ? 'dr-bad' : 'dr-okc'}">${g.behindD > 3 ? g.behindD + ' days behind' : g.behindD < -3 ? -g.behindD + ' days ahead' : 'on pace'}</span></p>
   </section>
-  <section class="panel"><div class="row"><h2 style="margin:0">Gates</h2><span class="tag ${okN === n ? 'ok' : ''}">${okN}/${n}</span></div><p class="small muted" style="margin:4px 0 6px">Hard minimums from the hiring research. ✓ met · ◐ stretch level · ✗ open. Tap a row for the reasoning.</p>${R.gates.map(drGateRow).join('')}</section>
+  <section class="panel"><div class="row"><h2 style="margin:0">Gates</h2><span class="tag ${okN === n ? 'ok' : ''}">${okN}/${n}</span></div><p class="small muted" style="margin:4px 0 6px">Hard minimums from the hiring research. ✓ met · ~ stretch level · ✗ open. Tap a row for the reasoning.</p>${R.gates.map(drGateRow).join('')}</section>
   <section class="panel"><h2>Biggest levers</h2>${R.levers.length ? R.levers.map(l => `<div class="dr-lever tap" onclick="${l.act}"><div class="dr-grow"><b>${esc(l.label)}</b><br><small class="muted">→ ${esc(l.effect)}</small></div><em class="dr-arrow">→</em></div>`).join('') : '<p class="muted small">Nothing big left to pull. Apply.</p>'}</section>
   <section class="panel"><h2>Apply plan</h2><p class="small muted" style="margin-top:-6px">Nearest door first. Fit = the role’s own skill weights × your proven ratings, against the junior bar ${BAR}. Dates come from your gates at your pace.</p>${near.map(drDoorRow).join('')}
     ${far.length ? `<details class="dr-far"><summary>Later doors · experienced hires (${far.length})</summary>${far.map(x => drDoorRow(x)).join('')}</details>` : ''}</section>
@@ -730,6 +736,7 @@ button.dr-face{margin-top:6px;border-color:var(--bad);color:var(--bad)}
 .dr-costs{margin:6px 0 4px}.dr-cost{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);animation:rise .4s var(--ease) both}
 .dr-cost small{display:block;color:var(--muted);font-size:12px}.dr-cost b{font:800 14px var(--mono);color:var(--bad);text-align:right;white-space:nowrap}
 .dr-cost:nth-child(2){animation-delay:.12s}.dr-cost:nth-child(3){animation-delay:.24s}.dr-cost:nth-child(4){animation-delay:.36s}.dr-cost:nth-child(5){animation-delay:.48s}
+.dr-act{position:sticky;bottom:-20px;margin:0 -22px -20px;padding:10px 22px 16px;background:linear-gradient(180deg,transparent,var(--panel) 14px);z-index:1}.dr-act .primary{margin-top:0}
 .dr-quote{border-left:3px solid var(--sig);padding:8px 12px;margin:14px 0;background:var(--bg2);border-radius:0 6px 6px 0}.dr-quote p{margin:2px 0 8px;font-size:15px;font-weight:650;line-height:1.4}.dr-quote small{font:600 10px var(--mono);letter-spacing:.1em;text-transform:uppercase}
 .dr-grade{font:900 110px/1 var(--sans);font-stretch:125%;letter-spacing:-.06em;margin:4px 0 6px;text-align:center}.dr-gA,.dr-gB{color:var(--ok)}.dr-gC{color:var(--sig2)}.dr-gD,.dr-gF{color:var(--bad)}
 .dr-rgrid{grid-template-columns:repeat(3,1fr);margin:10px 0}.dr-rgrid .stat b{font-size:17px}

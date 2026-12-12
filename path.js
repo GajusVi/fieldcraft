@@ -194,7 +194,7 @@ function tele(days = 28) {
     else if (v) { act++; ht = Math.max(16, Math.min(100, (x || S.goal * 0.6) / S.goal * 100)); cls = x && x < S.goal ? 'lo' : ''; }
     else if (!today && k >= start) { cls = 'miss'; miss++; }
     else cls = 'no';
-    h += `<i class="${cls}${today ? ' today' : ''}" style="height:${ht}%;animation-delay:${(days - i) * 12}ms"></i>`;
+    h += `<i class="${cls}${today ? ' tday' : ''}" style="height:${ht}%;animation-delay:${(days - i) * 12}ms"></i>`;
   }
   return { html: `<div class="tele" aria-hidden="true">${h}</div>`, act, miss, days };
 }
@@ -225,12 +225,12 @@ function home() {
   </section>
   ${typeof jobHQCard === 'function' ? jobHQCard() : ''}
   <div class="readouts">
-    <button class="ro" onclick="nav(VIEWS.ready ? 'ready' : 'stats')" aria-label="Readiness: proven ${c.cons} of ${BAR}. Open readiness"><small>Readiness</small><b><span data-count="${c.cons}">${c.cons}</span><em>/${BAR}</em></b><div class="meter thin plain"><i style="width:${rp}%"></i></div><span class="foot">${S.target === 'fde' ? 'FDE' : 'Strategist'} · proven</span></button>
-    <button class="ro ${diff < 0 ? 'warn' : ''}" onclick="nav('plan')" aria-label="Pace: module ${Math.min(n + 1, 26)} of 26, ${diff >= 0 ? 'on track' : -diff + ' behind'}"><small>Module</small><b>${Math.min(n + 1, 26)}<em>/26</em></b><span class="foot ${diff < 0 ? 'warm' : 'cool'}">${n >= 26 ? 'Complete' : diff >= 0 ? 'On track' : `${-diff} behind plan`}</span></button>
+    <button class="ro" onclick="nav(VIEWS.ready ? 'ready' : 'stats')" aria-label="Proven rating ${c.cons} of ${BAR}. Open readiness"><small>Rating</small><b><span data-count="${c.cons}">${c.cons}</span><em>/${BAR}</em></b><div class="meter thin plain"><i style="width:${rp}%"></i></div><span class="foot">${S.target === 'fde' ? 'FDE' : 'Strategist'} · proven</span></button>
+    <button class="ro ${!dr && diff < 0 ? 'warn' : ''}" onclick="nav('plan')" aria-label="Module ${Math.min(n + 1, 26)} of 26"><small>Module</small><b>${Math.min(n + 1, 26)}<em>/26</em></b><span class="foot ${dr ? '' : diff < 0 ? 'warm' : 'cool'}">${n >= 26 ? 'Complete' : dr ? `${done}/6 sessions` : diff >= 0 ? 'On track' : `${-diff} behind plan`}</span></button>
     <button class="ro ${ds.key === 'lost' ? 'bad' : ''}" onclick="nav('stats')" aria-label="Streak: ${s} days"><small>Streak</small><b><span data-count="${s}">${s}</span><em>d</em></b><span class="foot">${ds.key === 'lost' ? `<span class="hot">was ${ds.was}</span>` : S.freezes ? `${icon('shield', 12)} ${S.freezes} shield${S.freezes > 1 ? 's' : ''}` : ds.key === 'done' ? 'Safe today' : 'At risk'}</span></button>
   </div>
   <section class="panel tap" onclick="nav('stats')" style="padding:14px 16px 12px" aria-label="Last 28 days: ${t.act} active, ${t.miss} missed"><div class="row"><span class="eyebrow">Last 28 days</span><span class="small mono">${t.act} on${t.miss ? ` · <span class="hot">${t.miss} missed</span>` : ''}</span></div>${t.html}<div class="tele-k"><span>4 wks ago</span><span>Today</span></div></section>
-  ${n < 26 ? `<section class="panel modcard tap" onclick="openWeek(${n})"><div class="row"><span class="eyebrow">Module ${n + 1}/26 · ${esc(ph.t)}</span>${paceTag()}</div><h2>${esc(w.t)}</h2>${modulePips(n)}<div class="row small muted"><span>${done}/6 sessions · target ${fmtDate(weekTarget(n))}</span><span class="go-arrow">${icon('arrow', 18)}</span></div></section>`
+  ${n < 26 ? `<section class="panel modcard tap" onclick="openWeek(${n})"><div class="row"><span class="eyebrow">Module ${n + 1}/26 · ${esc(ph.t)}</span>${dr ? `<span class="tag">${done}/6</span>` : paceTag()}</div><h2>${esc(w.t)}</h2>${modulePips(n)}<div class="row small muted"><span>${done}/6 sessions · target ${fmtDate(weekTarget(n))}</span><span class="go-arrow">${icon('arrow', 18)}</span></div></section>`
     : '<section class="panel hero"><h2>Path complete</h2><p class="muted">Keep the deck alive, ship more, and get reviewed by engineers.</p></section>'}
   ${np >= 0 ? `<section class="panel tap" onclick="openProject(${np})"><div class="row"><span class="eyebrow">Next build · P${np + 1}</span><span class="go-arrow">${icon('arrow', 18)}</span></div><h3 style="margin:6px 0 2px">${esc(PROJECTS[np].t)}</h3><small class="muted">${curWeek() >= PROJECTS[np].open ? `Open · ship by Module ${PROJECTS[np].week + 1}` : `Unlocks in Module ${PROJECTS[np].open + 1}`}</small></section>` : ''}
   <div class="lvline"><span>LV <b>${li.L}</b></span><div class="meter thin plain"><i style="width:${li.p * 100}%"></i></div><span>${li.need - li.cur} XP to ${li.L + 1}</span></div>
