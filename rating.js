@@ -130,9 +130,9 @@ function gwStart() {
 }
 function gw(op, data, lang) {
   if (!GW) gwStart();
-  const id = ++gwSeq, first = !gwLoaded[lang], ms = first ? 120000 : 20000;
+  const id = ++gwSeq, first = !gwLoaded[lang], ms = first ? 120000 : 12000;
   return new Promise((res, rej) => {
-    const t = setTimeout(() => { if (gwWait[id]) { delete gwWait[id]; gwKill(); rej(new Error(first ? 'The runtime took too long to load. Check your connection.' : 'Timed out after 20 s. Look for an infinite loop.')); } }, ms);
+    const t = setTimeout(() => { if (gwWait[id]) { delete gwWait[id]; gwKill(); const e = new Error(first ? 'The runtime took too long to load. Check your connection.' : `Timed out after ${ms / 1000} s.`); e.timeout = !first; rej(e); } }, ms);
     gwWait[id] = { res: v => { clearTimeout(t); gwLoaded[lang] = true; res(v); }, rej: e => { clearTimeout(t); rej(e); } };
     GW.postMessage({ id, op, grade: GRADE_PY, ...data });
   });
@@ -283,7 +283,8 @@ async function qSubmit() {
     return busy('Grading with Claude…', async () => { const ai = await aiGrade(it.q, v, it.rubric, it.model); settle(it, ai.s, { ai }); });
   }
   if (it.type === 'py') return busy(gwLoaded.py ? 'Running tests…' : 'Loading Python (first time takes a while)…', async () => {
-    const r = await gw('py', { code: v, setup: it.setup || '', tests: it.tests }, 'py');
+    let r; try { r = await gw('py', { code: v, setup: it.setup || '', tests: it.tests }, 'py'); }
+    catch (e) { if (e.timeout) return settle(it, 0, { detail: 'Timed out after 12 s: too slow for the large tests (check your complexity) or an infinite loop.' }); throw e; }
     settle(it, r.total ? r.pass / r.total : 0, { detail: `${r.pass}/${r.total} tests passed${r.err ? '<br>First failure: ' + esc(r.err) : ''}` });
   });
   if (it.type === 'sql') return busy(gwLoaded.sql ? 'Checking result…' : 'Loading SQLite…', async () => {
