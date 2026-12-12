@@ -24,6 +24,13 @@ A mobile-first training app (PWA) for going from finance/PE to a junior **Deploy
   - **Interview prep:** decomposition cases, a story bank, learning rounds and mock interviews.
 - **Ready to apply?:** one honest readiness score per track, the hard gates (from the research), the levers that bring your date forward, and an apply plan that starts with the roles you're closest to.
 
+## Lecture videos
+53 lectures play inside the app, listed under the resources they belong to in 13 modules. The sources are Harvard CS50P and CS50 SQL, MIT 6.006 and 6.100L, Harvard Stat 110, CMU 15-445, MIT Missing Semester 2026 and Karpathy's Zero to Hero.
+- **Player:** docks at the bottom and keeps playing while you move around the app (notes, the Lab), and minimises to a corner.
+- **Progress:** it remembers where you stopped and resumes there. A lecture counts as watched at 92% (or when you mark it), and the first time earns XP.
+- **Sources:** every video ID comes from the official course playlist or channel and plays through YouTube's privacy-enhanced embed (`data/videos.js`, `video.js`).
+- **Text resources:** docs, books and articles stay as links, because most of those sites don't allow being shown inside another app.
+
 ## Answer checking
 Every typed answer gets a verdict without any setup:
 - **Recall cards:** type your answer, then tap Check. You get Got it / Partly / Missed with a score, the key terms you hit and missed, and the reference answer with your hits marked. The matching grade is preselected (keys 1–4, Enter accepts) and you can override it. The session summary shows your answer score.

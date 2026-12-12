@@ -86,7 +86,7 @@ _8 recall cards in the app._
 
 **Go deeper (optional)**
 
-- [MIT Missing Semester · Version Control (Git)](https://missing.csail.mit.edu/2020/version-control/): This lecture explains Git's data model, which makes the commands make sense.
+- [MIT Missing Semester 2026 · Version Control and Git](https://missing.csail.mit.edu/2026/version-control/): This lecture explains Git's data model, which makes the commands make sense.
 - [Pro Git · Chapters 1–3](https://git-scm.com/book/en/v2): Free book. Chapter 3 on branching is the essential one.
 - [Learn Git Branching](https://learngitbranching.js.org/): Visual, interactive branching and rebasing drills.
 

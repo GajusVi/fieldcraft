@@ -156,8 +156,8 @@ const WEEKS = [
   ],
   "deep": [
    [
-    "MIT Missing Semester · Version Control (Git)",
-    "https://missing.csail.mit.edu/2020/version-control/",
+    "MIT Missing Semester 2026 · Version Control and Git",
+    "https://missing.csail.mit.edu/2026/version-control/",
     "This lecture explains Git's data model, which makes the commands make sense."
    ],
    [
