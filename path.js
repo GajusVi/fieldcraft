@@ -105,16 +105,21 @@ function beginReview() {
   let fresh = newCards().slice(0, newLeft()).map(c => c.id); // earliest weeks first
   rq = shuffle([...due, ...fresh]); // interleave topics
   if (!rq.length) return;
-  rpos = 0; rShown = false; rDone = 0; rAgain = 0; tab = 'card'; render(); window.scrollTo(0, 0);
+  rpos = 0; rShown = false; rDone = 0; rAgain = 0; rCombo = 0; rBest = 0; rXP = 0; rTyped = ''; tab = 'card'; render(); window.scrollTo(0, 0);
 }
+let rCombo = 0, rBest = 0, rXP = 0, rTyped = '';
+function revealCard() { rTyped = document.getElementById('recall')?.value || ''; rShown = true; SFX.reveal(); render(); }
 function grade(g) {
   let id = rq[rpos], now = Date.now(), prev = S.cards[id], log = todayLog();
   if (!prev) log.n++; else log.r++;
   if (g === 1) { log.a++; rAgain++; rq.splice(Math.min(rq.length, rpos + 4), 0, id); }
   S.cards[id] = fsrs(prev, g, now); rDone++; save();
-  if (!S.days[localDay()]) { S.days[localDay()] = true; save(); }
-  rpos++; rShown = false;
-  if (rpos >= rq.length) { earned(Math.min(100, rDone * 2), 'Recall session complete'); }
+  rCombo = g >= 3 ? rCombo + 1 : 0; rBest = Math.max(rBest, rCombo);
+  const crit = g >= 3 && Math.random() < 0.08, x = Math.round({ 1: 1, 2: 3, 3: 5, 4: 5 }[g] * (1 + Math.min(rCombo, 10) * 0.1) * (crit ? 3 : 1));
+  rXP += x; gain(x, { el: document.querySelector('.grades'), crit });
+  if (g === 1) { SFX.bad(); buzz([20, 40, 20]); } else if (g === 2) { SFX.check(); buzz(10); } else if (crit) { SFX.crit(); buzz([15, 30, 15]); } else { SFX.good(rCombo); buzz(10); }
+  rpos++; rShown = false; rTyped = '';
+  if (rpos >= rq.length) { const acc = rDone ? 1 - rAgain / rDone : 0; setTimeout(() => { if (acc >= 0.85) { SFX.fanfare(); confetti(110); } else SFX.goal(); }, 250); }
   render(); window.scrollTo(0, 0);
 }
 
@@ -129,32 +134,65 @@ function review() {
 }
 function card() {
   if (rpos >= rq.length) {
-    app.innerHTML = `<section class="panel hero" style="text-align:center"><div class="eyebrow">Session complete</div><h1>${rDone} reviews</h1><p>${rDone ? Math.round((1 - rAgain / rDone) * 100) : 0}% recalled · ${rAgain} sent back for another pass</p><p class="muted">Next due: ${dueCards().length} now · ${newLeft()} new left today</p><button class="primary wide" onclick="nav('home')">Back to HQ</button></section>`; return;
+    const acc = rDone ? Math.round((1 - rAgain / rDone) * 100) : 0;
+    app.innerHTML = `<section class="panel hero center"><div class="eyebrow">Session complete</div><div class="big-num">+<span data-count="${rXP}">${rXP}</span><small>XP</small></div>
+    <div class="grid"><div class="stat"><small>Recalled</small><b><span data-count="${acc}">${acc}</span>%</b></div><div class="stat"><small>Best combo</small><b>×<span data-count="${rBest}">${rBest}</span></b></div><div class="stat"><small>Reviews</small><b><span data-count="${rDone}">${rDone}</span></b></div></div>
+    <div class="quota">${ring(todayXP() / S.goal, 44, 5)}<div><b>${todayXP()} / ${S.goal} XP today</b><br><small>${todayXP() >= S.goal ? 'Daily quota hit' : (S.goal - todayXP()) + ' XP to your daily quota'}</small></div></div>
+    <div class="stack"><button class="primary wide" onclick="nav('home')">Continue</button>${dueCards().length + Math.min(newLeft(), newCards().length) ? `<button class="wide" onclick="beginReview()">Another round · ${dueCards().length + Math.min(newLeft(), newCards().length)} cards</button>` : ''}</div></section>`; return;
   }
   let c = cardById(rq[rpos]); if (!c) { rpos++; return card(); }
-  let prev = S.cards[c.id], now = Date.now();
-  app.innerHTML = `<div class="row"><button onclick="nav('review')">← Exit</button><span class="chip">${rpos + 1}/${rq.length} · ${prev ? 'review' : 'new'} · Week ${c.n + 1}</span></div><div class="meter"><i style="width:${rpos / rq.length * 100}%"></i></div>
-  <section class="panel"><div class="eyebrow">${esc(WEEKS[c.n].t)}</div><p class="card-q">${esc(c.q)}</p>
-  ${rShown ? `<div class="feedback"><pre class="answer" style="background:transparent;border:0;padding:0;margin:0;font:inherit">${esc(c.a)}</pre></div><p class="muted">Grade your recall honestly. Being harsh with yourself keeps the schedule accurate.</p><div class="grades">${[[1, 'Again'], [2, 'Hard'], [3, 'Good'], [4, 'Easy']].map(([g, l]) => `<button class="${g === 3 ? 'primary' : ''}" onclick="grade(${g})">${l}<small>${fmtIvl(fsrs(prev, g, now).due - now)}</small></button>`).join('')}</div>`
-      : `<textarea id="recall" placeholder="Type your answer from memory (writing it out beats thinking 'I know this')"></textarea><button class="primary wide" onclick="rShown=true;render()">Reveal answer</button>`}
-  </section>`;
+  let prev = S.cards[c.id], now = Date.now(), mult = (1 + Math.min(rCombo, 10) * 0.1).toFixed(1);
+  app.innerHTML = `<div class="row"><button onclick="nav('review')">✕</button><div class="meter grow"><i style="width:${rpos / rq.length * 100}%"></i></div><span class="combo ${rCombo >= 2 ? 'hot' : ''}" key="${rCombo}">×${mult}</span></div>
+  <section class="panel flash ${rShown ? 'flipped' : ''}"><div class="row"><span class="tag">${prev ? 'Review' : 'New'} · W${c.n + 1}</span><small class="mono">${rpos + 1}/${rq.length}</small></div><p class="card-q">${esc(c.q)}</p>
+  ${rShown ? `${rTyped ? `<div class="yours"><small class="mono">YOUR ANSWER</small><p>${esc(rTyped)}</p></div>` : ''}<div class="feedback answer-in"><pre class="answer">${esc(c.a)}</pre></div><div class="grades">${[[1, 'Again'], [2, 'Hard'], [3, 'Good'], [4, 'Easy']].map(([g, l]) => `<button class="g${g}" onclick="grade(${g})">${l}<small>${fmtIvl(fsrs(prev, g, now).due - now)}</small></button>`).join('')}</div>`
+      : `<textarea id="recall" placeholder="Answer from memory…"></textarea><button class="primary wide" onclick="revealCard()">Reveal</button>`}
+  </section><p class="muted center small">Combo multiplies XP. Grade honestly: the schedule only works if you do.</p>`;
 }
 
 /* ---------- views: HQ ---------- */
+function paceTag() {
+  const diff = passedCount() - expectedDone();
+  return curWeek() >= 26 ? '<span class="tag ok">Complete</span>' : diff >= 0 ? '<span class="tag ok">On track</span>' : `<span class="tag warn">${-diff}w behind</span>`;
+}
+function nextAction() {
+  const n = curWeek(), cards = dueCards().length + Math.min(newLeft(), newCards().length);
+  if (cards) return { t: `Recall · ${cards} card${cards > 1 ? 's' : ''}`, s: `Warm up first · about ${Math.max(2, Math.round(cards * 0.6))} min`, go: 'beginReview()' };
+  if (n < 26) {
+    const step = stepsFor(n).find(([k]) => !stepDone(n, k)), p = projDue(n);
+    if (step) return { t: `Week ${n + 1} · ${step[1]}`, s: WEEKS[n].t, go: `openWeek(${n})` };
+    if (p >= 0 && !shipped(p)) return { t: `Ship Project ${p + 1}`, s: PROJECTS[p].t, go: `openProject(${p})` };
+    return { t: `Week ${n + 1} · Checkpoint`, s: 'Closed-book · 80% to pass', go: `openWeek(${n})` };
+  }
+  return { t: 'Scenario drill', s: 'Keep it sharp', go: "nav('review')" };
+}
+function strip() {
+  let h = '';
+  for (let i = 20; i >= 0; i--) { const k = dayKey(-i), v = S.days[k]; h += `<i class="${v === 'shield' ? 'sh' : v ? 'on' : ''}${i === 0 ? ' today' : ''}" title="${k}"></i>`; }
+  return `<div class="strip" aria-label="Last 21 days">${h}</div>`;
+}
 function home() {
-  let n = curWeek(), done = passedCount(), due = dueCards().length + Math.min(newLeft(), newCards().length);
-  let w = WEEKS[Math.min(n, 25)], ph = PHASES[phaseOf(Math.min(n, 25))];
-  let mins = Math.round((S.plan.hours || 25) * 60 / 6);
-  let np = PROJECTS.findIndex((_, p) => !shipped(p));
-  let fin = weekTarget(25);
-  app.innerHTML = `<section class="panel hero"><div class="eyebrow">${n >= 26 ? 'Path complete' : `Week ${n + 1} of 26 · ${esc(ph.t)}`}</div><h1>${n >= 26 ? 'Ready for<br>external review.' : esc(w.t)}</h1><p class="muted">${n >= 26 ? 'Keep the deck going, ship more, apply widely, and get feedback from engineers.' : esc(w.goal)}</p><p>${paceLine()}</p>
-  <div class="grid"><div class="stat"><small>Rank</small><b style="font-size:18px">${rank()}</b></div><div class="stat"><small>Streak</small><b>${streak()}d</b></div><div class="stat"><small>Recall due</small><b>${due}</b></div></div>
-  <div class="meter"><i style="width:${done / 26 * 100}%"></i></div><div class="row"><small>${done}/26 weeks passed · ${PROJECTS.filter((_, p) => shipped(p)).length}/8 projects shipped</small><small>Projected finish ${fmtDate(fin)}</small></div></section>
-  <div class="split"><section class="panel"><div class="eyebrow">Today · about ${(mins / 60).toFixed(1).replace('.0', '')} h</div><h2>Session plan</h2>${DAY_PLAN.map(([t, f, d]) => `<div class="day"><div class="node">${Math.max(5, Math.round(mins * f / 5) * 5)}′</div><div class="label"><strong>${t}</strong><br><small>${d}</small></div></div>`).join('')}
-  <div class="stack" style="margin-top:12px"><button class="primary" onclick="beginReview()" ${due ? '' : 'disabled'}>${due ? `1 · Recall (${due} cards)` : '1 · Recall: all caught up'}</button>${n < 26 ? `<button onclick="openWeek(${n})">2 · Open Week ${n + 1}</button>` : ''}</div></section>
-  <section class="panel"><div class="eyebrow">This week</div>${n < 26 ? `<h2>Week ${n + 1} progress</h2>${stepsFor(n).map(([k, l]) => `<div class="step" style="margin:7px 0"><span class="tick ${stepDone(n, k) ? 'done' : ''}">${stepDone(n, k) ? '✓' : '·'}</span>${l}</div>`).join('')}<div class="step" style="margin:7px 0"><span class="tick ${score(n, 'chk') >= 0.8 ? 'done' : ''}">${score(n, 'chk') >= 0.8 ? '✓' : '·'}</span>Checkpoint ≥80%</div>` : '<h2>All weeks passed</h2>'}
-  ${np >= 0 ? `<hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><div class="eyebrow">Next build</div><h3>Project ${np + 1} · ${esc(PROJECTS[np].t)}</h3><p class="muted">${curWeek() >= PROJECTS[np].open ? `Open now · ship by Week ${PROJECTS[np].week + 1}` : `Opens in Week ${PROJECTS[np].open + 1}`}</p><button class="wide" onclick="openProject(${np})">View brief</button>` : ''}</section></div>
-  <section class="panel"><h3>Starting profile</h3><p class="muted">Excel 9 · Problem solving 9 · AI 7 · Speaking 7 · Git 6 · Analysis 5 · Strategy 5 · Statistics 4 · C++ 3 · Python 0 · SQL 0</p><p>Your edge over CS graduates is domain knowledge, structured thinking and communication. Their edge is coding volume and CS fundamentals. This path closes the job-relevant part of that gap (Python, SQL, algorithms, systems, ML/LLM engineering) and makes you prove it with shipped projects. Self-ratings are not test results; external review still matters.</p></section>${storageOK ? '' : '<p class="muted">Local storage is unavailable. Export your progress before closing.</p>'}`;
+  const n = curWeek(), w = WEEKS[Math.min(n, 25)], ph = PHASES[phaseOf(Math.min(n, 25))], li = lvlInfo(), na = nextAction();
+  const np = PROJECTS.findIndex((_, p) => !shipped(p)), s = streak(), q = todayXP(), lit = S.days[localDay()] === true;
+  const shippedN = PROJECTS.filter((_, p) => shipped(p)).length;
+  app.innerHTML = `<section class="hq">
+    <div class="hq-top">
+      <div class="quota-ring">${ring(q / S.goal, 132, 10, 'big')}<div class="qr-in"><b data-count="${q}">${q}</b><small>/ ${S.goal} XP</small><em>today</em></div></div>
+      <div class="hq-meta">
+        <div class="lvl"><small class="mono">LEVEL</small><b data-count="${li.L}">${li.L}</b></div>
+        <div class="meter thin"><i style="width:${li.p * 100}%"></i></div>
+        <small class="mono muted">${li.cur}/${li.need} XP · ${esc(rank())}</small>
+        <div class="streak ${lit ? 'lit' : ''}">${icon('flame', 18)}<b>${s}</b><span>day streak</span>${S.freezes ? `<span class="shields" title="Streak shields">${icon('shield', 14).repeat(S.freezes)}</span>` : ''}</div>
+      </div>
+    </div>
+    ${strip()}
+    <button class="cta primary" onclick="${na.go}"><span>${esc(na.t)}</span><small>${esc(na.s)}</small><em>→</em></button>
+    <p class="muted small hq-note">${q >= S.goal ? 'Quota hit today. Anything more is bonus.' : lit ? `${S.goal - q} XP to today's quota.` : s ? `Train today to keep your ${s}-day streak alive.` : 'Earn XP today to start a streak.'}</p>
+  </section>
+  ${n < 26 ? `<section class="panel week-card" onclick="openWeek(${n})"><div class="row"><span class="eyebrow">Week ${n + 1}/26 · ${esc(ph.t)}</span>${paceTag()}</div><h2>${esc(w.t)}</h2><div class="pips">${stepsFor(n).map(([k, l]) => `<span class="${stepDone(n, k) ? 'on' : ''}" title="${l}"></span>`).join('')}<span class="star ${score(n, 'chk') >= 0.8 ? 'on' : ''}" title="Checkpoint"></span></div><small class="muted">${stepsFor(n).filter(([k]) => stepDone(n, k)).length}/${stepsFor(n).length} steps · target ${fmtDate(weekTarget(n))}</small></section>`
+    : '<section class="panel hero"><h2>Path complete</h2><p class="muted">Keep the deck alive, ship more, and get reviewed by engineers.</p></section>'}
+  <div class="split">${np >= 0 ? `<section class="panel tap" onclick="openProject(${np})"><span class="eyebrow">Next build · P${np + 1}</span><h3>${esc(PROJECTS[np].t)}</h3><small class="muted">${curWeek() >= PROJECTS[np].open ? `Open · ship by Week ${PROJECTS[np].week + 1}` : `Unlocks in Week ${PROJECTS[np].open + 1}`}</small></section>` : ''}
+  <section class="panel"><span class="eyebrow">Career</span><div class="mini"><div><b data-count="${passedCount()}">${passedCount()}</b><small>/26 weeks</small></div><div><b data-count="${shippedN}">${shippedN}</b><small>/8 shipped</small></div><div><b data-count="${S.xp}">${S.xp}</b><small>total XP</small></div></div></section></div>
+  ${storageOK ? '' : '<p class="muted">Local storage is unavailable. Export your progress before closing.</p>'}`;
 }
 
 /* ---------- views: path and week ---------- */
@@ -162,6 +200,7 @@ function plan() {
   let n = curWeek();
   app.innerHTML = `<div class="eyebrow">26-week path · ~${S.plan.hours} h/week</div><h1>The path</h1><p class="muted">Each week runs the same loop: pretest, learn, practice, kata, explain, then a closed-book checkpoint. A week unlocks when the previous one passes at 80% or higher. Locked weeks can still be previewed. Projected finish: <strong>${fmtDate(weekTarget(25))}</strong> (change your start date and hours in Profile).</p>
   <details><summary>How this path is designed (learning science)</summary>${METHOD.map(([t, d]) => `<p><strong>${esc(t)}.</strong> <span class="muted">${esc(d)}</span></p>`).join('')}<p class="muted">Further reading: <a href="https://www.aft.org/ae/fall2013/dunlosky" target="_blank" rel="noopener">Dunlosky: Strengthening the Student Toolbox</a> · <a href="https://www.coursera.org/learn/learning-how-to-learn" target="_blank" rel="noopener">Learning How to Learn (UC San Diego)</a></p></details>
+  <details><summary>Daily session template</summary>${DAY_PLAN.map(([t, f, d]) => `<div class="day"><div class="node">${Math.max(5, Math.round((S.plan.hours || 25) * 60 / 6 * f / 5) * 5)}′</div><div class="label"><strong>${t}</strong><br><small>${d}</small></div></div>`).join('')}<p class="muted small">Based on ${S.plan.hours} h/week across 6 days.</p></details>
   <div class="wrap" style="margin-bottom:14px"><button onclick="nav('ops')">Field ops library · ${doneCount()}/60</button><button onclick="nav('build')">Projects · ${PROJECTS.filter((_, p) => shipped(p)).length}/8</button></div>
   ${PHASES.map((ph, pi) => { let ids = []; for (let i = ph.weeks[0]; i <= ph.weeks[1]; i++) ids.push(i); let open = n >= ph.weeks[0] && n <= ph.weeks[1];
     return `<details ${open ? 'open' : ''}><summary>Phase ${pi + 1} · ${esc(ph.t)} <small> · ${ids.filter(weekPassed).length}/${ids.length} · ${esc(ph.sub)}</small></summary>${ids.map(i => { let done = weekPassed(i), cur = i === n, p = projDue(i);
@@ -233,9 +272,9 @@ function project() {
 /* ---------- profile additions ---------- */
 function planPanel() {
   let cal = WEEKS.map((_, n) => weekPassed(n) && score(n, 'pre') !== null ? Math.abs(score(n, 'chk') - score(n, 'pre')) : null).filter(x => x !== null);
-  return `<section class="panel"><h2>Plan settings</h2><p class="muted">Projected finish: <strong>${fmtDate(weekTarget(25))}</strong>. At 25 h/week the path takes 26 calendar weeks. Fewer hours keeps the same order over a longer timeline; you don't lower the bar.</p>
-  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><label>Start date<input type="date" value="${esc(S.plan.start)}" onchange="if(this.value){S.plan.start=this.value;save();render()}"></label><label>Hours per week<select onchange="S.plan.hours=+this.value;save();render()">${[10, 15, 20, 25, 30, 35, 40].map(h => `<option ${S.plan.hours === h ? 'selected' : ''} value="${h}">${h} h</option>`).join('')}</select></label><label>New cards per day<select onchange="S.plan.newPerDay=+this.value;save();render()">${[5, 8, 12, 16, 20].map(h => `<option ${S.plan.newPerDay === h ? 'selected' : ''} value="${h}">${h}</option>`).join('')}</select></label></div>
-  <p style="margin-top:12px" class="muted">${passedCount()}/26 weeks passed · ${PROJECTS.filter((_, p) => shipped(p)).length}/8 projects shipped · ${Object.keys(S.cards).length} cards studied${cal.length ? ` · calibration: your pretest predictions are off by ${Math.round(cal.reduce((a, b) => a + b, 0) / cal.length * 100)} pts on average` : ''}</p></section>`;
+  return `<section class="panel"><h2>Plan</h2><p class="muted">Projected finish <strong>${fmtDate(weekTarget(25))}</strong>. At 25 h/week the path takes 26 calendar weeks. Fewer hours stretches the timeline; the bar stays the same.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><label>Start date<input type="date" value="${esc(S.plan.start)}" onchange="if(this.value){S.plan.start=this.value;save();render()}"></label><label>Hours / week<select onchange="S.plan.hours=+this.value;save();render()">${[5, 6, 8, 10, 15, 20, 25, 30, 35, 40].map(h => `<option ${S.plan.hours === h ? 'selected' : ''} value="${h}">${h} h</option>`).join('')}</select></label><label>Daily XP quota<select onchange="S.goal=+this.value;save();render()">${[30, 50, 80, 120, 200].map(h => `<option ${S.goal === h ? 'selected' : ''} value="${h}">${h} XP</option>`).join('')}</select></label><label>New cards / day<select onchange="S.plan.newPerDay=+this.value;save();render()">${[5, 8, 12, 16, 20].map(h => `<option ${S.plan.newPerDay === h ? 'selected' : ''} value="${h}">${h}</option>`).join('')}</select></label></div>
+  <div class="wrap" style="margin-top:14px"><label><input type="checkbox" ${S.sound ? 'checked' : ''} onchange="S.sound=this.checked;save()"> Sound effects</label><label><input type="checkbox" ${S.haptics !== false ? 'checked' : ''} onchange="S.haptics=this.checked;save()"> Haptics (Android)</label></div>
+  <p style="margin-top:12px" class="muted small">${passedCount()}/26 weeks · ${PROJECTS.filter((_, p) => shipped(p)).length}/8 shipped · ${Object.keys(S.cards).length} cards studied · ${S.freezes || 0} streak shields${cal.length ? ` · pretest calibration error ${Math.round(cal.reduce((a, b) => a + b, 0) / cal.length * 100)} pts` : ''}</p>
+  <details><summary>Starting profile</summary><p class="muted">Excel 9 · Problem solving 9 · AI 7 · Speaking 7 · Git 6 · Analysis 5 · Strategy 5 · Statistics 4 · C++ 3 · Python 0 · SQL 0</p><p class="muted">Your edge over CS graduates: domain knowledge, structured thinking, communication. Theirs: coding volume and CS fundamentals. The path closes the job-relevant part of the gap, and the projects prove it.</p></details></section>`;
 }
-
-render();
