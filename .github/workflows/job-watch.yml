@@ -1,0 +1,51 @@
+# Daily job watch: scans the company boards in tools/job-sources.json, the remote boards,
+# HN "Who is hiring" and the two Lithuanian boards, keeps roles open to Lithuania, and
+# publishes live-jobs.json to the orphan `jobs-data` branch. The app reads it from
+# raw.githubusercontent.com, so main stays clean and nothing personal is involved.
+name: Job watch
+
+on:
+  schedule:
+    - cron: '17 5 * * *'   # 05:17 UTC daily (07:17 Vilnius in winter)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: job-watch
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch previous results
+        run: |
+          if git fetch --depth=1 origin jobs-data 2>/dev/null; then
+            git show FETCH_HEAD:live-jobs.json > "$RUNNER_TEMP/prev.json" || echo '{}' > "$RUNNER_TEMP/prev.json"
+          else
+            echo '{}' > "$RUNNER_TEMP/prev.json"
+          fi
+
+      - name: Scan boards
+        run: node tools/job-watch.mjs "$RUNNER_TEMP/prev.json" "$RUNNER_TEMP/out/live-jobs.json"
+
+      - name: Publish to jobs-data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/out"
+          git init -q -b jobs-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add live-jobs.json
+          git commit -q -m "Live roles $(date -u +%F)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" jobs-data
