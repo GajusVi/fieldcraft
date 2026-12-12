@@ -210,6 +210,7 @@ async function aiGrade(task, answer, rubric, model) {
 /* ---------- runs: exam, cold probe, arena ---------- */
 let RUN = null;
 function startRun(kind, n, ids) {
+  if (examPrep !== false) { prepSeq++; examPrep = false; } // another run started: drop any pending exam start
   if (!ids.length) { toast(kind === 'arena' ? 'Arena opens after your first checkpoint exam.' : 'No items available yet.'); return; }
   if (n !== null) curW = n;
   RUN = { kind, n, ids, pos: 0, res: [], order: {}, draft: {}, out: null, fb: null, busy: false, err: null, t0: Date.now() };

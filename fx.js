@@ -172,9 +172,11 @@ function overlay(html, o = {}) {
   const prev = document.activeElement, ov = document.createElement('div');
   ov.className = 'fx-overlay' + (o.tone ? ' ' + o.tone : '') + (o.full ? ' full' : '');
   ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
-  ov.innerHTML = `<div class="fx-card">${html}${o.button === false ? '' : `<button class="primary wide fx-close">${esc(o.button || 'Keep going')}</button>`}</div>`;
-  const close = () => { if (!ov.isConnected) return; ov.remove(); document.removeEventListener('keydown', key); if (typeof o.onclose === 'function') o.onclose(); try { prev && prev.focus && prev.focus({ preventScroll: true }); } catch (e) { } };
-  const key = e => { if (e.key === 'Escape' && o.dismiss !== false) close(); };
+  // the default button keeps an inline onclick: drive.js clones overlays (dropping listeners) and strips this button by matching it
+  ov.innerHTML = `<div class="fx-card">${html}${o.button === false ? '' : `<button class="primary wide fx-close" onclick="this.closest('.fx-overlay').remove()">${esc(o.button || 'Keep going')}</button>`}</div>`;
+  let shut = false;
+  const close = () => { document.removeEventListener('keydown', key); if (shut) return; shut = true; ov.remove(); if (typeof o.onclose === 'function') o.onclose(); try { prev && prev.focus && prev.focus({ preventScroll: true }); } catch (e) { } };
+  const key = e => { if (!ov.isConnected) return document.removeEventListener('keydown', key); if (e.key === 'Escape' && o.dismiss !== false) close(); };
   ov.addEventListener('click', e => { if ((e.target === ov && o.dismiss !== false) || e.target.closest('.fx-close')) close(); });
   document.addEventListener('keydown', key);
   document.body.appendChild(ov);
